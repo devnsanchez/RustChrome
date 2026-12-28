@@ -3,12 +3,12 @@
 </p>
 <h1 align="center">RustChrome</h1>
 <p align="center">
-  Navigateur pour Windows 10 et 11 x64 · Version 0.4.7
+  Navigateur pour Windows 10 et 11 x64 · Version 0.4.8
 </p>
 <p align="center">
   <a href="#performances-face-à-microsoft-edge">Performances</a> ·
   <a href="#espaces-et-personnalisation">Captures</a> ·
-  <a href="https://github.com/devnsanchez/Sillage/releases/latest/download/RustChrome-Setup-0.4.7-x64.exe">Télécharger RustChrome 0.4.7 pour Windows x64</a> ·
+  <a href="https://github.com/devnsanchez/RustChrome/releases/latest/download/RustChrome-Setup-0.4.8-x64.exe">Télécharger RustChrome 0.4.8 pour Windows x64</a> ·
   <a href="LIRE-MOI.txt">Guide pratique</a>
 </p>
 
@@ -54,7 +54,7 @@ Les trois vues proviennent de l’interface de RustChrome rendue hors écran ave
 
 ## Installation et mises à jour
 
-Fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-0.4.7-x64.exe`. Le moteur et l’extension sont inclus. La mise à niveau reprend les profils, les favoris et le coffre existants. [Versions publiées](https://github.com/devnsanchez/Sillage/releases)
+Fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-0.4.8-x64.exe`. Le moteur et l’extension sont inclus. La mise à niveau reprend les profils, les favoris et le coffre existants. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
 
 **Processus Windows**. Le lanceur, l’hôte de l’extension et les processus de navigation portent le nom `RustChrome.exe`. Le compteur de mémoire identifie le moteur par son chemin complet pour éviter de compter le lanceur.
 
@@ -62,7 +62,7 @@ Cette version de développement a été testée sous Windows 11 Professionnel x6
 
 Au lancement normal, RustPilot vérifie en arrière-plan si GitHub propose une nouvelle version de RustChrome. Vous pouvez alors installer le programme Windows et son extension en un clic. L’installateur renouvelle aussi le moteur et conserve les profils.
 
-Dans **À propos et mises à jour**, choisissez **Mettre à jour RustChrome** pour ouvrir l’assistant RustPilot et confirmer l’installation. Si RustPilot est absent, [les versions sur GitHub](https://github.com/devnsanchez/Sillage/releases) restent accessibles depuis ce même panneau. La vérification du moteur est indépendante.
+Dans **À propos et mises à jour**, choisissez **Mettre à jour RustChrome** pour ouvrir l’assistant RustPilot et confirmer l’installation. Si RustPilot est absent, [les versions sur GitHub](https://github.com/devnsanchez/RustChrome/releases) restent accessibles depuis ce même panneau. La vérification du moteur est indépendante.
 
 ## Utilisation
 

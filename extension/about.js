@@ -33,7 +33,7 @@ export async function about(){
  box.append(heading('RustChrome '+hello.version+' · Windows x64'),
    note('Moteur '+hello.engine+' · Hibbiki'),
    update,status,
-   btn('Versions de RustChrome sur GitHub','external-link',()=>chrome.tabs.create({url:'https://github.com/devnsanchez/Sillage/releases'}),'wide'),
+   btn('Versions de RustChrome sur GitHub','external-link',()=>chrome.tabs.create({url:'https://github.com/devnsanchez/RustChrome/releases'}),'wide'),
    ...(hello.channel?[note('Canal de mise à jour signé configuré.')]:[]),
    heading('Suivi du moteur'),
    note('La comparaison interroge GitHub pour connaître la version du moteur. Elle ne télécharge aucun programme et ne vérifie pas les correctifs de RustChrome.'),
