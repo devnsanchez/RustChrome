@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge et Sillage · Comparatif de performances</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(940px,94%);color:#182d39;background:#fff;font:16px/1.53 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}header{border-top:5px solid #0a6e66;padding:30px 0 15px}
+.meta{display:flex;justify-content:space-between;font-size:13px;font-weight:650;color:#38606d;letter-spacing:.07em}
+h1,h2,h3,p{margin:0 0 .6em}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.04em;margin:10px 0 4px;line-height:1.13}
+h2{font-size:23px;margin-top:1.45em;border-top:1px solid #c6d5d9;padding-top:.7em;letter-spacing:-.02em}
+h3{font-size:16px;margin-top:1.25em}p{max-width:83ch}
+.intro{font-size:19px;padding:18px 22px;background:#edf6f3;border-left:4px solid #12776c}
+.chart{margin-bottom:22px}.row{display:grid;grid-template-columns:63px 1fr 85px;gap:12px;align-items:center;font-size:15px;margin:6px 0}
+.track{height:16px;background:#eff3f5;border-radius:3px;overflow:hidden}
+i{display:block;height:100%;background:#3260a3;border-radius:3px}.row:last-child i{background:#087567}
+.row strong{text-align:right}
+.chart h3{display:flex;justify-content:space-between;align-items:center;gap:15px}.chart h3 span{white-space:nowrap;font-size:14px;color:#405761}
+table{width:100%;border-collapse:collapse;font-size:15px}
+.scroll{overflow:auto}th,td{text-align:right;border-bottom:1px solid #dfe7ea;white-space:nowrap;padding:9px 10px}
+th:first-child,td:first-child{text-align:left;padding-left:4px;white-space:normal}th{background:#eff4f5;font-weight:600}
+.note,footer{font-size:14px;color:#455e6b;margin:10px 0}footer{margin:24px 0 46px;border-top:1px solid #c6d5d9;padding-top:14px}
+a{color:#145c85}details{margin-top:24px}summary{cursor:pointer;font-weight:650}summary:hover,a:hover{color:#07806e}
+@media(max-width:600px){.chart h3{font-size:14px}.intro{font-size:16px}th,td{font-size:14px;padding:7px}.meta{font-size:11px}}
+@media print{body{width:100%;font-size:12px}h1{font-size:34px}h2{font-size:19px}table,th,td,.note,footer{font-size:11px}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.chart,table{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}
+</style></head>
+<body><header><div class="meta"><span>ESSAIS SUR PC · WINDOWS 11</span><span>27 DÉCEMBRE 2026</span></div>
+<h1>Edge et Sillage</h1>
+<p>Microsoft Edge 159.0.4402.78 &nbsp;·&nbsp; Sillage 0.4.3 en mode léger, Chromium 159.0.8154.113</p></header>
+<main><div class="intro"><strong>362 Mio de RAM économisés avec Sillage</strong> quand dix onglets partagent un même site en plus de la page de départ. Sur dix sites différents, l’écart entre les deux navigateurs se réduit à 37 Mio en faveur d’Edge.</div>
+<h2>RAM privée utilisée</h2>
+<p class="note">Médianes de 4 essais par navigateur. La même échelle est utilisée pour les trois graphiques. L’écart indiqué est celui de Sillage par rapport à Edge. Un écart négatif indique une économie pour Sillage.</p>
+<section class="chart"><h3>Un onglet <span>+15,6 %</span></h3><div class="row"><b>Edge</b><div class="track"><i style="width:34.58538427481314%"></i></div><strong>266 Mio</strong></div><div class="row"><b>Sillage</b><div class="track"><i style="width:39.98489465322812%"></i></div><strong>307 Mio</strong></div></section><section class="chart"><h3>Page de départ et dix onglets d’un même site <span>−47,2 %</span></h3><div class="row"><b>Edge</b><div class="track"><i style="width:100%"></i></div><strong>768 Mio</strong></div><div class="row"><b>Sillage</b><div class="track"><i style="width:52.823137224262304%"></i></div><strong>406 Mio</strong></div></section><section class="chart"><h3>Page de départ et dix sites différents <span>+5,3 %</span></h3><div class="row"><b>Edge</b><div class="track"><i style="width:91.0344558168607%"></i></div><strong>699 Mio</strong></div><div class="row"><b>Sillage</b><div class="track"><i style="width:95.88053754199547%"></i></div><strong>736 Mio</strong></div></section>
+<p>Dans le scénario avec dix onglets du même site, le nombre médian de processus passe de 21 pour Edge à 14 pour Sillage. Ce résultat est cohérent avec le regroupement des pages par site du mode léger. Le test ne permet pas de mesurer la part exacte de chaque réglage dans ce gain.</p>
+<p class="note">En ne gardant que les séries avec la même visibilité des deux côtés, on retrouve 753 Mio pour Edge et 411 Mio pour Sillage lorsque les dix onglets partagent un site.</p>
+<h2>Temps de traitement</h2>
+<p class="note">Un temps plus court est préférable. Seules les séries où les deux navigateurs ont signalé le même état de visibilité à chaque contrôle sont retenues pour les temps. Les pages étaient masquées dans les deux séries retenues (<strong>1 et 3</strong>). Sillage est passé en premier dans ces deux séries. La charge du PC était plus élevée pendant les essais de Sillage, surtout dans la première série.</p>
+<div class="scroll"><table><thead><tr><th>Épreuve par page</th><th>Edge (ms)</th><th>Sillage (ms)</th><th>Écart</th></tr></thead><tbody>
+<tr><td>Chargement du document</td><td>310,3</td><td>322,9</td><td>+4,1 %</td></tr><tr><td>Filtrage et tri JavaScript</td><td>29,9</td><td>43,6</td><td>+46,1 %</td></tr><tr><td>Création et mise en page de listes</td><td>50,1</td><td>82,9</td><td>+65,5 %</td></tr>
+</tbody></table></div>
+<p class="note">Les tests de tri et de mise en page s’exécutent avec onze onglets ouverts. Le chargement correspond à la fin de l’événement <code>load</code> sur la page locale. Il n’indique ni le délai avant le premier affichage ni le temps de démarrage du navigateur.</p>
+<h2>Variations entre les essais</h2>
+<div class="scroll"><table><thead><tr><th>Série</th><th>Page</th><th>CPU du PC</th><th>1 onglet</th><th>+10 même site</th><th>+10 sites</th><th>JS</th><th>Listes</th></tr></thead><tbody>
+<tr><td>1 · Sillage</td><td>Masquée</td><td>64 %</td><td>274</td><td>430</td><td>735</td><td>52,7</td><td>94,6</td></tr><tr><td>1 · Edge</td><td>Masquée</td><td>42 %</td><td>248</td><td>751</td><td>694</td><td>30,9</td><td>49,8</td></tr><tr><td>2 · Edge</td><td>Visible</td><td>31 %</td><td>274</td><td>780</td><td>721</td><td>29,6</td><td>37,0</td></tr><tr><td>2 · Sillage</td><td>Masquée</td><td>55 %</td><td>321</td><td>419</td><td>752</td><td>37,9</td><td>68,5</td></tr><tr><td>3 · Sillage</td><td>Masquée</td><td>43 %</td><td>303</td><td>393</td><td>738</td><td>34,5</td><td>71,2</td></tr><tr><td>3 · Edge</td><td>Masquée</td><td>39 %</td><td>257</td><td>756</td><td>692</td><td>28,8</td><td>50,4</td></tr><tr><td>4 · Edge</td><td>Variable</td><td>52 %</td><td>290</td><td>789</td><td>704</td><td>48,5</td><td>109,6</td></tr><tr><td>4 · Sillage</td><td>Masquée</td><td>56 %</td><td>312</td><td>379</td><td>729</td><td>34,5</td><td>61,0</td></tr>
+</tbody></table></div>
+<p class="note">RAM en Mio et durées en ms. La charge du PC inclut tous les programmes, y compris les compilations en cours. Elle a varié de 31 à 64 %. La colonne Page décrit les contrôles de visibilité de la page de départ et du test JavaScript. Les médianes de RAM incluent toutes les séries.</p>
+<p>Avec onze sites distincts, le CPU attribué aux seuls processus de navigation sur environ deux secondes varie de 0,00 à 0,87 % pour Edge et de 0,00 à 0,38 % pour Sillage. Seuls les relevés où les processus sont restés les mêmes sont retenus. Les durées sont trop courtes pour classer les navigateurs au repos.</p>
+<p>Le PC était utilisé en parallèle. La répétition du test met en évidence des économies de mémoire. Ces résultats ne permettent pas de conclure sur la fluidité au premier plan, la vidéo, l’autonomie ou la vitesse de navigation sur Internet. La visibilité des pages a varié. Le test Speedometer a donc été écarté avant lancement.</p>
+<h2>Conditions de mesure</h2>
+<p>AMD Ryzen 5 5600X 6-Core Processor, 32 Go de RAM, GeForce RTX 3080 Ti. Windows 11 Professionnel 10.0.26200. Alimentation en mode Utilisation normale. Dimensions observées en pixels CSS, Edge 1243 × 1281, Sillage 1251 × 1278. Facteur d’échelle 1,5.</p>
+<p>Les essais alternent l’ordre de passage. Chaque navigateur utilise un profil temporaire distinct et une phase de préparation d’environ dix secondes. Rustpilot commande une copie des fichiers installés de Sillage, avec l’extension d’origine. Edge utilise une connexion locale CDP, sans connexion automatique ni synchronisation. Les temps des commandes sont exclus. Le lanceur de test a temporairement enregistré son hôte natif. Le test a rétabli le chemin d’origine dès que Rustpilot a confirmé chaque lancement. Les essais interrompus, notamment en raison d’onglets supplémentaires ouverts par Edge, sont exclus. La première série a repris après correction de la configuration du profil temporaire d’Edge.</p>
+<p>Le serveur local fournit des pages identiques de 120 fiches sans mise en cache. Dix onglets supplémentaires partagent une seule origine, puis sont fermés et remplacés par dix origines distinctes sur des adresses de bouclage. Les documents signalent leur chargement et le test vérifie les adresses ouvertes.</p>
+<p>La RAM est la somme des ensembles de travail privés des processus de chaque instance sous Windows. Elle exclut les pages partagées. Trois relevés sont effectués par étape après une pause de 2,5 secondes. Chaque durée provient de sept répétitions par essai, puis de la médiane des essais retenus. Le tri filtre et classe 6 000 éléments 45 fois, le test de listes reconstruit 450 lignes 12 fois et force le calcul de leur géométrie.</p>
+</main><footer><a href="Comparatif-Edge-Sillage.json">Données de mesure</a> &nbsp;·&nbsp; <a href="../tests/edge-sillage.cjs">Protocole exécutable</a> &nbsp;·&nbsp; <a href="../tests/edge-memory.ps1">Compteurs Windows</a></footer>
+</body></html>

@@ -1,0 +1,44 @@
+import {sheet,heading,note,btn,link,native,row,checkbox} from './ui.js';
+export async function about(){
+ const page=sheet('À propos de RustChrome');
+ const box=document.createElement('section');page.append(box);
+ const local=chrome.storage.local;
+ const {engineCheck,engineAutomatic}=await local.get(['engineCheck','engineAutomatic']);
+ const info=note('Aucune comparaison effectuée.');
+ function display(r){
+   info.textContent=(r.newer?'Moteur plus récent disponible chez le fournisseur.':'Aucune version stable plus récente détectée.')+' Dernière version publiée '+r.latest+' · '+new Date(r.date).toLocaleString('fr-FR')+'.';
+ }
+ if(engineCheck)display(engineCheck);
+ const check=btn('Vérifier la version du moteur','refresh-cw',async()=>{
+   check.disabled=true;info.textContent='Vérification en cours…';
+   try{display(await native('engineCheck'))}
+   catch(e){info.textContent=e.message}
+   finally{check.disabled=false}
+ },'primary');
+ const auto=checkbox(!!engineAutomatic,enabled=>local.set({engineAutomatic:enabled}));
+ auto.ariaLabel='Comparaison quotidienne';
+ const hello=await native('hello');
+ const status=note('RustPilot vous demandera confirmation avant toute installation.');
+ status.setAttribute('role','status');
+ const update=btn('Mettre à jour RustChrome','refresh-cw',async()=>{
+   update.disabled=true;status.textContent='Ouverture de RustPilot…';
+   try{
+     const result=await native('appUpdate');
+     if(result?.opened!==true)throw Error();
+     status.textContent='Assistant ouvert. Poursuivez la mise à jour dans RustPilot.';
+   }catch{
+     status.textContent='Assistant indisponible. Consultez les versions de RustChrome sur GitHub.';
+   }finally{update.disabled=false}
+ },'primary');
+ box.append(heading('RustChrome '+hello.version+' · Windows x64'),
+   note('Moteur '+hello.engine+' · Hibbiki'),
+   update,status,
+   btn('Versions de RustChrome sur GitHub','external-link',()=>chrome.tabs.create({url:'https://github.com/devnsanchez/Sillage/releases'}),'wide'),
+   ...(hello.channel?[note('Canal de mise à jour signé configuré.')]:[]),
+   heading('Suivi du moteur'),
+   note('La comparaison interroge GitHub pour connaître la version du moteur. Elle ne télécharge aucun programme et ne vérifie pas les correctifs de RustChrome.'),
+   check,info,row('Comparaison quotidienne',auto,'Pendant l’utilisation de RustChrome'),
+   heading('Ressources'),
+   link('Informations techniques','circle-help','version/'),link('Licences du moteur','library','credits/'),
+   btn('Applications par défaut de Windows','monitor',()=>native('defaultApps'),'wide'));
+}

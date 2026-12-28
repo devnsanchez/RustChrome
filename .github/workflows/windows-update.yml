@@ -1,0 +1,66 @@
+name: Paquet Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+permissions:
+  contents: write
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.repository == 'devnsanchez/Sillage' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Préparer Rust stable MSVC
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal --no-self-update
+          if ($LASTEXITCODE) { throw 'Rust indisponible' }
+          'RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-msvc' >> $env:GITHUB_ENV
+      - name: Tester le navigateur, les profils et le démarrage sans interface
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cargo test --locked
+          if ($LASTEXITCODE) { throw 'Échec des tests RustChrome' }
+          cargo test --locked --manifest-path cloud/Cargo.toml
+          if ($LASTEXITCODE) { throw 'Échec des tests de synchronisation' }
+          $suites = @(Get-ChildItem tests -File -Recurse -Include '*.test.mjs','*.test.cjs' | ForEach-Object { $_.FullName })
+          if (!$suites.Count) { throw 'Tests JavaScript absents' }
+          node --test @suites
+          if ($LASTEXITCODE) { throw 'Échec des tests JavaScript' }
+      - name: Préparer les fichiers Windows x64
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./Build.ps1 -Setup
+          if ($LASTEXITCODE) { throw 'Échec de la construction' }
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Version invalide' }
+          $asset = "dist/RustChrome-Setup-$version-x64.exe"
+          if (!(Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Installateur absent" }
+          "ASSET=$asset" >> $env:GITHUB_ENV
+          "VERSION=$version" >> $env:GITHUB_ENV
+          Get-FileHash $asset
+      - name: Publier la mise à jour
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "windows-$env:GITHUB_SHA"
+          $head = gh api "repos/$env:GITHUB_REPOSITORY/commits/main" --jq .sha
+          if ($LASTEXITCODE) { throw 'Vérification de la branche impossible' }
+          if ($head -ne $env:GITHUB_SHA) { Write-Host 'Révision remplacée sur main.'; exit 0 }
+          $notes = "Installez RustChrome pour votre compte Windows x64. RustApps peut également vérifier et installer cette version."
+          gh release create $tag $env:ASSET --target $env:GITHUB_SHA --latest --title "RustChrome $env:VERSION · Windows x64" --notes $notes
+          if ($LASTEXITCODE) { throw 'Publication interrompue' }

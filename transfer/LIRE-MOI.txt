@@ -1,0 +1,42 @@
+Transfert vers RustChrome
+
+Cet outil facultatif crée sur votre ordinateur un fichier JSON lisible contenant
+des titres, des adresses et, pour les favoris, des noms de dossiers. Il ne
+demande aucun mot de passe et ne transmet pas les fichiers à un serveur.
+
+Installer dans Google Chrome
+
+1. Dans le profil à transférer, ouvrez chrome://extensions
+2. Activez le mode développeur et cliquez sur « Charger l’extension non empaquetée ».
+3. Sélectionnez le dossier Transfert-Chrome qui contient ce fichier et manifest.json.
+4. Ouvrez le menu Extensions, puis « Transfert vers RustChrome ».
+
+Exporter
+
+• Pour les onglets, choisissez la fenêtre actuelle ou toutes les fenêtres
+  normales du profil, puis cliquez sur « Exporter les onglets ».
+• Pour les favoris, cliquez sur « Exporter les favoris ».
+• Gardez le fichier JSON dans un emplacement privé. Les titres et adresses
+  peuvent révéler des informations personnelles, même après filtrage.
+
+Importer dans RustChrome
+
+1. Ouvrez « Importer depuis Chrome », puis « Choisir un fichier ».
+2. Sélectionnez le fichier JSON enregistré et vérifiez les liens proposés.
+3. Choisissez les favoris ou un espace d’onglets. Confirmez l’import.
+   Vous pourrez rouvrir le groupe plus tard depuis « Mes espaces ».
+
+Seuls les liens HTTP et HTTPS compatibles sont exportés. Les pages internes,
+les fenêtres privées et les liens d’authentification reconnus sont exclus.
+Un même onglet n’est enregistré qu’une fois par adresse. Les favoris gardent
+leurs dossiers, sauf les dossiers vides. Les cookies, sessions connectées,
+groupes et états des onglets ne sont pas transférés.
+
+Après vérification, vous pouvez supprimer le fichier JSON, retirer l’extension
+dans chrome://extensions et désactiver le mode développeur si vous l’aviez
+activé uniquement pour ce transfert.
+
+Sans installer d’extension, Ctrl + Maj + D permet d’enregistrer les onglets
+d’une fenêtre dans un dossier de favoris Chrome. Exportez les favoris au format
+HTML avec Ctrl + Maj + O et le menu du gestionnaire. Dans RustChrome, sélectionnez
+ce dossier et choisissez « Espace d’onglets ».

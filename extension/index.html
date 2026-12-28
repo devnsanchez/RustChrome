@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nouvel onglet · RustChrome</title>
+  <link rel="icon" href="32.png"><link rel="stylesheet" href="theme.css">
+</head>
+<body data-wall="fjord">
+  <div class="landscape"></div>
+  <header>
+    <div class="signature"><img src="mark.svg" width="32" height="32" alt="">RustChrome</div>
+    <button class="pill" id="spaces" data-icon="panels-top-left" aria-label="Mes espaces" aria-haspopup="dialog"><span>Mes espaces</span></button>
+    <nav aria-label="Navigation">
+      <button data-open="bookmarks" data-icon="star" title="Favoris"></button>
+      <button id="library" data-icon="book-open" title="Liste de lecture"></button>
+      <button data-open="history" data-icon="history" title="Historique"></button>
+      <button data-open="downloads" data-icon="download" title="Téléchargements"></button>
+      <button data-open="extensions" data-icon="puzzle" title="Extensions"></button>
+      <span class="divider"></span>
+      <button id="signin" class="pill" aria-label="Se connecter à Google">Connexion Google</button>
+      <button id="profiles" class="pill" data-icon="circle-user-round" aria-label="Mon profil"><span>Mon profil</span></button>
+      <button id="menu" title="Menu de RustChrome" data-icon="menu"></button>
+    </nav>
+  </header>
+  <main>
+    <section id="clock"><time id="hour"></time><div id="day"></div></section>
+    <div class="searchzone">
+      <form id="search" role="search" autocomplete="off">
+        <button type="button" title="Changer de moteur de recherche" aria-controls="engines" aria-expanded="false" id="current-engine"></button>
+        <input aria-label="Rechercher sur le Web ou saisir une adresse" id="query" type="text" role="combobox" aria-controls="matches" aria-expanded="false" aria-autocomplete="list" spellcheck="false" placeholder="Rechercher sur le Web ou saisir une adresse" maxlength="4000" required>
+        <button class="go" title="Rechercher" data-icon="arrow-right"></button>
+      </form>
+      <div id="engines" class="popover" role="group" aria-label="Moteurs de recherche" hidden></div>
+      <div id="matches" class="popover" role="listbox" aria-label="Favoris et historique" hidden></div>
+    </div>
+  </main>
+  <footer>
+    <button class="pill" id="resources" data-icon="leaf" aria-label="Performances"><span>Performances</span></button>
+    <div class="shortcuts" id="shortcuts" role="navigation" aria-label="Raccourcis"></div>
+    <button class="pill" id="customize" data-icon="palette" aria-label="Personnaliser"><span>Personnaliser</span></button>
+  </footer>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="panel-top"><h2 id="panelTitle"></h2><button title="Fermer" data-icon="x" id="close"></button></div>
+    <section class="content" id="content"></section>
+  </dialog>
+  <dialog id="ask" aria-labelledby="question">
+    <form method="dialog" id="askform">
+      <h2 id="question"></h2><p id="context"></p>
+      <section id="fields"></section>
+      <div class="controls"><button id="cancel" type="button">Annuler</button><button id="ok" type="submit" class="primary">Enregistrer</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="home.js"></script>
+</body></html>

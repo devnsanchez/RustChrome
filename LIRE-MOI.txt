@@ -1,0 +1,146 @@
+RustChrome 0.4.7   •   VERSION DE DÉVELOPPEMENT   •   WINDOWS 10 ET 11 x64
+
+Démarrage
+
+Ouvrir RustChrome.exe. Conserver les dossiers engine et extension près de l’exécutable.
+Si le navigateur demande de confirmer la page du nouvel onglet, choisir de conserver RustChrome.
+Le navigateur par défaut de Windows ne change pas à l’installation.
+
+Raccourcis
+
+Alt + Maj + S     Ouvrir les outils de la page web
+Ctrl + Maj + A     Rechercher un onglet
+Ctrl + F     Rechercher dans la page
+Ctrl + L     Aller à la barre d’adresse
+Ctrl + T     Ouvrir un onglet
+Ctrl + W     Fermer l’onglet
+Ctrl + Maj + T     Rouvrir l’onglet fermé
+Ctrl + Maj + N     Ouvrir une fenêtre privée
+Ctrl + D     Ajouter la page aux favoris
+Ctrl + H     Afficher l’historique
+Ctrl + J     Voir les téléchargements
+Ctrl + P     Imprimer ou enregistrer un PDF
+F12          Ouvrir les outils de développement
+
+Accueil
+
+Changer le moteur du champ de recherche avec la flèche à gauche. Le moteur de la
+barre d’adresse se règle séparément dans Personnaliser. Utiliser les trois points
+d’un raccourci pour le modifier. Ouvrir des sites, puis un nouvel onglet et
+« Mes espaces » pour enregistrer les pages d’une ou plusieurs fenêtres.
+Utiliser « Organiser » pour changer les groupes, les couleurs et les onglets
+épinglés avant de restaurer un espace.
+
+Outils de la page
+
+Sur un site, ouvrir les outils avec Alt + Maj + S ou via l’extension RustChrome.
+Le mode lecture extrait le texte et propose la lecture vocale, les thèmes,
+la traduction et les copies hors ligne. Ces copies restent dans le profil
+jusqu’à leur suppression dans la Liste de lecture. Un clic droit sur une
+sélection permet de lire cet extrait. Google Traduction ne reçoit l’adresse
+ou l’extrait qu’après votre confirmation. La traduction locale nécessite un
+modèle compatible et peut rester indisponible.
+
+La capture concerne uniquement la partie visible du site. Tracer un rectangle
+pour recadrer, puis copier ou enregistrer le PNG. Les codes QR sont créés
+localement. Vérifier les informations visibles avant de partager une image.
+
+Comptes Google et Microsoft
+
+« Connexion Google » relie le profil RustChrome à un compte Google vérifié.
+Sur un PC configuré, cliquer sur « Connexion Google », choisir son compte
+dans l’onglet Google et autoriser l’espace privé de RustChrome sur Drive.
+Le client Google officiel de RustChrome est en production. Une autorisation
+obtenue pendant les tests peut nécessiter une dernière reconnexion. La limite
+de sept jours ne s’applique plus aux nouvelles autorisations de ce client.
+Une révocation ou une longue période d’inactivité peut imposer de se reconnecter.
+Confidentialité   https://sillage.swirlingcycle.chatgpt.site/confidentialite/
+Sur un PC sans configuration, importer le JSON du même client de bureau
+avec le sélecteur Windows. L’installateur ne contient aucune donnée de compte.
+Ne communiquer à personne le fichier JSON, les mots de passe ou la clé.
+
+Une fois l’adresse affichée, sauvegarder la clé de secours hors du PC.
+Choisir les catégories et cliquer sur « Synchroniser maintenant ». Le réglage
+automatique est facultatif. Sur un autre PC, reconnecter le même compte et
+importer la clé. Les onglets reçus apparaissent dans « Mes espaces ».
+Pour un autre compte, créer un profil distinct afin de séparer les données.
+Les raccourcis Gmail et Outlook ouvrent leurs sites. La déconnexion du profil
+RustChrome ne ferme pas ces sessions web.
+
+Récupérer ses données Chrome
+
+Google réserve Chrome Sync à Chrome. L’import initial fonctionne sans
+configuration Google, depuis « Mon profil » puis « Importer depuis Chrome ».
+Sur le PC où les données sont déjà présentes, vérifier le profil Chrome actif.
+
+• Favoris — Choisir Bookmarks dans Default ou Profile N du profil Chrome.
+  On peut aussi exporter ses favoris au format HTML depuis Ctrl + Maj + O.
+• Onglets — Dans chaque fenêtre Chrome, Ctrl + Maj + D enregistre les onglets
+  dans un dossier de favoris. Sélectionner ce dossier dans l’import, puis
+  « Espace d’onglets ». Ou utiliser l’extension facultative Transfert-Chrome.
+  Dans les deux cas, on récupère les liens, sans les sessions ni les formulaires.
+• Mots de passe — Depuis le gestionnaire Google, exporter les mots de passe
+  dans un CSV local. Choisir « Importer des mots de passe ». Vérifier le bilan
+  Windows et confirmer. Le CSV est en clair. Le supprimer dès vérification
+  et vider sa copie dans la Corbeille. Les entrées non compatibles, notamment
+  les sites HTTP, les clés d’accès et les notes, ne sont pas importées.
+
+Performances
+
+Le mode léger est actif par défaut. Il adapte au processeur le nombre de
+processus de rendu. Il garde l’isolation des sites et cesse l’exécution des
+applications en arrière-plan après fermeture du navigateur. Les extensions,
+la vidéo et les sites distincts peuvent nécessiter des processus supplémentaires.
+Le lanceur Rust accélère la récupération de mémoire JavaScript inutilisée et
+diffère le chargement de certains panneaux. Le cache de navigation conserve
+au plus une page par onglet pour un retour immédiat. Les pages plus anciennes
+peuvent se recharger. L’historique et les onglets ouverts sont conservés.
+« Performances » affiche une mesure instantanée. Pour libérer de la mémoire,
+mettre en veille les onglets choisis. Ils seront rechargés à la réouverture.
+La veille programmée est facultative. Enregistrer ses travaux avant de
+l’activer. Pour protéger un onglet de la veille RustChrome, l’épingler.
+Le mode standard est disponible après redémarrage complet.
+
+Profils et coffre
+
+Le bouton « Mon profil » donne accès aux profils de navigation et au coffre
+RustChrome. Le coffre protège les fiches saisies ou importées via le compte
+Windows. Sur un site HTTPS, sélectionner « Remplir depuis le coffre » et
+confirmer la fiche à transmettre au site. Seuls les formulaires compatibles
+sont pris en charge. La validation du formulaire reste manuelle. Le gestionnaire
+du navigateur conserve ses propres données. Une autre personne utilisant la même
+session Windows ouverte peut consulter le coffre. Éviter les données sensibles
+pendant cette phase de test.
+
+Synchronisation
+
+Dans « Mon profil », choisir un dossier vide sur le PC ou déjà répliqué par
+Google Drive ou OneDrive. Sauvegarder la clé de secours hors de ce dossier.
+Choisir les catégories et lancer la synchronisation. Sur le deuxième PC,
+attendre la copie des fichiers par le logiciel cloud, sélectionner le même
+dossier et importer la clé. Un second dossier utilise sa propre clé. Associer
+les espaces uniquement si les données choisies peuvent circuler entre eux.
+Une association ou un changement d’espace réinitialise les choix. Deux passages
+peuvent être nécessaires. Un conflit suspend les échanges et conserve les
+copies. Garder une sauvegarde indépendante.
+
+Les options de mots de passe et de coordonnées concernent le coffre RustChrome.
+Les extensions sont proposées à la réinstallation. Les paramètres couvrent
+l’accueil. La synchronisation directe des données de RustChrome via Google Drive ou OneDrive
+demande une application OAuth de bureau enregistrée. Elle est configurable
+dans « Mon profil » sous Configuration avancée. Aucune inscription éditeur
+n’est fournie. Les comptes Chrome et Edge ne sont pas synchronisés directement.
+
+Données et diffusion
+
+Les profils sont conservés dans le dossier de données local. La désinstallation
+préserve ces données. La copie sans installateur enregistre aussi la liaison
+entre l’interface et le programme Rust dans la session Windows.
+
+Cette édition utilise le moteur 159.0.8154.113 x64, compilation Hibbiki.
+Les notices sont dans extension\licenses, Licences-Rust.txt et chrome://credits/.
+Le menu « À propos et mises à jour » permet de comparer le moteur à la dernière
+version de son fournisseur sur GitHub. La comparaison quotidienne est facultative.
+Aucune mise à jour automatique n’est activée dans cette édition. Le programme et son
+installateur ne sont pas signés par un éditeur Windows. Ne pas publier cette
+version comme navigateur validé pour le grand public.

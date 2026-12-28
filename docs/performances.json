@@ -1,0 +1,139 @@
+{
+  "sillage": "0.3.0",
+  "extension": "0.3.0.1",
+  "chromium": "Chrome/159.0.8154.113",
+  "windows": "10.0.26200",
+  "node": "v24.22.3",
+  "dateUTC": "2026-12-27",
+  "protocole": {
+    "commande": "node tests/perf.cjs .",
+    "environnement": {
+      "SILLAGE_PERF_PAIRS": "3",
+      "SILLAGE_PERF_MULTI": "1",
+      "SILLAGE_PERF_WARM": "1"
+    },
+    "optionsCommunes": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--lang=fr",
+      "--class=Sillage"
+    ],
+    "optionsAjouteesModeLeger": [
+      "--process-per-site",
+      "--disable-background-mode",
+      "--renderer-process-limit=4"
+    ],
+    "lancement": "Chromium fourni, extension Sillage chargée, profil temporaire distinct par essai et port CDP local dynamique. Chaque profil est préchauffé puis rouvert avec les mêmes options.",
+    "ordre": "Trois paires, standard puis léger, léger puis standard, standard puis léger.",
+    "controle": "Les essais interrompus par une page supplémentaire ou un contrôle de fin de processus sont exclus. La troisième paire a été rejouée sur de nouveaux profils.",
+    "scenarios": "Accueil seul, puis accueil et dix onglets du même site local. Après fermeture des dix onglets, accueil et dix sites locaux sur des adresses de bouclage distinctes. Chaque page contient cent paragraphes identiques.",
+    "echantillonnage": "Profils indépendants, ordre alterné. Médiane de trois relevés après une pause de 2,4 s, puis médiane des essais par configuration.",
+    "memoire": "Somme Get-Process sur les descendants Windows, racine comprise. Le working set cumulé peut compter plusieurs fois la mémoire partagée.",
+    "unites": "Un Mio vaut 1 048 576 octets. Les valeurs privées des processus de rendu et du GPU sont comprises dans le total privé.",
+    "variation": "Écart relatif de la médiane du mode léger par rapport au mode standard. Une valeur négative indique une baisse.",
+    "temps": "Création du processus jusqu’au titre Sillage, puis ouverture simultanée et contrôle du chargement des dix documents par CDP.",
+    "limites": "Mesure locale sur une machine. Les charges graphiques et les temps de lancement peuvent varier. Les pages sont textuelles, sans ressources externes. Le fond adaptatif ajouté après la mesure est hors périmètre.",
+    "processusResiduels": 0
+  },
+  "resultats": {
+    "accueil": {
+      "onglets": 1,
+      "standard": {
+        "privesMio": 401.7,
+        "privesParPaireMio": [
+          393,
+          401.7,
+          570.1
+        ],
+        "residentsCumulesMio": 553.3,
+        "processus": 9,
+        "processusRendu": 4,
+        "privesRenduMio": 121.7,
+        "privesGpuMio": 207.6,
+        "tempsMs": 1769.2
+      },
+      "leger": {
+        "privesMio": 397.3,
+        "privesParPaireMio": [
+          394.2,
+          397.3,
+          410.8
+        ],
+        "residentsCumulesMio": 545.5,
+        "processus": 10,
+        "processusRendu": 4,
+        "privesRenduMio": 119.2,
+        "privesGpuMio": 205.9,
+        "tempsMs": 2068.5
+      },
+      "variationPrivesPourcent": -1.1,
+      "variationResidentsCumulesPourcent": -1.4
+    },
+    "memeSite": {
+      "onglets": 11,
+      "standard": {
+        "privesMio": 637.2,
+        "privesParPaireMio": [
+          637.2,
+          624.5,
+          658.9
+        ],
+        "residentsCumulesMio": 1042.6,
+        "processus": 19,
+        "processusRendu": 14,
+        "privesRenduMio": 306.9,
+        "privesGpuMio": 240.7,
+        "tempsMs": 873.4
+      },
+      "leger": {
+        "privesMio": 451.1,
+        "privesParPaireMio": [
+          439.8,
+          454.2,
+          451.1
+        ],
+        "residentsCumulesMio": 607,
+        "processus": 10,
+        "processusRendu": 4,
+        "privesRenduMio": 135.5,
+        "privesGpuMio": 222.7,
+        "tempsMs": 201.6
+      },
+      "variationPrivesPourcent": -29.2,
+      "variationResidentsCumulesPourcent": -41.8
+    },
+    "sitesDistincts": {
+      "onglets": 11,
+      "standard": {
+        "privesMio": 617.1,
+        "privesParPaireMio": [
+          617.1,
+          574.4,
+          661.5
+        ],
+        "residentsCumulesMio": 1042.8,
+        "processus": 19,
+        "processusRendu": 14,
+        "privesRenduMio": 301.9,
+        "privesGpuMio": 221.2,
+        "tempsMs": 1659.6
+      },
+      "leger": {
+        "privesMio": 597.6,
+        "privesParPaireMio": [
+          599.5,
+          597.6,
+          532.1
+        ],
+        "residentsCumulesMio": 1011.9,
+        "processus": 19,
+        "processusRendu": 13,
+        "privesRenduMio": 287.5,
+        "privesGpuMio": 219.5,
+        "tempsMs": 414.7
+      },
+      "variationPrivesPourcent": -3.2,
+      "variationResidentsCumulesPourcent": -3
+    }
+  }
+}

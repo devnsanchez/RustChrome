@@ -1,0 +1,22 @@
+[package]
+name = "rustchrome-update"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "RustChromeUpdate"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.22"
+reqwest = {version = "0.12", default-features = false, features = ["blocking", "native-tls"]}
+ring = "0.17"
+serde = {version = "1", features = ["derive"]}
+serde_json = "1"
+tempfile = "3"
+
+[profile.release]
+strip = "symbols"
+
+[workspace]

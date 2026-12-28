@@ -1,0 +1,60 @@
+.sp{
+  --sp-gap:8px;
+  overflow-wrap:anywhere;
+  container-type:inline-size;
+}
+.sp h3{margin:24px 0 8px}
+.sp .sp-capture{
+  padding:12px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:10px;
+}
+.sp .sp-capture select,.sp .sp-remote input,.sp .sp-capture .primary{width:100%;min-width:0}
+.sp .sp-capture select{flex:1;background:var(--surface)}
+.sp .sp-actions,.sp .sp-caption,.sp .sp-tools,.sp .sp-group{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  justify-content:space-between;
+}
+.sp .sp-actions button{padding:8px 10px;font-size:13px;gap:6px;min-width:0}
+.sp .sp-actions button svg,.sp .sp-caption button svg,.sp .sp-tools button svg{width:16px;height:16px}
+.sp .sp-space>.row>span{font-size:16px;font-weight:600}
+.sp .sp-space>.row>span small{font-weight:400;margin:4px 0}
+.sp .sp-space>.sp-actions{margin-top:12px}
+.sp .sp-details{margin-top:13px;padding-top:10px;border-top:1px solid var(--line)}
+.sp summary{cursor:pointer;font-size:14px;padding-block:4px}
+.sp summary:focus-visible{outline:2px solid var(--focus)}
+.sp .sp-details>summary,.sp .sp-caption{color:var(--muted)}
+.sp .sp-caption{font-size:13px;font-weight:600;margin:12px 0 3px}
+.sp .sp-caption button{padding:7px;color:var(--ink)}
+.sp .sp-group{background:var(--tint);padding:7px 10px;border-radius:10px;justify-content:flex-start;font-weight:550;font-size:13px;margin:9px 0 3px}
+.sp .sp-group button{margin-left:auto;padding:3px}
+.sp .sp-group small{font-size:12px;margin-left:auto}
+.sp .sp-group:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--dot,#828995);flex:none}
+.sp [data-color=blue]{--dot:#5693ef}
+.sp [data-color=red]{--dot:#db5543}
+.sp [data-color=yellow]{--dot:#d6a829}
+.sp [data-color=green]{--dot:#349563}
+.sp [data-color=pink]{--dot:#d56495}
+.sp [data-color=purple]{--dot:#966cdf}
+.sp [data-color=cyan]{--dot:#0cabb7}
+.sp [data-color=orange]{--dot:#e8863d}
+.sp .sp-tab{padding:9px 8px;gap:10px;font-size:14px}
+.sp .sp-tab span,.sp .sp-tab small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.sp .sp-tab small{font-size:12px;margin-top:3px}
+.sp .sp-editor{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:7px 0}
+.sp .sp-editor[open]>summary{position:relative;font-weight:600;color:var(--accent)}
+.sp .sp-editor[open]>summary::before{content:"";position:absolute;left:-10px;top:calc(50% - 7px);width:2px;height:14px;border-radius:1px;background:var(--accent)}
+.sp .sp-tools{margin:10px 0;justify-content:flex-start}
+.sp .sp-tools .danger{margin:0 0 0 auto}
+.sp .sp-tools button{min-height:34px;padding:7px 13px}
+.sp .sp-url{display:block;max-height:70px;overflow:auto;font-size:12px}
+.sp .sp-editor select{max-width:60%;min-width:0}
+.sp .sp-remote .sp-actions{justify-content:flex-start;margin-block:7px}
+@container(max-width:305px){
+  .sp .sp-space>.sp-actions{flex-direction:column;align-items:stretch}
+  .sp .sp-actions button{padding:8px;font-size:12px}
+  .sp .sp-tools button{padding:6px}
+}

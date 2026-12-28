@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture · RustChrome</title><link rel="icon" href="32.png"><link rel="stylesheet" href="tools.css"></head>
+<body><header><img src="mark.svg" height="30" alt=""><b>Lecture</b>
+<button id="shelf" data-icon="library">Ma liste</button>
+<button id="print" title="Imprimer" data-icon="printer" disabled></button>
+<button id="keep" class="primary" data-icon="download" disabled>Conserver hors ligne</button>
+<progress id="progress" value="0" max="1" aria-label="Progression"></progress></header>
+<section class="bar" id="settings" hidden>
+<button id="smaller" title="Réduire le texte">A−</button><button id="larger" title="Agrandir le texte">A+</button>
+<select aria-label="Police" id="font"><option value="serif">Georgia</option><option value="sans">Segoe UI</option><option value="mono">Consolas</option></select>
+<select aria-label="Colonnes" id="width"><option value="560">Étroit</option><option value="710">Normal</option><option value="925">Large</option></select>
+<select aria-label="Couleur du papier" id="tone"><option value="auto">Système</option><option value="light">Clair</option><option value="sepia">Sépia</option><option value="dark">Sombre</option></select>
+<button id="speak" data-icon="volume-2"><span>Écouter</span></button><button id="stop" data-icon="square" title="Arrêter la lecture" disabled></button>
+<select id="rate" aria-label="Vitesse de lecture"><option value="0.75">0,75 ×</option><option value="1">1 ×</option><option value="1.25">1,25 ×</option><option value="1.5">1,5 ×</option><option value="2">2 ×</option></select>
+<button id="languages" data-icon="languages">Traduire</button></section>
+<section class="bar" id="translate" hidden><label>Du <select id="from"></select></label><label>vers <select id="to"></select></label><button id="local">Traduire sur cet appareil</button><button id="external" data-icon="external-link">Google Traduction</button><button id="original">Original</button></section>
+<p id="status" role="status"></p><article id="page" hidden><a id="source" rel="noreferrer" target="_blank"></a><h1 id="title" dir="auto"></h1><p id="meta"></p><section id="text" dir="auto"></section></article>
+<script type="module" src="reader.js"></script></body></html>

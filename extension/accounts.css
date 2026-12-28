@@ -1,0 +1,23 @@
+.web-accounts{padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.web-accounts .account-card{padding:8px 8px 4px}
+.web-accounts .account-login{width:100%;padding:8px 12px;min-height:40px;gap:12px;text-align:left}
+.account-login span:nth-child(2){flex:1}
+.account-login>svg{width:17px;height:17px}
+.account-logo{background:#fff;width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:6px}
+.account-logo-google svg{width:18px;height:18px;color:#3672d8}
+.account-logo-microsoft{grid-template:repeat(2,1fr)/repeat(2,1fr);gap:1px;padding:6px}
+.account-logo-microsoft i{width:100%;height:100%;background:#f25022}
+.account-logo-microsoft i:nth-child(2){background:#7fba00}
+.account-logo-microsoft i:nth-child(3){background:#00a4ef}
+.account-logo-microsoft i:nth-child(4){background:#ffb900}
+.account-links{display:flex;align-items:center;flex-wrap:wrap;margin-top:3px}
+.account-links button{font-size:13px;font-weight:550;padding:8px;gap:5px;border-radius:6px}
+.account-links .account-manage{margin-left:auto;color:var(--accent)}
+.account-manage svg{width:14px;height:14px;order:1}
+.web-accounts .row{font-size:14px}
+.web-accounts select{padding:7px 10px}
+@media(max-width:415px){
+ .account-links{display:grid;grid-template-columns:repeat(2,1fr)}
+ .account-links button{padding-inline:3px}
+ .account-links .account-manage{margin:0}
+}

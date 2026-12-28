@@ -1,0 +1,21 @@
+.migration [hidden]{display:none}
+.migration>.primary{width:100%;margin:4px 0}
+.migration .box{margin:14px 0 8px;padding:14px}
+.migration .box p{margin-bottom:0}
+.migration select,.migration input[type=text]{min-width:0;width:58%;font-size:14px}
+.migration [role=status]:not(:empty){border-radius:6px;padding:12px;background:var(--tint);color:var(--ink)}
+.mi-list{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:clamp(170px,32vh,400px);overflow:auto;overscroll-behavior:contain}
+.mi-list>p{padding:0 12px}
+.mi-item{display:flex;align-items:center;padding:10px 12px;gap:12px;cursor:pointer}
+.mi-item+.mi-item{border-top:1px solid var(--line)}
+.mi-item:hover,.mi-item:focus-within{background:var(--hover)}
+.mi-item:has(input:checked){position:relative;background:var(--tint)}
+.mi-item:has(input:checked)::before{content:"";position:absolute;top:calc(50% - 7px);left:0;width:2px;height:14px;border-radius:1px;background:var(--accent)}
+.mi-item>span{display:block;min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:550;unicode-bidi:isolate}
+.mi-item small{display:block;margin-top:3px;font-size:12px;font-weight:400}
+.mi-item .mi-url{unicode-bidi:isolate;direction:ltr;color:var(--accent)}
+.mi-item input{flex:none}
+.mi-actions,.mi-pager{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:550;color:var(--accent)}
+.mi-pager{justify-content:center;gap:8px;margin-top:5px}
+.mi-actions button{padding:9px 5px}
+.migration [aria-live]{font-size:14px;font-weight:550;color:var(--ink)}

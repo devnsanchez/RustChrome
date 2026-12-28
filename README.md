@@ -1,0 +1,139 @@
+<p align="center">
+  <img src="extension/128.png" width="88" height="88" alt="">
+</p>
+<h1 align="center">RustChrome</h1>
+<p align="center">
+  Navigateur pour Windows 10 et 11 x64 · Version 0.4.7
+</p>
+<p align="center">
+  <a href="#performances-face-à-microsoft-edge">Performances</a> ·
+  <a href="#espaces-et-personnalisation">Captures</a> ·
+  <a href="https://github.com/devnsanchez/Sillage/releases/latest/download/RustChrome-Setup-0.4.7-x64.exe">Télécharger RustChrome 0.4.7 pour Windows x64</a> ·
+  <a href="LIRE-MOI.txt">Guide pratique</a>
+</p>
+
+RustChrome enregistre vos fenêtres, vos groupes d’onglets et vos pages épinglées dans des **espaces**. Retrouvez un projet en ouvrant son espace, choisissez les raccourcis de votre page d’accueil et gardez vos articles à lire hors ligne. La navigation fonctionne sans compte.
+
+![Nouvel onglet de RustChrome avec le fond Fjord, la recherche et les raccourcis](docs/images/accueil.png)
+
+## Performances face à Microsoft Edge
+
+Avec **11 sites ouverts**, RustChrome a utilisé **25,1 % de RAM en moins** qu’Edge. Le temps de chargement par page était presque identique. Après sept navigations dans un seul onglet, RustChrome a utilisé **2,5 % de RAM en plus**.
+
+| Mesure | RustChrome en mode léger | Microsoft Edge | Écart de RustChrome |
+|:---|---:|---:|---:|
+| RAM · première page | 208,6 Mio | 241,5 Mio | −13,6 % |
+| RAM · un onglet après 7 navigations | 300,5 Mio | 293,2 Mio | +2,5 % |
+| RAM · page initiale et 10 pages d’un autre site | 383,1 Mio | 727,5 Mio | **−47,3 %** |
+| RAM · 11 sites distincts | 540,8 Mio | 722,1 Mio | **−25,1 %** |
+| Chargement · onglet sélectionné (1 cycle) | 315,5 ms | 297,6 ms | +6,0 % |
+| Chargement · onglet en arrière-plan | 319,2 ms | 349,9 ms | −8,8 % |
+| Chargement par page · 10 pages du même site en arrière-plan | 422,6 ms | 489,1 ms | −13,6 % |
+| Chargement par page · 10 sites en arrière-plan | 535,0 ms | 535,5 ms | −0,1 % |
+
+Ces essais du 27 décembre 2026 portent sur des pages locales. Le tableau donne les médianes de **trois cycles**, sauf pour le chargement dans l’onglet sélectionné. Un seul cycle offrait alors une visibilité comparable. La RAM correspond à la mémoire privée résidente de tous les processus, hôte Rust compris. Les temps vont jusqu’à la fin de l’événement `load`. La charge du PC a varié au cours des essais.
+
+<details>
+<summary>Configuration, calculs et données de chaque passage</summary>
+
+- Windows 11 Professionnel x64, Ryzen 5 5600X, 32 Gio de RAM, GeForce RTX 3080 Ti.
+- RustChrome 0.4.3 en mode léger (`r3light`, moteur 159.0.8154.113) et Microsoft Edge 159.0.4402.78. Les essais utilisent des profils temporaires. Cette série précède le changement d’icône.
+- L’écart compare les médianes avant arrondi, avec Edge comme référence. Une valeur négative indique moins de mémoire ou un chargement plus court.
+- [Protocole et limites](VERIFICATION.md#navigation-et-mémoire-du-27-décembre-2026) · [Données JSON](docs/Comparatif-Edge-Sillage-Navigation.json) · [Rapport HTML à ouvrir localement](docs/Comparatif-Edge-Sillage-Navigation.html) · [Code du banc de mesure](tests/edge-sillage.cjs)
+
+</details>
+
+## Espaces et personnalisation
+
+| Mes espaces | Personnaliser |
+|:---:|:---:|
+| [![Espace Voyage en Norvège avec un onglet épinglé et un groupe de pages](docs/images/espaces.png)](docs/images/espaces.png) | [![Choix du fond, du thème et du moteur de recherche](docs/images/personnalisation.png)](docs/images/personnalisation.png) |
+| Enregistrez plusieurs onglets et retrouvez leur organisation. | Choisissez le fond, le thème et le moteur de recherche de l’accueil. |
+
+Les trois vues proviennent de l’interface de RustChrome rendue hors écran avec des données de démonstration.
+
+## Installation et mises à jour
+
+Fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-0.4.7-x64.exe`. Le moteur et l’extension sont inclus. La mise à niveau reprend les profils, les favoris et le coffre existants. [Versions publiées](https://github.com/devnsanchez/Sillage/releases)
+
+**Processus Windows**. Le lanceur, l’hôte de l’extension et les processus de navigation portent le nom `RustChrome.exe`. Le compteur de mémoire identifie le moteur par son chemin complet pour éviter de compter le lanceur.
+
+Cette version de développement a été testée sous Windows 11 Professionnel x64. Le [rapport de vérification](VERIFICATION.md) précise les scénarios couverts et les points encore à valider.
+
+Au lancement normal, RustPilot vérifie en arrière-plan si GitHub propose une nouvelle version de RustChrome. Vous pouvez alors installer le programme Windows et son extension en un clic. L’installateur renouvelle aussi le moteur et conserve les profils.
+
+Dans **À propos et mises à jour**, choisissez **Mettre à jour RustChrome** pour ouvrir l’assistant RustPilot et confirmer l’installation. Si RustPilot est absent, [les versions sur GitHub](https://github.com/devnsanchez/Sillage/releases) restent accessibles depuis ce même panneau. La vérification du moteur est indépendante.
+
+## Utilisation
+
+- **Connexion Google** relie un compte vérifié au profil et ouvre les réglages Drive. L’autorisation s’effectue dans un onglet Google de la même fenêtre. Le client de bureau préconfiguré sur ce PC est chiffré par Windows et reste indépendant de l’installateur. Sur un autre PC, le sélecteur Windows permet d’importer le fichier JSON du client de bureau. Voir le [guide des comptes](cloud/README.md).
+- **Importer depuis Chrome** fonctionne aussi sans connexion. Favoris HTML ou fichier Bookmarks, onglets enregistrés dans un dossier avec Ctrl + Maj + D ou transférés par [l’extension facultative](transfer/LIRE-MOI.txt), mots de passe CSV avec confirmation avant inscription dans le coffre. Supprimer le CSV après vérification. La synchronisation ultérieure ne concerne que les profils RustChrome explicitement reliés. Voir le [guide pratique](LIRE-MOI.txt).
+- **Performances** affiche les compteurs Windows à la demande et permet de mettre des onglets en veille. En mode léger, le lanceur Rust adapte le nombre de processus au processeur du PC, accélère la récupération de mémoire JavaScript inutilisée et réduit le cache de navigation. Un retour de plusieurs pages peut demander un rechargement. Le changement de mode s’applique au prochain démarrage complet.
+- **Alt + Maj + S** ouvre la lecture d’articles, la liste de lecture, la capture et son recadrage, les codes QR, la traduction et le remplissage volontaire du coffre sur les formulaires compatibles. La lecture hors ligne garde une copie texte dans le profil, distincte de la liste de liens du navigateur.
+- **Accueil** propose six moteurs pour le champ central et des raccourcis personnalisables. La barre d’adresse a son propre moteur réglable dans les paramètres du navigateur.
+- **Mes espaces** enregistre les onglets web ordinaires d’une ou plusieurs fenêtres et restaure groupes, épingles et onglets actifs. L’éditeur permet de réorganiser les fenêtres et d’écarter les doublons. L’espace peut être renommé ou supprimé. Les onglets internes, les fichiers locaux et les fenêtres privées sont exclus.
+- **Mon profil** donne accès aux profils du navigateur, au coffre et aux réglages de synchronisation. Deux personnes utilisant le même compte Windows ne bénéficient pas d’une isolation de sécurité mutuelle.
+- **Coffre RustChrome** conserve les identifiants HTTPS et coordonnées saisis ou importés volontairement. Il est séparé du gestionnaire intégré au moteur. Le générateur local produit 24 caractères. Les lectures et le remplissage nécessitent une action explicite. Le remplissage d’un identifiant vérifie l’origine HTTPS, le document et le formulaire, sans valider le formulaire. Les copies dans le presse-papiers Windows peuvent persister.
+- **Menu** ouvre les fenêtres privées, outils d’import, favoris, historique, extensions et paramètres. Le [guide de démarrage](LIRE-MOI.txt) liste les raccourcis et les précautions.
+- **Menu → Démarrage et fermeture** propose deux choix indépendants pour tous les profils du compte Windows, désactivés par défaut.
+  - **Démarrer avec Windows** ouvre RustChrome à la connexion. Cette option inscrit le lanceur courant dans la clé de démarrage du compte. Elle préserve toute commande différente portant le même nom. Windows peut bloquer le lancement dans ses paramètres d’applications de démarrage.
+  - **Fermer dans la zone de notification** laisse le lanceur actif une fois le moteur fermé normalement. Le navigateur conserve ses avertissements de fermeture. Les pages, appels et notifications des sites s’arrêtent. Un clic sur l’icône ou un lancement ordinaire demande au navigateur de restaurer les onglets disponibles de la dernière session normale. Le contenu non enregistré peut être perdu. Les sessions privées et invitées ne sont jamais restaurées. Le menu contextuel propose **Rouvrir RustChrome** et **Quitter RustChrome**. Pour une mise à jour, quitter aussi le lanceur. La commande de fermeture confirmée de RustPilot évite ce passage en arrière-plan.
+
+## Composition
+
+Le lanceur Rust démarre le moteur de navigation avec un répertoire de données dédié. Il conserve les extensions, les groupes d’onglets et l’isolation des processus. Aucun profil de Chrome ou Edge n’est utilisé au démarrage.
+
+| Composant | Rôle |
+|---|---|
+| `src/main.rs`, `src/host.rs` | Lancement Windows, validation des URL, inscription de l’hôte et traitement des messages de l’extension RustChrome |
+| `src/performance.rs`, `src/updates.rs` | Réglages de lancement, compteurs Windows à la demande et comparaison facultative de la version du moteur |
+| `src/profiles.rs`, `src/records.rs` | Espaces et fiches protégés par DPAPI pour le compte Windows courant |
+| `src/bookmarks.rs`, `src/password_import.rs`, `transfer/` | Sélection locale, vérification et import volontaire depuis Chrome |
+| `src/sync.rs`, `cloud/` | Sélection des données, rapprochement des copies, autorisation OAuth avec PKCE, chiffrement et transport |
+| `extension/` | Interface HTML, CSS et JavaScript, extension intégrée Manifest V3, commandes du navigateur et communication avec Rust |
+| `packaging/` | Installation par utilisateur et assistant Rust pour un futur canal de mises à jour signées |
+| `tests/` | Essais automatisés avec profils temporaires et données fictives |
+
+### Emplacements et confidentialité
+
+- Les données sont sous `%LOCALAPPDATA%\Sillage`. Le sous-dossier `Navigation` contient les profils de navigation. Les espaces et fiches sont liés à un identifiant conservé dans le profil. Ne pas supprimer l’extension intégrée ou son espace de stockage au risque de perdre cette liaison.
+- Le manifeste `native.json` permet à l’extension intégrée de joindre l’exécutable Rust. L’hôte conserve son identifiant de messagerie native `fr.sillage.browser`. Entre deux copies sur le même compte Windows, le dernier lancement définit le chemin de l’hôte.
+- Le programme d’installation propose RustChrome à Windows pour HTTP, HTTPS, HTM, HTML, MHT, MHTML et PDF. Il ne modifie pas le choix du navigateur par défaut. La désinstallation préserve les profils.
+- Les recherches du champ central sont envoyées au moteur sélectionné lorsque l’utilisateur valide une recherche. Les suggestions locales se fondent sur ses favoris et son historique. Le moteur et les services web ont leur propre comportement réseau.
+- **Mon profil** permet de choisir un ou deux dossiers chiffrés, y compris dans un répertoire répliqué par Google Drive ou OneDrive. Une application OAuth de bureau peut aussi être configurée par profil dans les options avancées. Sauvegarder chaque clé à part et lire le [guide des comptes](cloud/README.md). La connexion web ne donne pas accès à la synchronisation Chrome.
+- Les comparaisons de version consultent l’API publique GitHub du moteur Hibbiki à la demande ou une fois par jour après activation. Aucun paquet n’est installé par cette comparaison.
+- La navigation est locale sans compte RustChrome. Aucune inscription OAuth de production, clé privée de signature ou autorisation cloud n’est incluse.
+
+## Reproduire la version
+
+La compilation utilise Rust stable GNU pour Windows x64, LLVM-MinGW, Node.js 24 et PowerShell 7. Le fichier Cargo.lock fixe les dépendances. Les illustrations et les icônes sont déjà présentes. Les commandes suivantes préparent la chaîne GNU sans changer la cible Rust globale.
+
+```powershell
+rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --component clippy --no-self-update
+pwsh.exe -NoProfile -File .\Build.ps1 -Gnu -Setup
+```
+
+Avec les outils Visual Studio, le SDK Windows et Rust MSVC, omettre `-Gnu`. L’option GNU place les outils et résultats sous `.cache`. Le script obtient [le moteur x64 159.0.8154.113 construit par Hibbiki](https://github.com/Hibbiki/chromium-win64/releases/tag/v159.0.8154.113-r1739869), vérifie l’empreinte SHA-256 de l’archive, compile Rust et génère le dossier prêt à lancer. Le premier assemblage télécharge les outils de packaging. Une ancienne copie de travail de `dist/RustChrome` est conservée dans `.cache` à chaque nouvel assemblage. Les profils et secrets de l’utilisateur sont absents du programme d’installation.
+
+Pour les tests d’interface et la régénération facultative du fond et des icônes, préparer les dépendances de développement dans le cache local.
+
+```powershell
+New-Item -ItemType Directory -Force .cache
+Copy-Item tools/package.json,tools/package-lock.json -Destination .cache
+npm.cmd ci --prefix .cache
+```
+
+Les utilitaires `tools/landscape.cjs`, `tools/icons.cjs` et `tools/glyphs.cjs` régénèrent les ressources depuis la racine du dépôt. Les licences du moteur et des icônes figurent dans `extension/licenses`, les mentions des composants tiers dans `chrome://credits`, celles des bibliothèques Rust dans `Licences-Rust.txt` du dossier assemblé.
+
+Le dessin source de l’icône est [extension/mark.svg](extension/mark.svg). Après vérification de l’archive, `Build.ps1` applique les icônes, les métadonnées Windows et les libellés de navigation dans le dossier temporaire. Pour contrôler les ressources sans lancer le navigateur, utilisez la commande suivante.
+
+```powershell
+pwsh.exe -NoProfile -File .\tools\Set-EngineIcon.ps1 -Bundle .\dist\RustChrome -VerifyOnly
+node .\tools\engine-logos.cjs .\dist\RustChrome --verify
+```
+
+## Avant diffusion publique
+
+Pour distribuer le navigateur, utilisez uniquement l’installateur vérifié et son fichier `.sha256`. Le dossier `dist` peut aussi contenir des sauvegardes locales. Les scripts de compilation remplacent les chemins absolus du poste par des chemins génériques dans les binaires Rust. Le contrôle `node tools/check-release-paths.cjs dist/RustChrome/RustChrome.exe` refuse les chemins locaux connus. L’installateur accepte uniquement les composants prévus du navigateur.
+
+La cible est une distribution gratuite. Cette édition locale reste en développement. La [configuration de Google et Microsoft](cloud/README.md) et le [canal de mises à jour](packaging/README.md) relèvent de l’éditeur. Voir le [rapport](VERIFICATION.md) pour les points restant à valider avant publication.

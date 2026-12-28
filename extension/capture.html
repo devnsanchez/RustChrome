@@ -1,0 +1,7 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Capture · RustChrome</title><link rel="icon" href="32.png"><link rel="stylesheet" href="tools.css"></head>
+<body><header><img src="mark.svg" height="30" alt=""><b>Capture de page</b>
+<button id="crop" data-icon="crop" disabled>Recadrer</button><button id="undo" data-icon="rotate-ccw" disabled>Rétablir</button>
+<button id="copy" data-icon="copy" disabled>Copier</button><button id="save" class="primary" data-icon="download" disabled>Enregistrer en PNG</button></header>
+<p id="status" role="status">Tracez un rectangle pour choisir la partie à conserver.</p>
+<div id="photo"><canvas id="image" width="0" height="0"></canvas><div id="area" hidden></div></div>
+<script type="module" src="capture.js"></script></body></html>

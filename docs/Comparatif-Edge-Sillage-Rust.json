@@ -1,0 +1,2787 @@
+{
+  "started": "2026-12-27T14:51:36.641Z",
+  "pairs": 2,
+  "builds": {
+    "Avant": "98adcebcec130156dcc54bce4fc0de9604bf25dcccb80777fb584269aa0c7f20",
+    "Projet": "a01a43e3273e0dada71b9ff407af461d49a1c623159dc590361c684935917045",
+    "Edge": "1a7fa2bbad9290770f9dd025122066455ebb41bc960ae8951168d0db9082de33"
+  },
+  "protocol": "faab394d62d0936fcfa9894b628c373d364f1a3b0ad273b696d5e9026ca8d44f",
+  "node": "v24.22.3",
+  "windows": "10.0.26200",
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor             ",
+  "logical": 12,
+  "ramGiB": 31.913330078125,
+  "versions": [
+    "159.0.4402.78",
+    "159.0.8154.113",
+    "0.4.3"
+  ],
+  "extension": "0.4.3.1",
+  "edgeFlags": [
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--lang=fr",
+    "--remote-debugging-port=0",
+    "--disable-sync",
+    "--disable-features=msImplicitSignin"
+  ],
+  "speedometer": false,
+  "control": "Sillage via RustPilot ; Edge via CDP",
+  "tests": [
+    {
+      "pair": 1,
+      "kind": "Avant",
+      "preLaunchCpuPct": 37.83,
+      "product": "Sillage 0.4.3",
+      "modeLight": true,
+      "beforeCpuPct": 49.32,
+      "screen": [
+        1251,
+        1278,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 312.05,
+        "commitMiB": 514.72,
+        "processes": 15,
+        "idleCpuPct": 0,
+        "frames": [
+          {
+            "timeMs": 64017607.7816,
+            "ramMiB": 312.05,
+            "commitMiB": 514.72,
+            "processes": 15,
+            "cpuMs": 17046.875
+          },
+          {
+            "timeMs": 64018229.85985,
+            "ramMiB": 312.05,
+            "commitMiB": 514.71,
+            "processes": 15,
+            "cpuMs": 17046.875
+          },
+          {
+            "timeMs": 64018731.5011,
+            "ramMiB": 312.1,
+            "commitMiB": 514.77,
+            "processes": 15,
+            "cpuMs": 17046.875
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 517.75,
+        "commitMiB": 799.97,
+        "processes": 14,
+        "idleCpuPct": 0.06,
+        "frames": [
+          {
+            "timeMs": 64024628.69705,
+            "ramMiB": 517.75,
+            "commitMiB": 799.98,
+            "processes": 14,
+            "cpuMs": 23562.5
+          },
+          {
+            "timeMs": 64025678.9354,
+            "ramMiB": 517.75,
+            "commitMiB": 799.97,
+            "processes": 14,
+            "cpuMs": 23578.125
+          },
+          {
+            "timeMs": 64026726.8612,
+            "ramMiB": 517.75,
+            "commitMiB": 799.6,
+            "processes": 14,
+            "cpuMs": 23578.125
+          }
+        ],
+        "loads": [
+          491.29999999701977,
+          836.4000000059605,
+          647.5999999940395,
+          1423.8999999985099,
+          1246.1000000014901,
+          1079.8999999985099,
+          1036.3999999985099,
+          1152.7999999970198,
+          1005.5,
+          826.3999999985099
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 750.73,
+        "commitMiB": 1122.57,
+        "processes": 23,
+        "idleCpuPct": 0.38,
+        "frames": [
+          {
+            "timeMs": 64034617.5575,
+            "ramMiB": 750.73,
+            "commitMiB": 1122.57,
+            "processes": 23,
+            "cpuMs": 28843.75
+          },
+          {
+            "timeMs": 64035649.36265,
+            "ramMiB": 750.74,
+            "commitMiB": 1122.58,
+            "processes": 23,
+            "cpuMs": 28937.5
+          },
+          {
+            "timeMs": 64036684.41275,
+            "ramMiB": 750.6,
+            "commitMiB": 1122.51,
+            "processes": 23,
+            "cpuMs": 28937.5
+          }
+        ],
+        "loads": [
+          418.29999999701977,
+          548.3000000044703,
+          557.2000000029802,
+          578.2000000029802,
+          564.3999999985099,
+          564.2000000029802,
+          595.1000000014901,
+          615.7000000029802,
+          562.6000000014901,
+          542.5
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 348.3999999985099,
+          "requestMs": 1.7999999970197678,
+          "firstByteMs": 5.600000001490116,
+          "entered": 345.29999999701977,
+          "built": 346.19999999552965,
+          "responseMs": 6.100000001490116,
+          "interactiveMs": 346.3999999985099,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 361.19999999552965,
+          "requestMs": 1.6999999955296516,
+          "firstByteMs": 5.5,
+          "entered": 358.19999999552965,
+          "built": 359.1000000014901,
+          "responseMs": 5.799999997019768,
+          "interactiveMs": 359.29999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 441.70000000298023,
+          "requestMs": 2.399999998509884,
+          "firstByteMs": 5.5,
+          "entered": 438.6000000014901,
+          "built": 439.6000000014901,
+          "responseMs": 5.800000004470348,
+          "interactiveMs": 439.80000000447035,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 487.8999999985099,
+          "requestMs": 1.8000000044703484,
+          "firstByteMs": 5.399999998509884,
+          "entered": 482.6000000014901,
+          "built": 484.8999999985099,
+          "responseMs": 5.800000004470348,
+          "interactiveMs": 485.80000000447035,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 476.8999999985099,
+          "requestMs": 1.7999999970197678,
+          "firstByteMs": 5.199999995529652,
+          "entered": 473.3999999985099,
+          "built": 474.6000000014901,
+          "responseMs": 5.899999998509884,
+          "interactiveMs": 474.69999999552965,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 395.70000000298023,
+          "requestMs": 2.8000000044703484,
+          "firstByteMs": 10.600000001490116,
+          "entered": 391.1000000014901,
+          "built": 392.90000000596046,
+          "responseMs": 10.900000005960464,
+          "interactiveMs": 393.40000000596046,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 380.1000000014901,
+          "requestMs": 2.5,
+          "firstByteMs": 5.700000002980232,
+          "entered": 374.1000000014901,
+          "built": 377.3999999985099,
+          "responseMs": 6,
+          "interactiveMs": 377.79999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 395.7,
+      "fcpMs": null,
+      "beforeWorkPct": 17.78,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            38.600000001490116,
+            37,
+            37.29999999701977,
+            43.899999998509884,
+            43.20000000298023,
+            32.79999999701977,
+            44.400000005960464
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            70.5,
+            58.600000001490116,
+            58.69999999552965,
+            42.70000000298023,
+            35.29999999701977,
+            52.29999999701977,
+            67.40000000596046
+          ]
+        },
+        "visible": "hidden",
+        "end": "hidden"
+      },
+      "workCpuPct": 39.86,
+      "jsMs": 38.6,
+      "domMs": 58.6,
+      "background": {
+        "work": {
+          "js": {
+            "checksum": 263544,
+            "times": [
+              45.20000000298023,
+              30.799999997019768,
+              35.100000001490116,
+              37.70000000298023,
+              40.29999999701977,
+              40.899999998509884,
+              31.100000001490116
+            ]
+          },
+          "dom": {
+            "checksum": 176673,
+            "times": [
+              40.80000000447035,
+              73.59999999403954,
+              57,
+              33.5,
+              44.5,
+              59.5,
+              60.899999998509884
+            ]
+          },
+          "visible": "hidden",
+          "end": "hidden"
+        },
+        "cpuPct": 34.64,
+        "jsMs": 37.7,
+        "domMs": 57
+      },
+      "systemWithWaitPct": 79.12,
+      "systemCpuPct": 56.7,
+      "seconds": 134.28,
+      "closed": true
+    },
+    {
+      "pair": 1,
+      "kind": "Projet",
+      "preLaunchCpuPct": 31.38,
+      "product": "Sillage 0.4.3",
+      "modeLight": true,
+      "beforeCpuPct": 99.63,
+      "afterWaitCpuPct": 42.99,
+      "screen": [
+        1251,
+        1278,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 218.74,
+        "commitMiB": 384.38,
+        "processes": 12,
+        "idleCpuPct": 0.12,
+        "frames": [
+          {
+            "timeMs": 64183593.0241,
+            "ramMiB": 218.75,
+            "commitMiB": 384.38,
+            "processes": 12,
+            "cpuMs": 14312.5
+          },
+          {
+            "timeMs": 64184222.47685,
+            "ramMiB": 218.74,
+            "commitMiB": 384.38,
+            "processes": 12,
+            "cpuMs": 14328.125
+          },
+          {
+            "timeMs": 64184718.65545,
+            "ramMiB": 218.74,
+            "commitMiB": 384.38,
+            "processes": 12,
+            "cpuMs": 14328.125
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 414.09,
+        "commitMiB": 715.06,
+        "processes": 16,
+        "idleCpuPct": 0.06,
+        "frames": [
+          {
+            "timeMs": 64190599.3563,
+            "ramMiB": 413.96,
+            "commitMiB": 715.06,
+            "processes": 16,
+            "cpuMs": 20609.375
+          },
+          {
+            "timeMs": 64191633.4444,
+            "ramMiB": 414.09,
+            "commitMiB": 715.75,
+            "processes": 16,
+            "cpuMs": 20625
+          },
+          {
+            "timeMs": 64192670.1705,
+            "ramMiB": 414.09,
+            "commitMiB": 677.22,
+            "processes": 16,
+            "cpuMs": 20625
+          }
+        ],
+        "loads": [
+          458.70000000298023,
+          421.8999999985099,
+          431.30000000447035,
+          567.0999999940395,
+          838,
+          754,
+          387.3999999985099,
+          610.5,
+          438.1000000014901,
+          472
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 517.68,
+        "commitMiB": 874.8,
+        "processes": 22,
+        "idleCpuPct": 0.13,
+        "frames": [
+          {
+            "timeMs": 64199611.1875,
+            "ramMiB": 517.59,
+            "commitMiB": 874.8,
+            "processes": 22,
+            "cpuMs": 24281.25
+          },
+          {
+            "timeMs": 64200652.474,
+            "ramMiB": 517.68,
+            "commitMiB": 875.58,
+            "processes": 22,
+            "cpuMs": 24296.875
+          },
+          {
+            "timeMs": 64201683.66145,
+            "ramMiB": 517.76,
+            "commitMiB": 837.91,
+            "processes": 22,
+            "cpuMs": 24312.5
+          }
+        ],
+        "loads": [
+          318.8999999985099,
+          454,
+          437.29999999701977,
+          482.1000000014901,
+          442.6000000014901,
+          470.3999999985099,
+          447.29999999701977,
+          447.6000000014901,
+          439.1000000014901,
+          403.8999999985099
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 311.19999999552965,
+          "requestMs": 1.1000000014901161,
+          "firstByteMs": 4,
+          "entered": 308.8999999985099,
+          "built": 309.5,
+          "responseMs": 4.199999995529652,
+          "interactiveMs": 310,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 290.20000000298023,
+          "requestMs": 2.4000000059604645,
+          "firstByteMs": 5.100000001490116,
+          "entered": 288,
+          "built": 288.90000000596046,
+          "responseMs": 5.300000004470348,
+          "interactiveMs": 289,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 294.80000000447035,
+          "requestMs": 1.6000000014901161,
+          "firstByteMs": 4.600000001490116,
+          "entered": 291.6000000014901,
+          "built": 292.80000000447035,
+          "responseMs": 4.9000000059604645,
+          "interactiveMs": 293,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 328,
+          "requestMs": 2.4000000059604645,
+          "firstByteMs": 4.9000000059604645,
+          "entered": 325.30000000447035,
+          "built": 326.20000000298023,
+          "responseMs": 5.200000002980232,
+          "interactiveMs": 326.5,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 289.5,
+          "requestMs": 1.5,
+          "firstByteMs": 4.699999995529652,
+          "entered": 287,
+          "built": 287.79999999701977,
+          "responseMs": 5,
+          "interactiveMs": 288,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 331.5,
+          "requestMs": 4.899999998509884,
+          "firstByteMs": 8.100000001490116,
+          "entered": 329.29999999701977,
+          "built": 330.1000000014901,
+          "responseMs": 9.600000001490116,
+          "interactiveMs": 330.20000000298023,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 294.20000000298023,
+          "requestMs": 1.5,
+          "firstByteMs": 4.100000001490116,
+          "entered": 292.3999999985099,
+          "built": 292.8999999985099,
+          "responseMs": 4.5,
+          "interactiveMs": 293,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 294.8,
+      "fcpMs": null,
+      "beforeWorkPct": 16.38,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            42.600000001490116,
+            33.100000001490116,
+            28.700000002980232,
+            37.29999999701977,
+            31.200000002980232,
+            29.599999994039536,
+            36.20000000298023
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            48.599999994039536,
+            55.80000000447035,
+            62,
+            41.100000001490116,
+            34.69999999552965,
+            41.600000001490116,
+            55
+          ]
+        },
+        "visible": "hidden",
+        "end": "hidden"
+      },
+      "workCpuPct": 38.37,
+      "jsMs": 33.1,
+      "domMs": 48.6,
+      "background": {
+        "work": {
+          "js": {
+            "checksum": 263544,
+            "times": [
+              33.70000000298023,
+              27.399999998509884,
+              27.399999998509884,
+              27.899999998509884,
+              32.600000001490116,
+              27.399999998509884,
+              27.899999998509884
+            ]
+          },
+          "dom": {
+            "checksum": 176673,
+            "times": [
+              36.899999998509884,
+              51.599999994039536,
+              50.70000000298023,
+              30.799999997019768,
+              33.5,
+              41.100000001490116,
+              46.70000000298023
+            ]
+          },
+          "visible": "hidden",
+          "end": "hidden"
+        },
+        "cpuPct": 31.89,
+        "jsMs": 27.9,
+        "domMs": 41.1
+      },
+      "systemWithWaitPct": 55.37,
+      "systemCpuPct": 56.79,
+      "seconds": 34.62,
+      "closed": true
+    },
+    {
+      "pair": 1,
+      "kind": "Edge",
+      "preLaunchCpuPct": 24.41,
+      "product": "Edg/159.0.4402.78",
+      "beforeCpuPct": 15.8,
+      "screen": [
+        1243,
+        1281,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 276.76,
+        "commitMiB": 543.46,
+        "processes": 11,
+        "idleCpuPct": 0.23,
+        "frames": [
+          {
+            "timeMs": 64257559.3113,
+            "ramMiB": 282.01,
+            "commitMiB": 548.75,
+            "processes": 11,
+            "cpuMs": 8843.75
+          },
+          {
+            "timeMs": 64258194.33685,
+            "ramMiB": 276.59,
+            "commitMiB": 543.29,
+            "processes": 11,
+            "cpuMs": 8843.75
+          },
+          {
+            "timeMs": 64258690.8819,
+            "ramMiB": 276.76,
+            "commitMiB": 543.46,
+            "processes": 11,
+            "cpuMs": 8875
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 723.3,
+        "commitMiB": 1041.09,
+        "processes": 18,
+        "idleCpuPct": null,
+        "frames": [
+          {
+            "timeMs": 64264564.036,
+            "ramMiB": 781.97,
+            "commitMiB": 1129.96,
+            "processes": 21,
+            "cpuMs": 15265.625
+          },
+          {
+            "timeMs": 64265611.67835,
+            "ramMiB": 723.3,
+            "commitMiB": 1041.09,
+            "processes": 18,
+            "cpuMs": 15203.125
+          },
+          {
+            "timeMs": 64266652.48435,
+            "ramMiB": 709.73,
+            "commitMiB": 1028.74,
+            "processes": 18,
+            "cpuMs": 15234.375
+          }
+        ],
+        "loads": [
+          949.6000000014901,
+          1115.6000000014901,
+          1101.3999999985099,
+          770.7999999970198,
+          710,
+          516.3999999985099,
+          561.7999999970198,
+          491.6000000014901,
+          499,
+          472.59999999403954
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 699.16,
+        "commitMiB": 1021.77,
+        "processes": 18,
+        "idleCpuPct": 0,
+        "frames": [
+          {
+            "timeMs": 64273553.64755,
+            "ramMiB": 699.16,
+            "commitMiB": 1021.77,
+            "processes": 18,
+            "cpuMs": 17046.875
+          },
+          {
+            "timeMs": 64274583.86265,
+            "ramMiB": 699.16,
+            "commitMiB": 1021.77,
+            "processes": 18,
+            "cpuMs": 17046.875
+          },
+          {
+            "timeMs": 64275623.2231,
+            "ramMiB": 699.16,
+            "commitMiB": 1021.36,
+            "processes": 18,
+            "cpuMs": 17046.875
+          }
+        ],
+        "loads": [
+          379.20000000298023,
+          525.5999999940395,
+          673.6000000014901,
+          712.1000000014901,
+          543.1999999955297,
+          722.2000000029802,
+          895.5999999940395,
+          733.1000000014901,
+          880.3999999985099,
+          701.6999999955297
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 301,
+          "requestMs": 2.2999999970197678,
+          "firstByteMs": 8.299999997019768,
+          "entered": 298.5,
+          "built": 299.3999999985099,
+          "responseMs": 8.700000002980232,
+          "interactiveMs": 299.5,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 230.20000000298023,
+          "requestMs": 2.7000000029802322,
+          "firstByteMs": 9.700000002980232,
+          "entered": 228.20000000298023,
+          "built": 228.89999999850988,
+          "responseMs": 10.200000002980232,
+          "interactiveMs": 229,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 288,
+          "requestMs": 2.100000001490116,
+          "firstByteMs": 4.300000004470348,
+          "entered": 286.1000000014901,
+          "built": 286.70000000298023,
+          "responseMs": 4.600000001490116,
+          "interactiveMs": 286.90000000596046,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 272.29999999701977,
+          "requestMs": 3.0999999940395355,
+          "firstByteMs": 5.899999998509884,
+          "entered": 268.3999999985099,
+          "built": 269.8999999985099,
+          "responseMs": 6.299999997019768,
+          "interactiveMs": 270.19999999552965,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 265.69999999552965,
+          "requestMs": 2.5999999940395355,
+          "firstByteMs": 4.5,
+          "entered": 263.5,
+          "built": 264.09999999403954,
+          "responseMs": 4.699999995529652,
+          "interactiveMs": 264.29999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 414.29999999701977,
+          "requestMs": 3.2000000029802322,
+          "firstByteMs": 6,
+          "entered": 411.79999999701977,
+          "built": 412.6000000014901,
+          "responseMs": 6.5,
+          "interactiveMs": 412.79999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 266.8999999985099,
+          "requestMs": 2.2999999970197678,
+          "firstByteMs": 4.199999995529652,
+          "entered": 264.79999999701977,
+          "built": 265.5,
+          "responseMs": 4.5,
+          "interactiveMs": 265.69999999552965,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 272.3,
+      "fcpMs": null,
+      "beforeWorkPct": 44.59,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            46.899999998509884,
+            39.29999999701977,
+            36.399999998509884,
+            40.5,
+            40.5,
+            34.5,
+            35.100000001490116
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            87.89999999850988,
+            69,
+            36.5,
+            46.20000000298023,
+            66.59999999403954,
+            99,
+            75.10000000149012
+          ]
+        },
+        "visible": "hidden",
+        "end": "hidden"
+      },
+      "workCpuPct": 67.16,
+      "jsMs": 39.3,
+      "domMs": 69,
+      "background": {
+        "work": {
+          "js": {
+            "checksum": 263544,
+            "times": [
+              34.19999999552965,
+              35,
+              35.5,
+              45.70000000298023,
+              40.5,
+              34.899999998509884,
+              43.100000001490116
+            ]
+          },
+          "dom": {
+            "checksum": 176673,
+            "times": [
+              47,
+              95.60000000149012,
+              85.69999999552965,
+              40.900000005960464,
+              51.099999994039536,
+              92.10000000149012,
+              87.60000000149012
+            ]
+          },
+          "visible": "hidden",
+          "end": "hidden"
+        },
+        "cpuPct": 54.68,
+        "jsMs": 35.5,
+        "domMs": 85.7
+      },
+      "systemWithWaitPct": 61.89,
+      "systemCpuPct": 62.06,
+      "seconds": 41.04,
+      "closed": true
+    },
+    {
+      "pair": 2,
+      "kind": "Projet",
+      "preLaunchCpuPct": 33.01,
+      "product": "Sillage 0.4.3",
+      "modeLight": true,
+      "beforeCpuPct": 84.49,
+      "afterWaitCpuPct": 44.56,
+      "screen": [
+        1251,
+        1278,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 211.36,
+        "commitMiB": 379.94,
+        "processes": 13,
+        "idleCpuPct": 0.12,
+        "frames": [
+          {
+            "timeMs": 64368577.14775,
+            "ramMiB": 216.52,
+            "commitMiB": 385.12,
+            "processes": 13,
+            "cpuMs": 12390.625
+          },
+          {
+            "timeMs": 64369173.8582,
+            "ramMiB": 211.36,
+            "commitMiB": 379.94,
+            "processes": 13,
+            "cpuMs": 12390.625
+          },
+          {
+            "timeMs": 64369667.16495,
+            "ramMiB": 211.27,
+            "commitMiB": 379.84,
+            "processes": 13,
+            "cpuMs": 12406.25
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 413.28,
+        "commitMiB": 722.45,
+        "processes": 17,
+        "idleCpuPct": 0.25,
+        "frames": [
+          {
+            "timeMs": 64375580.21835,
+            "ramMiB": 413.35,
+            "commitMiB": 722.38,
+            "processes": 17,
+            "cpuMs": 18406.25
+          },
+          {
+            "timeMs": 64376615.10125,
+            "ramMiB": 413.28,
+            "commitMiB": 722.88,
+            "processes": 17,
+            "cpuMs": 18453.125
+          },
+          {
+            "timeMs": 64377664.34745,
+            "ramMiB": 413.28,
+            "commitMiB": 722.45,
+            "processes": 17,
+            "cpuMs": 18468.75
+          }
+        ],
+        "loads": [
+          584.7999999970198,
+          481,
+          457.80000000447035,
+          531.7000000029802,
+          360.8999999985099,
+          564.3999999985099,
+          495.80000000447035,
+          373,
+          360.30000000447035,
+          378.1000000014901
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 514.16,
+        "commitMiB": 874.58,
+        "processes": 23,
+        "idleCpuPct": 0,
+        "frames": [
+          {
+            "timeMs": 64385582.96885,
+            "ramMiB": 513.96,
+            "commitMiB": 873.82,
+            "processes": 23,
+            "cpuMs": 23031.25
+          },
+          {
+            "timeMs": 64386616.04125,
+            "ramMiB": 514.16,
+            "commitMiB": 874.58,
+            "processes": 23,
+            "cpuMs": 23031.25
+          },
+          {
+            "timeMs": 64387647.0362,
+            "ramMiB": 514.16,
+            "commitMiB": 875.34,
+            "processes": 23,
+            "cpuMs": 23031.25
+          }
+        ],
+        "loads": [
+          358.69999999552965,
+          524.2000000029802,
+          550.6000000014901,
+          534.3000000044703,
+          641.7999999970198,
+          660.1000000014901,
+          574.2000000029802,
+          608.4000000059605,
+          643.2000000029802,
+          622.6000000014901
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 422.5,
+          "requestMs": 1.1000000014901161,
+          "firstByteMs": 4.5,
+          "entered": 419.6000000014901,
+          "built": 420.5,
+          "responseMs": 10,
+          "interactiveMs": 421,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 252.5,
+          "requestMs": 1.1999999955296516,
+          "firstByteMs": 3.5,
+          "entered": 249.79999999701977,
+          "built": 250.5,
+          "responseMs": 3.7999999970197678,
+          "interactiveMs": 250.69999999552965,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 250.39999999850988,
+          "requestMs": 1.1000000014901161,
+          "firstByteMs": 3.2000000029802322,
+          "entered": 248.60000000149012,
+          "built": 249.10000000149012,
+          "responseMs": 3.399999998509884,
+          "interactiveMs": 249.29999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 240.79999999701977,
+          "requestMs": 1.2000000029802322,
+          "firstByteMs": 3.399999998509884,
+          "entered": 238.89999999850988,
+          "built": 239.60000000149012,
+          "responseMs": 3.600000001490116,
+          "interactiveMs": 239.70000000298023,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 271.69999999552965,
+          "requestMs": 1.3999999985098839,
+          "firstByteMs": 4.299999997019768,
+          "entered": 269.69999999552965,
+          "built": 270.29999999701977,
+          "responseMs": 4.699999995529652,
+          "interactiveMs": 270.3999999985099,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 262.20000000298023,
+          "requestMs": 1.3000000044703484,
+          "firstByteMs": 3.600000001490116,
+          "entered": 260.6000000014901,
+          "built": 261.1000000014901,
+          "responseMs": 3.8000000044703484,
+          "interactiveMs": 261.20000000298023,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 257,
+          "requestMs": 1.1000000014901161,
+          "firstByteMs": 3.399999998509884,
+          "entered": 254.80000000447035,
+          "built": 255.70000000298023,
+          "responseMs": 3.600000001490116,
+          "interactiveMs": 255.80000000447035,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 257,
+      "fcpMs": null,
+      "beforeWorkPct": 43.39,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            38.80000000447035,
+            36.399999998509884,
+            39.399999998509884,
+            37.29999999701977,
+            38,
+            33.900000005960464,
+            42.599999994039536
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            66,
+            76.69999999552965,
+            64.20000000298023,
+            41.29999999701977,
+            52.899999998509884,
+            67.60000000149012,
+            78.39999999850988
+          ]
+        },
+        "visible": "hidden",
+        "end": "hidden"
+      },
+      "workCpuPct": 67.3,
+      "jsMs": 38,
+      "domMs": 66,
+      "background": {
+        "work": {
+          "js": {
+            "checksum": 263544,
+            "times": [
+              45.399999998509884,
+              44.30000000447035,
+              41.29999999701977,
+              40.5,
+              40.20000000298023,
+              46.099999994039536,
+              38.20000000298023
+            ]
+          },
+          "dom": {
+            "checksum": 176673,
+            "times": [
+              46.30000000447035,
+              66.39999999850988,
+              60.899999998509884,
+              44.5,
+              53.70000000298023,
+              72.5,
+              73.59999999403954
+            ]
+          },
+          "visible": "hidden",
+          "end": "hidden"
+        },
+        "cpuPct": 74.85,
+        "jsMs": 41.3,
+        "domMs": 60.9
+      },
+      "systemWithWaitPct": 60.86,
+      "systemCpuPct": 61.26,
+      "seconds": 54.34,
+      "closed": true
+    },
+    {
+      "pair": 2,
+      "kind": "Edge",
+      "preLaunchCpuPct": 33.64,
+      "product": "Edg/159.0.4402.78",
+      "beforeCpuPct": 48.43,
+      "screen": [
+        1243,
+        1281,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 251.35,
+        "commitMiB": 524.76,
+        "processes": 11,
+        "idleCpuPct": 0.1,
+        "frames": [
+          {
+            "timeMs": 64616563.477,
+            "ramMiB": 256.71,
+            "commitMiB": 529.72,
+            "processes": 11,
+            "cpuMs": 8359.375
+          },
+          {
+            "timeMs": 64617283.26735,
+            "ramMiB": 251.35,
+            "commitMiB": 524.76,
+            "processes": 11,
+            "cpuMs": 8375
+          },
+          {
+            "timeMs": 64617821.21365,
+            "ramMiB": 251.35,
+            "commitMiB": 524.76,
+            "processes": 11,
+            "cpuMs": 8375
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 748.71,
+        "commitMiB": 1091.84,
+        "processes": 21,
+        "idleCpuPct": 0.24,
+        "frames": [
+          {
+            "timeMs": 64624663.3356,
+            "ramMiB": 755.65,
+            "commitMiB": 1097.96,
+            "processes": 21,
+            "cpuMs": 14312.5
+          },
+          {
+            "timeMs": 64625792.24995,
+            "ramMiB": 748.61,
+            "commitMiB": 1091.84,
+            "processes": 21,
+            "cpuMs": 14359.375
+          },
+          {
+            "timeMs": 64626872.5034,
+            "ramMiB": 748.71,
+            "commitMiB": 1054.95,
+            "processes": 21,
+            "cpuMs": 14375
+          }
+        ],
+        "loads": [
+          580.7999999970198,
+          731,
+          1041.1999999955297,
+          530.3999999985099,
+          926,
+          592.0999999940395,
+          719.7999999970198,
+          1192.0999999940395,
+          1396.1000000014901,
+          528.6000000014901
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 705.61,
+        "commitMiB": 988.32,
+        "processes": 18,
+        "idleCpuPct": 0.06,
+        "frames": [
+          {
+            "timeMs": 64634558.98525,
+            "ramMiB": 705.61,
+            "commitMiB": 1026.43,
+            "processes": 18,
+            "cpuMs": 16828.125
+          },
+          {
+            "timeMs": 64635611.6618,
+            "ramMiB": 705.61,
+            "commitMiB": 988.31,
+            "processes": 18,
+            "cpuMs": 16843.75
+          },
+          {
+            "timeMs": 64636656.85115,
+            "ramMiB": 705.61,
+            "commitMiB": 988.32,
+            "processes": 18,
+            "cpuMs": 16843.75
+          }
+        ],
+        "loads": [
+          537,
+          786.3999999985099,
+          1019.1000000014901,
+          1457.6000000014901,
+          1587.8999999985099,
+          1367.3999999985099,
+          1163.8000000044703,
+          921.0999999940395,
+          736.1000000014901,
+          1000.6000000014901
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 304,
+          "requestMs": 2.5999999940395355,
+          "firstByteMs": 5.0999999940395355,
+          "entered": 301,
+          "built": 301.8999999985099,
+          "responseMs": 5.399999998509884,
+          "interactiveMs": 302.09999999403954,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 310.8999999985099,
+          "requestMs": 2.899999998509884,
+          "firstByteMs": 5.5,
+          "entered": 308.20000000298023,
+          "built": 309,
+          "responseMs": 5.800000004470348,
+          "interactiveMs": 309.20000000298023,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 356,
+          "requestMs": 2.5,
+          "firstByteMs": 4.600000001490116,
+          "entered": 352.80000000447035,
+          "built": 354,
+          "responseMs": 4.9000000059604645,
+          "interactiveMs": 354.20000000298023,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 335,
+          "requestMs": 2.3000000044703484,
+          "firstByteMs": 4.600000001490116,
+          "entered": 332.1000000014901,
+          "built": 333.1000000014901,
+          "responseMs": 4.899999998509884,
+          "interactiveMs": 333.30000000447035,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 289.1000000014901,
+          "requestMs": 2.600000001490116,
+          "firstByteMs": 4.800000004470348,
+          "entered": 284.6000000014901,
+          "built": 286.20000000298023,
+          "responseMs": 5.100000001490116,
+          "interactiveMs": 286.80000000447035,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 321.70000000298023,
+          "requestMs": 2.600000001490116,
+          "firstByteMs": 5,
+          "entered": 319.70000000298023,
+          "built": 320.3999999985099,
+          "responseMs": 5.300000004470348,
+          "interactiveMs": 320.6000000014901,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 400.69999999552965,
+          "requestMs": 2.2999999970197678,
+          "firstByteMs": 4.5,
+          "entered": 396.8999999985099,
+          "built": 398.29999999701977,
+          "responseMs": 4.799999997019768,
+          "interactiveMs": 398.6000000014901,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 321.7,
+      "fcpMs": null,
+      "beforeWorkPct": 40.13,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            38.899999998509884,
+            37.899999998509884,
+            39.899999998509884,
+            38.70000000298023,
+            37.29999999701977,
+            37.70000000298023,
+            39.5
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            77.80000000447035,
+            85.10000000149012,
+            62.900000005960464,
+            46.30000000447035,
+            50.79999999701977,
+            71.39999999850988,
+            83.90000000596046
+          ]
+        },
+        "visible": "hidden",
+        "end": "hidden"
+      },
+      "workCpuPct": 50.81,
+      "jsMs": 38.7,
+      "domMs": 71.4,
+      "background": {
+        "work": {
+          "js": {
+            "checksum": 263544,
+            "times": [
+              48.400000005960464,
+              38.69999999552965,
+              36.70000000298023,
+              33.600000001490116,
+              34.899999998509884,
+              39.29999999701977,
+              42.100000001490116
+            ]
+          },
+          "dom": {
+            "checksum": 176673,
+            "times": [
+              42.100000001490116,
+              68.5,
+              59.5,
+              36.5,
+              34,
+              59.5,
+              70.79999999701977
+            ]
+          },
+          "visible": "hidden",
+          "end": "hidden"
+        },
+        "cpuPct": 51.96,
+        "jsMs": 38.7,
+        "domMs": 59.5
+      },
+      "systemWithWaitPct": 84.38,
+      "systemCpuPct": 75.67,
+      "seconds": 168.92,
+      "closed": true
+    },
+    {
+      "pair": 2,
+      "kind": "Avant",
+      "preLaunchCpuPct": 28.57,
+      "product": "Sillage 0.4.3",
+      "modeLight": true,
+      "beforeCpuPct": 70.03,
+      "afterWaitCpuPct": 40.52,
+      "screen": [
+        1251,
+        1278,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 354.88,
+        "commitMiB": 765.75,
+        "processes": 15,
+        "idleCpuPct": 1.05,
+        "frames": [
+          {
+            "timeMs": 64828836.27025,
+            "ramMiB": 354.9,
+            "commitMiB": 765.81,
+            "processes": 15,
+            "cpuMs": 14656.25
+          },
+          {
+            "timeMs": 64829450.8005,
+            "ramMiB": 354.88,
+            "commitMiB": 765.75,
+            "processes": 15,
+            "cpuMs": 14750
+          },
+          {
+            "timeMs": 64829949.659,
+            "ramMiB": 354.75,
+            "commitMiB": 765.48,
+            "processes": 15,
+            "cpuMs": 14796.875
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 440.51,
+        "commitMiB": 777.31,
+        "processes": 14,
+        "idleCpuPct": 0.49,
+        "frames": [
+          {
+            "timeMs": 64840182.9062,
+            "ramMiB": 454.78,
+            "commitMiB": 792.16,
+            "processes": 14,
+            "cpuMs": 22109.375
+          },
+          {
+            "timeMs": 64841238.46265,
+            "ramMiB": 440.51,
+            "commitMiB": 777.31,
+            "processes": 14,
+            "cpuMs": 22218.75
+          },
+          {
+            "timeMs": 64842312.0131,
+            "ramMiB": 440.51,
+            "commitMiB": 777.31,
+            "processes": 14,
+            "cpuMs": 22234.375
+          }
+        ],
+        "loads": [
+          412.79999999701977,
+          322.1000000014901,
+          434.29999999701977,
+          877.1000000014901,
+          1012.6000000014901,
+          1224.3999999985099,
+          1601.7000000029802,
+          1392.5,
+          1206.8999999985099,
+          1058.5
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 772.55,
+        "commitMiB": 1197.57,
+        "processes": 23,
+        "idleCpuPct": 0.61,
+        "frames": [
+          {
+            "timeMs": 64852642.2546,
+            "ramMiB": 772.67,
+            "commitMiB": 1203.16,
+            "processes": 23,
+            "cpuMs": 28015.625
+          },
+          {
+            "timeMs": 64853723.3845,
+            "ramMiB": 772.55,
+            "commitMiB": 1197.57,
+            "processes": 23,
+            "cpuMs": 28093.75
+          },
+          {
+            "timeMs": 64854782.46065,
+            "ramMiB": 772.48,
+            "commitMiB": 1197.55,
+            "processes": 23,
+            "cpuMs": 28171.875
+          }
+        ],
+        "loads": [
+          497.3999999985099,
+          791,
+          706.5999999940395,
+          656.1999999955297,
+          778.1999999955297,
+          653.6000000014901,
+          675.5,
+          599.8000000044703,
+          563.3999999985099,
+          644.6999999955297
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 293.69999999552965,
+          "requestMs": 1.2999999970197678,
+          "firstByteMs": 3.7999999970197678,
+          "entered": 284.09999999403954,
+          "built": 285,
+          "responseMs": 4.0999999940395355,
+          "interactiveMs": 293.29999999701977,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 304,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 290,
+          "requestMs": 1.1000000014901161,
+          "firstByteMs": 3.2000000029802322,
+          "entered": 281.20000000298023,
+          "built": 282.1000000014901,
+          "responseMs": 3.5,
+          "interactiveMs": 289.40000000596046,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 296,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 283.90000000596046,
+          "requestMs": 2.100000001490116,
+          "firstByteMs": 4.9000000059604645,
+          "entered": 274.80000000447035,
+          "built": 275.80000000447035,
+          "responseMs": 5.100000001490116,
+          "interactiveMs": 283.40000000596046,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 292,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 305.30000000447035,
+          "requestMs": 1.3999999985098839,
+          "firstByteMs": 4.100000001490116,
+          "entered": 296.1000000014901,
+          "built": 297,
+          "responseMs": 4.600000001490116,
+          "interactiveMs": 304.8999999985099,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 316,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 245.70000000298023,
+          "requestMs": 1.2000000029802322,
+          "firstByteMs": 3.399999998509884,
+          "entered": 236.5,
+          "built": 237.29999999701977,
+          "responseMs": 3.7000000029802322,
+          "interactiveMs": 244.89999999850988,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 256,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 304.70000000298023,
+          "requestMs": 3,
+          "firstByteMs": 5.399999998509884,
+          "entered": 296.20000000298023,
+          "built": 297.1000000014901,
+          "responseMs": 5.700000002980232,
+          "interactiveMs": 304.29999999701977,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 312,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 275.3999999985099,
+          "requestMs": 1.5999999940395355,
+          "firstByteMs": 4.199999995529652,
+          "entered": 266.8999999985099,
+          "built": 267.69999999552965,
+          "responseMs": 4.5,
+          "interactiveMs": 275.09999999403954,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 284,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 290,
+      "fcpMs": 296,
+      "beforeWorkPct": 18.03,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            34.70000000298023,
+            39.79999999701977,
+            40.80000000447035,
+            34,
+            34.600000001490116,
+            33.29999999701977,
+            36.70000000298023
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            71.5,
+            44.399999998509884,
+            51.70000000298023,
+            45.899999998509884,
+            46.100000001490116,
+            57.100000001490116,
+            52.19999999552965
+          ]
+        },
+        "visible": "visible",
+        "end": "visible"
+      },
+      "workCpuPct": 48.69,
+      "jsMs": 34.7,
+      "domMs": 51.7,
+      "background": {
+        "work": {
+          "js": {
+            "checksum": 263544,
+            "times": [
+              35.899999998509884,
+              35,
+              36.600000001490116,
+              40,
+              29.5,
+              30.599999994039536,
+              37.80000000447035
+            ]
+          },
+          "dom": {
+            "checksum": 176673,
+            "times": [
+              48.899999998509884,
+              56.400000005960464,
+              64.09999999403954,
+              39.70000000298023,
+              52.70000000298023,
+              81.5,
+              87.59999999403954
+            ]
+          },
+          "visible": "hidden",
+          "end": "hidden"
+        },
+        "cpuPct": 72.39,
+        "jsMs": 35.9,
+        "domMs": 56.4
+      },
+      "systemWithWaitPct": 65.84,
+      "systemCpuPct": 67.37,
+      "seconds": 39.33,
+      "closed": true
+    }
+  ],
+  "plannedPairs": 3,
+  "unmatched": [
+    {
+      "pair": 3,
+      "kind": "Edge",
+      "preLaunchCpuPct": 22.11,
+      "product": "Edg/159.0.4402.78",
+      "beforeCpuPct": 52.22,
+      "screen": [
+        1243,
+        1281,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 295.64,
+        "commitMiB": 685.89,
+        "processes": 11,
+        "idleCpuPct": 0.84,
+        "frames": [
+          {
+            "timeMs": 64910974.69275,
+            "ramMiB": 295.64,
+            "commitMiB": 685.93,
+            "processes": 11,
+            "cpuMs": 10500
+          },
+          {
+            "timeMs": 64911560.23635,
+            "ramMiB": 295.64,
+            "commitMiB": 685.82,
+            "processes": 11,
+            "cpuMs": 10593.75
+          },
+          {
+            "timeMs": 64912061.36875,
+            "ramMiB": 295.51,
+            "commitMiB": 685.89,
+            "processes": 11,
+            "cpuMs": 10609.375
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 813.54,
+        "commitMiB": 1282.27,
+        "processes": 21,
+        "idleCpuPct": 0.74,
+        "frames": [
+          {
+            "timeMs": 64917562.7673,
+            "ramMiB": 813.54,
+            "commitMiB": 1282.27,
+            "processes": 21,
+            "cpuMs": 17828.125
+          },
+          {
+            "timeMs": 64918617.42165,
+            "ramMiB": 813.54,
+            "commitMiB": 1282.27,
+            "processes": 21,
+            "cpuMs": 17890.625
+          },
+          {
+            "timeMs": 64919676.9093,
+            "ramMiB": 813.52,
+            "commitMiB": 1244.88,
+            "processes": 21,
+            "cpuMs": 18015.625
+          }
+        ],
+        "loads": [
+          420,
+          351.80000000447035,
+          391.30000000447035,
+          392.29999999701977,
+          398,
+          414,
+          418.79999999701977,
+          424.80000000447035,
+          423.20000000298023,
+          417.3999999985099
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 715.66,
+        "commitMiB": 1156.38,
+        "processes": 18,
+        "idleCpuPct": 0.71,
+        "frames": [
+          {
+            "timeMs": 64926591.29255,
+            "ramMiB": 715.61,
+            "commitMiB": 1156.31,
+            "processes": 18,
+            "cpuMs": 21031.25
+          },
+          {
+            "timeMs": 64927695.83825,
+            "ramMiB": 715.66,
+            "commitMiB": 1156.45,
+            "processes": 18,
+            "cpuMs": 21093.75
+          },
+          {
+            "timeMs": 64928780.349,
+            "ramMiB": 715.76,
+            "commitMiB": 1156.38,
+            "processes": 18,
+            "cpuMs": 21218.75
+          }
+        ],
+        "loads": [
+          408.6000000014901,
+          536.8999999985099,
+          534.8000000044703,
+          530.6999999955297,
+          533.2999999970198,
+          518.1999999955297,
+          496.40000000596046,
+          530.9000000059605,
+          529.1000000014901,
+          526.3999999985099
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 327.20000000298023,
+          "requestMs": 2.7000000029802322,
+          "firstByteMs": 10.100000001490116,
+          "entered": 318.1000000014901,
+          "built": 319.20000000298023,
+          "responseMs": 10.399999998509884,
+          "interactiveMs": 326.80000000447035,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 336,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 262.80000000447035,
+          "requestMs": 2.4000000059604645,
+          "firstByteMs": 4.200000002980232,
+          "entered": 255.20000000298023,
+          "built": 255.90000000596046,
+          "responseMs": 4.5,
+          "interactiveMs": 262.30000000447035,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 272,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 225.5,
+          "requestMs": 2.2999999970197678,
+          "firstByteMs": 4.399999998509884,
+          "entered": 217.79999999701977,
+          "built": 218.79999999701977,
+          "responseMs": 4.5999999940395355,
+          "interactiveMs": 225.29999999701977,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 236,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 236.20000000298023,
+          "requestMs": 2.5,
+          "firstByteMs": 4.600000001490116,
+          "entered": 227.5,
+          "built": 228.39999999850988,
+          "responseMs": 4.800000004470348,
+          "interactiveMs": 235.80000000447035,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 248,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 257.3999999985099,
+          "requestMs": 2.2000000029802322,
+          "firstByteMs": 4,
+          "entered": 248.70000000298023,
+          "built": 249.5,
+          "responseMs": 4.200000002980232,
+          "interactiveMs": 256.8999999985099,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 268,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 245.39999999850988,
+          "requestMs": 2.7999999970197678,
+          "firstByteMs": 5.0999999940395355,
+          "entered": 236.89999999850988,
+          "built": 237.69999999552965,
+          "responseMs": 5.399999998509884,
+          "interactiveMs": 245.09999999403954,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 252,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 203.40000000596046,
+          "requestMs": 2.600000001490116,
+          "firstByteMs": 4.300000004470348,
+          "entered": 197.30000000447035,
+          "built": 197.90000000596046,
+          "responseMs": 4.5,
+          "interactiveMs": 203,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 212,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 245.4,
+      "fcpMs": 252,
+      "beforeWorkPct": 41.32,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            41.29999999701977,
+            43.29999999701977,
+            38.20000000298023,
+            43.79999999701977,
+            43,
+            40,
+            39.399999998509884
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            67.10000000149012,
+            44.899999998509884,
+            50,
+            48,
+            51.5,
+            49.400000005960464,
+            44.69999999552965
+          ]
+        },
+        "visible": "visible",
+        "end": "visible"
+      },
+      "workCpuPct": 54.16,
+      "jsMs": 41.3,
+      "domMs": 49.4,
+      "background": {
+        "work": {
+          "js": {
+            "checksum": 263544,
+            "times": [
+              34.19999999552965,
+              41.20000000298023,
+              39.29999999701977,
+              38.20000000298023,
+              34.600000001490116,
+              31,
+              39.69999999552965
+            ]
+          },
+          "dom": {
+            "checksum": 176673,
+            "times": [
+              35.69999999552965,
+              70.40000000596046,
+              68.39999999850988,
+              40.19999999552965,
+              41.100000001490116,
+              54.399999998509884,
+              67.30000000447035
+            ]
+          },
+          "visible": "hidden",
+          "end": "hidden"
+        },
+        "cpuPct": 30.42,
+        "jsMs": 38.2,
+        "domMs": 54.4
+      },
+      "systemWithWaitPct": 63.38,
+      "systemCpuPct": 59.91,
+      "seconds": 37.42,
+      "closed": true
+    }
+  ],
+  "runs": [
+    {
+      "started": "2026-12-27T14:51:36.641Z",
+      "finished": null,
+      "pairs": 3
+    }
+  ],
+  "summary": {
+    "kinds": [
+      "Edge",
+      "Avant",
+      "Projet"
+    ],
+    "cpuLimit": 70,
+    "stable": [
+      1
+    ],
+    "readCycles": [
+      1
+    ],
+    "workCycles": [
+      1
+    ],
+    "memory": [
+      {
+        "label": "1 onglet",
+        "cycles": [
+          1
+        ],
+        "values": [
+          276.76,
+          312.05,
+          218.74
+        ],
+        "vsEdge": -20.964012140482723,
+        "vsBefore": -29.902259253324793,
+        "wins": 1,
+        "samples": [
+          [
+            276.76
+          ],
+          [
+            312.05
+          ],
+          [
+            218.74
+          ]
+        ]
+      },
+      {
+        "label": "1 page + 10 du même site",
+        "cycles": [
+          1
+        ],
+        "values": [
+          723.3,
+          517.75,
+          414.09
+        ],
+        "vsEdge": -42.74989630858565,
+        "vsBefore": -20.02124577498793,
+        "wins": 1,
+        "samples": [
+          [
+            723.3
+          ],
+          [
+            517.75
+          ],
+          [
+            414.09
+          ]
+        ]
+      },
+      {
+        "label": "11 sites distincts",
+        "cycles": [
+          1
+        ],
+        "values": [
+          699.16,
+          750.73,
+          517.68
+        ],
+        "vsEdge": -25.956862520739175,
+        "vsBefore": -31.043118031782402,
+        "wins": 1,
+        "samples": [
+          [
+            699.16
+          ],
+          [
+            750.73
+          ],
+          [
+            517.68
+          ]
+        ]
+      }
+    ],
+    "timings": [
+      {
+        "label": "Chargement · 1 onglet",
+        "cycles": [
+          1
+        ],
+        "values": [
+          272.3,
+          395.7,
+          294.8
+        ],
+        "vsEdge": 8.262945280940137,
+        "vsBefore": -25.499115491533985,
+        "wins": 0,
+        "samples": [
+          [
+            272.3
+          ],
+          [
+            395.7
+          ],
+          [
+            294.8
+          ]
+        ]
+      },
+      {
+        "label": "Chargement · 10 pages du même site",
+        "cycles": [
+          1
+        ],
+        "values": [
+          635.8999999985099,
+          1020.9499999992549,
+          465.3500000014901
+        ],
+        "vsEdge": -26.820254756631456,
+        "vsBefore": -54.41990303131106,
+        "wins": 1,
+        "samples": [
+          [
+            635.8999999985099
+          ],
+          [
+            1020.9499999992549
+          ],
+          [
+            465.3500000014901
+          ]
+        ]
+      },
+      {
+        "label": "Chargement · 10 sites ajoutés",
+        "cycles": [
+          1
+        ],
+        "values": [
+          706.8999999985099,
+          563.4000000022352,
+          444.94999999925494
+        ],
+        "vsEdge": -37.056160701627824,
+        "vsBefore": -21.02413915557514,
+        "wins": 1,
+        "samples": [
+          [
+            706.8999999985099
+          ],
+          [
+            563.4000000022352
+          ],
+          [
+            444.94999999925494
+          ]
+        ]
+      },
+      {
+        "label": "Tri JavaScript · onglet sélectionné",
+        "cycles": [
+          1
+        ],
+        "values": [
+          39.3,
+          38.6,
+          33.1
+        ],
+        "vsEdge": -15.776081424936372,
+        "vsBefore": -14.24870466321243,
+        "wins": 1,
+        "samples": [
+          [
+            39.3
+          ],
+          [
+            38.6
+          ],
+          [
+            33.1
+          ]
+        ]
+      },
+      {
+        "label": "Mise en page · onglet sélectionné",
+        "cycles": [
+          1
+        ],
+        "values": [
+          69,
+          58.6,
+          48.6
+        ],
+        "vsEdge": -29.565217391304344,
+        "vsBefore": -17.064846416382252,
+        "wins": 1,
+        "samples": [
+          [
+            69
+          ],
+          [
+            58.6
+          ],
+          [
+            48.6
+          ]
+        ]
+      },
+      {
+        "label": "Tri JavaScript · autre onglet masqué",
+        "cycles": [
+          1
+        ],
+        "values": [
+          35.5,
+          37.7,
+          27.9
+        ],
+        "vsEdge": -21.408450704225356,
+        "vsBefore": -25.994694960212207,
+        "wins": 1,
+        "samples": [
+          [
+            35.5
+          ],
+          [
+            37.7
+          ],
+          [
+            27.9
+          ]
+        ]
+      },
+      {
+        "label": "Mise en page · autre onglet masqué",
+        "cycles": [
+          1
+        ],
+        "values": [
+          85.7,
+          57,
+          41.1
+        ],
+        "vsEdge": -52.04200700116686,
+        "vsBefore": -27.89473684210526,
+        "wins": 1,
+        "samples": [
+          [
+            85.7
+          ],
+          [
+            57
+          ],
+          [
+            41.1
+          ]
+        ]
+      }
+    ],
+    "other": [
+      {
+        "label": "Octets privés en Mio · 1 onglet",
+        "cycles": [
+          1
+        ],
+        "values": [
+          543.46,
+          514.72,
+          384.38
+        ],
+        "vsEdge": -29.27170352923859,
+        "vsBefore": -25.322505439850794,
+        "wins": 1,
+        "samples": [
+          [
+            543.46
+          ],
+          [
+            514.72
+          ],
+          [
+            384.38
+          ]
+        ]
+      },
+      {
+        "label": "Octets privés en Mio · 1 page + 10 du même site",
+        "cycles": [
+          1
+        ],
+        "values": [
+          1041.09,
+          799.97,
+          715.06
+        ],
+        "vsEdge": -31.316216657541617,
+        "vsBefore": -10.614148030551151,
+        "wins": 1,
+        "samples": [
+          [
+            1041.09
+          ],
+          [
+            799.97
+          ],
+          [
+            715.06
+          ]
+        ]
+      },
+      {
+        "label": "Octets privés en Mio · 11 sites distincts",
+        "cycles": [
+          1
+        ],
+        "values": [
+          1021.77,
+          1122.57,
+          874.8
+        ],
+        "vsEdge": -14.383863296045096,
+        "vsBefore": -22.071674817606024,
+        "wins": 1,
+        "samples": [
+          [
+            1021.77
+          ],
+          [
+            1122.57
+          ],
+          [
+            874.8
+          ]
+        ]
+      },
+      {
+        "label": "Processus · 1 onglet",
+        "cycles": [
+          1
+        ],
+        "values": [
+          11,
+          15,
+          12
+        ],
+        "vsEdge": 9.090909090909083,
+        "vsBefore": -19.999999999999996,
+        "wins": 0,
+        "samples": [
+          [
+            11
+          ],
+          [
+            15
+          ],
+          [
+            12
+          ]
+        ]
+      },
+      {
+        "label": "Processus · 1 page + 10 du même site",
+        "cycles": [
+          1
+        ],
+        "values": [
+          18,
+          14,
+          16
+        ],
+        "vsEdge": -11.111111111111116,
+        "vsBefore": 14.28571428571428,
+        "wins": 1,
+        "samples": [
+          [
+            18
+          ],
+          [
+            14
+          ],
+          [
+            16
+          ]
+        ]
+      },
+      {
+        "label": "Processus · 11 sites distincts",
+        "cycles": [
+          1
+        ],
+        "values": [
+          18,
+          23,
+          22
+        ],
+        "vsEdge": 22.222222222222232,
+        "vsBefore": -4.347826086956519,
+        "wins": 0,
+        "samples": [
+          [
+            18
+          ],
+          [
+            23
+          ],
+          [
+            22
+          ]
+        ]
+      },
+      {
+        "label": "CPU navigateur au repos (%) · 11 sites",
+        "cycles": [
+          1
+        ],
+        "values": [
+          0,
+          0.38,
+          0.13
+        ],
+        "vsEdge": null,
+        "vsBefore": -65.78947368421053,
+        "wins": 0,
+        "samples": [
+          [
+            0
+          ],
+          [
+            0.38
+          ],
+          [
+            0.13
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "@napi-rs/canvas": "^1.2.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "lucide-static": "^1.96.0",
+    "playwright-core": "^1.66.1",
+    "qrcode-generator": "^2.0.4",
+    "simple-icons": "^16.41.0"
+  }
+}

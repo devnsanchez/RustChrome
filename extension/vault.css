@@ -1,0 +1,48 @@
+.vault { overflow-wrap: anywhere }
+#panel:has(.vault) #toast { pointer-events: none }
+.vault-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel);
+  border-radius: 10px;
+}
+.vault-kinds button { position:relative; padding: 10px 4px; font-size: 14px; font-weight: 500 }
+.vault-kinds button[aria-pressed=true] {
+  color: var(--accent);
+  background: var(--tint);
+  font-weight: 600;
+}
+.vault-kinds button[aria-pressed=true]::after {
+  content: ""; position: absolute; bottom: 0; left: calc(50% - 7px);
+  width: 14px; height: 2px; border-radius: 1px; background: var(--accent);
+}
+.vault-back { margin-left: -10px; color: var(--accent) }
+.vault-items .box { padding: 4px }
+.vault-items .wide + .wide { border-top: 1px solid var(--line) }
+.vault-items small { margin-top: 3px }
+.vault-value { white-space: pre-wrap }
+.vault-value small { display: block; margin-bottom: 3px }
+.vault .row .secondary { font-size: 13px; padding: 8px 12px }
+.vault-field { display: block; font-size: 14px; margin-top: 14px }
+.vault input, .vault textarea { display: block; margin-top: 6px; width: 100% }
+.vault input[readonly] { font-family: ui-monospace, Consolas, monospace }
+.vault textarea {
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-height: 80px;
+  padding: 10px;
+  font: inherit;
+  resize: vertical;
+}
+.vault-form [role=alert]:not(:empty) { border-left: 3px solid var(--accent); padding-left: 12px }
+.vault .danger { color: var(--danger) }
+@media (max-width: 390px) {
+  .vault-kinds button { font-size: 13px }
+  .vault-kinds svg { display: none }
+  .vault .controls { gap: 5px }
+  .vault .row > button { flex-shrink: 1 }
+}

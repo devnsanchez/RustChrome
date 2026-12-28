@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transfert vers RustChrome</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <h1>Transfert vers RustChrome</h1>
+  <p>Choisissez les liens à enregistrer dans un fichier JSON sur ce PC.</p>
+  <section>
+    <label for="scope">Onglets ouverts</label>
+    <select id="scope">
+      <option value="current">Fenêtre actuelle</option>
+      <option value="all">Toutes les fenêtres normales</option>
+    </select>
+    <button id="tabs" type="button">Exporter les onglets</button>
+  </section>
+  <section>
+    <h2>Favoris de ce profil</h2>
+    <button id="bookmarks" type="button">Exporter les favoris</button>
+  </section>
+  <p id="result" role="status"></p>
+  <p>Les fenêtres privées, les pages internes et les liens de connexion reconnus sont exclus. Les titres et adresses restent lisibles dans le fichier. Gardez-le en lieu sûr.</p>
+  <p>Dans RustChrome, ouvrez « Importer depuis Chrome », puis « Choisir un fichier ».</p>
+</body>
+</html>

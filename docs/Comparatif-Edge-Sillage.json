@@ -1,0 +1,1830 @@
+{
+  "started": "2026-12-27T13:48:29.301Z",
+  "pairs": 4,
+  "node": "v24.22.3",
+  "windows": "10.0.26200",
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor             ",
+  "logical": 12,
+  "ramGiB": 31.913330078125,
+  "versions": [
+    "159.0.4402.78",
+    "159.0.8154.113",
+    "0.4.3"
+  ],
+  "extension": "0.4.3.1",
+  "edgeFlags": [
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--lang=fr",
+    "--remote-debugging-port=0",
+    "--disable-sync",
+    "--disable-features=msImplicitSignin"
+  ],
+  "speedometer": false,
+  "control": "Sillage via RustPilot ; Edge via CDP",
+  "tests": [
+    {
+      "pair": 1,
+      "kind": "Sillage",
+      "product": "Sillage 0.4.3",
+      "modeLight": true,
+      "beforeCpuPct": 22.16,
+      "screen": [
+        1251,
+        1278,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 273.95,
+        "commitMiB": 444.2,
+        "processes": 13,
+        "idleCpuPct": 0,
+        "frames": [
+          {
+            "timeMs": 60236579.80175,
+            "ramMiB": 273.95,
+            "commitMiB": 444.2,
+            "processes": 13,
+            "cpuMs": 11875
+          },
+          {
+            "timeMs": 60237139.1843,
+            "ramMiB": 273.95,
+            "commitMiB": 444.2,
+            "processes": 13,
+            "cpuMs": 11875
+          },
+          {
+            "timeMs": 60237627.8051,
+            "ramMiB": 273.86,
+            "commitMiB": 444.09,
+            "processes": 13,
+            "cpuMs": 11875
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 430.34,
+        "commitMiB": 701.38,
+        "processes": 14,
+        "idleCpuPct": 0,
+        "frames": [
+          {
+            "timeMs": 60244597.95515,
+            "ramMiB": 430.33,
+            "commitMiB": 701.38,
+            "processes": 14,
+            "cpuMs": 16703.125
+          },
+          {
+            "timeMs": 60245631.4891,
+            "ramMiB": 430.34,
+            "commitMiB": 701.38,
+            "processes": 14,
+            "cpuMs": 16703.125
+          },
+          {
+            "timeMs": 60246678.773,
+            "ramMiB": 430.37,
+            "commitMiB": 700.91,
+            "processes": 14,
+            "cpuMs": 16703.125
+          }
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 735,
+        "commitMiB": 1022.76,
+        "processes": 23,
+        "idleCpuPct": 0.38,
+        "frames": [
+          {
+            "timeMs": 60255407.0664,
+            "ramMiB": 735,
+            "commitMiB": 1022.76,
+            "processes": 23,
+            "cpuMs": 21500
+          },
+          {
+            "timeMs": 60256450.8423,
+            "ramMiB": 735,
+            "commitMiB": 1022.76,
+            "processes": 23,
+            "cpuMs": 21531.25
+          },
+          {
+            "timeMs": 60257488.629,
+            "ramMiB": 735.03,
+            "commitMiB": 1022.78,
+            "processes": 23,
+            "cpuMs": 21593.75
+          }
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 292.09999999403954,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 283.20000000298023,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 337.69999999552965,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 379.1000000014901,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 284.69999999552965,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 461.79999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 320.3999999985099,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 320.4,
+      "fcpMs": null,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            51.600000001490116,
+            52.69999999552965,
+            54.70000000298023,
+            77.5,
+            50.29999999701977,
+            51.80000000447035,
+            54.5
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            116.59999999403954,
+            94.10000000149012,
+            73.70000000298023,
+            64.5,
+            209.09999999403954,
+            170.60000000149012,
+            94.60000000149012
+          ]
+        },
+        "visible": "hidden",
+        "end": "hidden"
+      },
+      "jsMs": 52.7,
+      "domMs": 94.6,
+      "systemCpuPct": 63.81,
+      "seconds": 34.4,
+      "closed": true
+    },
+    {
+      "pair": 1,
+      "kind": "Edge",
+      "preLaunchCpuPct": 38.9,
+      "product": "Edg/159.0.4402.78",
+      "beforeCpuPct": 31.54,
+      "screen": [
+        1243,
+        1281,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 248.26,
+        "commitMiB": 511.94,
+        "processes": 11,
+        "idleCpuPct": 0.24,
+        "frames": [
+          {
+            "timeMs": 60498575.0602,
+            "ramMiB": 255.96,
+            "commitMiB": 519.95,
+            "processes": 11,
+            "cpuMs": 8625
+          },
+          {
+            "timeMs": 60499164.7016,
+            "ramMiB": 248.26,
+            "commitMiB": 511.94,
+            "processes": 11,
+            "cpuMs": 8656.25
+          },
+          {
+            "timeMs": 60499659.83325,
+            "ramMiB": 247.71,
+            "commitMiB": 511.68,
+            "processes": 11,
+            "cpuMs": 8656.25
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 751.21,
+        "commitMiB": 1021.52,
+        "processes": 21,
+        "idleCpuPct": null,
+        "frames": [
+          {
+            "timeMs": 60504545.84555,
+            "ramMiB": 751.21,
+            "commitMiB": 1021.52,
+            "processes": 21,
+            "cpuMs": 14312.5
+          },
+          {
+            "timeMs": 60505577.02325,
+            "ramMiB": 751.47,
+            "commitMiB": 1022.16,
+            "processes": 21,
+            "cpuMs": 14343.75
+          },
+          {
+            "timeMs": 60506611.16815,
+            "ramMiB": 713.54,
+            "commitMiB": 954.53,
+            "processes": 18,
+            "cpuMs": 14046.875
+          }
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 694.24,
+        "commitMiB": 1013.6,
+        "processes": 18,
+        "idleCpuPct": 0.06,
+        "frames": [
+          {
+            "timeMs": 60512561.3846,
+            "ramMiB": 694.22,
+            "commitMiB": 1013.64,
+            "processes": 18,
+            "cpuMs": 15046.875
+          },
+          {
+            "timeMs": 60513597.9131,
+            "ramMiB": 694.24,
+            "commitMiB": 1013.6,
+            "processes": 18,
+            "cpuMs": 15046.875
+          },
+          {
+            "timeMs": 60514619.4411,
+            "ramMiB": 694.25,
+            "commitMiB": 1006.2,
+            "processes": 18,
+            "cpuMs": 15062.5
+          }
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 313.90000000596046,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 262.79999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 305.29999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 396.40000000596046,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 260.19999999552965,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 312.20000000298023,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 431.1000000014901,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 312.2,
+      "fcpMs": null,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            30,
+            30.899999998509884,
+            30,
+            30.100000001490116,
+            33.30000000447035,
+            31.69999999552965,
+            33.100000001490116
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            58.5,
+            59,
+            49.79999999701977,
+            34.19999999552965,
+            33.20000000298023,
+            35.70000000298023,
+            59.599999994039536
+          ]
+        },
+        "visible": "hidden",
+        "end": "hidden"
+      },
+      "jsMs": 30.9,
+      "domMs": 49.8,
+      "systemCpuPct": 41.94,
+      "seconds": 27.85,
+      "closed": true
+    },
+    {
+      "pair": 2,
+      "kind": "Edge",
+      "preLaunchCpuPct": 36.53,
+      "product": "Edg/159.0.4402.78",
+      "beforeCpuPct": 17.96,
+      "screen": [
+        1243,
+        1281,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 274.29,
+        "commitMiB": 667.38,
+        "processes": 11,
+        "idleCpuPct": 0.88,
+        "frames": [
+          {
+            "timeMs": 60545562.1006,
+            "ramMiB": 274.29,
+            "commitMiB": 670.89,
+            "processes": 11,
+            "cpuMs": 11265.625
+          },
+          {
+            "timeMs": 60546120.0799,
+            "ramMiB": 274.25,
+            "commitMiB": 667.27,
+            "processes": 11,
+            "cpuMs": 11281.25
+          },
+          {
+            "timeMs": 60546601.3675,
+            "ramMiB": 274.4,
+            "commitMiB": 667.38,
+            "processes": 11,
+            "cpuMs": 11375
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 780.25,
+        "commitMiB": 1250.06,
+        "processes": 21,
+        "idleCpuPct": 0.82,
+        "frames": [
+          {
+            "timeMs": 60550558.71455,
+            "ramMiB": 780.39,
+            "commitMiB": 1250.25,
+            "processes": 21,
+            "cpuMs": 17765.625
+          },
+          {
+            "timeMs": 60551589.419,
+            "ramMiB": 780.25,
+            "commitMiB": 1250.06,
+            "processes": 21,
+            "cpuMs": 17875
+          },
+          {
+            "timeMs": 60552615.41025,
+            "ramMiB": 780.11,
+            "commitMiB": 1249.03,
+            "processes": 21,
+            "cpuMs": 17968.75
+          }
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 720.76,
+        "commitMiB": 1093.58,
+        "processes": 18,
+        "idleCpuPct": 0.87,
+        "frames": [
+          {
+            "timeMs": 60557556.92765,
+            "ramMiB": 720.77,
+            "commitMiB": 1093.65,
+            "processes": 18,
+            "cpuMs": 19500
+          },
+          {
+            "timeMs": 60558603.31735,
+            "ramMiB": 720.76,
+            "commitMiB": 1093.58,
+            "processes": 18,
+            "cpuMs": 19671.875
+          },
+          {
+            "timeMs": 60559645.1861,
+            "ramMiB": 720.71,
+            "commitMiB": 1092.95,
+            "processes": 18,
+            "cpuMs": 19718.75
+          }
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 328,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 336,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 221.39999999850988,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 228,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 242.10000000149012,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 252,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 243.39999999850988,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 252,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 230.5,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 236,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 221.40000000596046,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 232,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 265.8999999985099,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 276,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 242.1,
+      "fcpMs": 252,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            32.899999998509884,
+            45.5,
+            34.100000001490116,
+            29.600000001490116,
+            28.600000001490116,
+            27.69999999552965,
+            29.5
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            53.5,
+            39.5,
+            44.600000001490116,
+            35.399999998509884,
+            33.70000000298023,
+            37,
+            33.5
+          ]
+        },
+        "visible": "visible",
+        "end": "visible"
+      },
+      "jsMs": 29.6,
+      "domMs": 37,
+      "systemCpuPct": 30.73,
+      "seconds": 22.76,
+      "closed": true
+    },
+    {
+      "pair": 2,
+      "kind": "Sillage",
+      "preLaunchCpuPct": 13,
+      "product": "Sillage 0.4.3",
+      "modeLight": true,
+      "beforeCpuPct": 59.85,
+      "screen": [
+        1251,
+        1278,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 320.51,
+        "commitMiB": 605.42,
+        "processes": 15,
+        "idleCpuPct": 0.12,
+        "frames": [
+          {
+            "timeMs": 60594588.2664,
+            "ramMiB": 322.64,
+            "commitMiB": 607.41,
+            "processes": 15,
+            "cpuMs": 13562.5
+          },
+          {
+            "timeMs": 60595199.59385,
+            "ramMiB": 320.51,
+            "commitMiB": 605.42,
+            "processes": 15,
+            "cpuMs": 13562.5
+          },
+          {
+            "timeMs": 60595681.24595,
+            "ramMiB": 320.45,
+            "commitMiB": 605.38,
+            "processes": 15,
+            "cpuMs": 13578.125
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 418.65,
+        "commitMiB": 705.6,
+        "processes": 14,
+        "idleCpuPct": 0.5,
+        "frames": [
+          {
+            "timeMs": 60602624.42955,
+            "ramMiB": 430.41,
+            "commitMiB": 718.68,
+            "processes": 14,
+            "cpuMs": 18640.625
+          },
+          {
+            "timeMs": 60603658.71205,
+            "ramMiB": 418.65,
+            "commitMiB": 705.6,
+            "processes": 14,
+            "cpuMs": 18718.75
+          },
+          {
+            "timeMs": 60604691.10155,
+            "ramMiB": 404.83,
+            "commitMiB": 692.8,
+            "processes": 14,
+            "cpuMs": 18765.625
+          }
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 752.2,
+        "commitMiB": 1110.11,
+        "processes": 23,
+        "idleCpuPct": 0.31,
+        "frames": [
+          {
+            "timeMs": 60611638.5369,
+            "ramMiB": 752.16,
+            "commitMiB": 1110.07,
+            "processes": 23,
+            "cpuMs": 22828.125
+          },
+          {
+            "timeMs": 60612695.9371,
+            "ramMiB": 752.2,
+            "commitMiB": 1110.11,
+            "processes": 23,
+            "cpuMs": 22828.125
+          },
+          {
+            "timeMs": 60613745.13615,
+            "ramMiB": 752.23,
+            "commitMiB": 1110.16,
+            "processes": 23,
+            "cpuMs": 22906.25
+          }
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 313.1000000014901,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 320.6000000014901,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 339.40000000596046,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 298.8999999985099,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 280.09999999403954,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 367.29999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 289.3999999985099,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 313.1,
+      "fcpMs": null,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            35.5,
+            36.399999998509884,
+            44.29999999701977,
+            35.400000005960464,
+            46.29999999701977,
+            57.5,
+            37.899999998509884
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            75.80000000447035,
+            75.79999999701977,
+            54.899999998509884,
+            45.70000000298023,
+            54.29999999701977,
+            75.39999999850988,
+            68.5
+          ]
+        },
+        "visible": "hidden",
+        "end": "hidden"
+      },
+      "jsMs": 37.9,
+      "domMs": 68.5,
+      "systemCpuPct": 55.09,
+      "seconds": 31.32,
+      "closed": true
+    },
+    {
+      "pair": 3,
+      "kind": "Sillage",
+      "preLaunchCpuPct": 44.81,
+      "product": "Sillage 0.4.3",
+      "modeLight": true,
+      "beforeCpuPct": 59.72,
+      "screen": [
+        1251,
+        1278,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 302.6,
+        "commitMiB": 584.03,
+        "processes": 14,
+        "idleCpuPct": 0.37,
+        "frames": [
+          {
+            "timeMs": 60648582.4619,
+            "ramMiB": 302.6,
+            "commitMiB": 584.03,
+            "processes": 14,
+            "cpuMs": 11796.875
+          },
+          {
+            "timeMs": 60649166.6076,
+            "ramMiB": 302.6,
+            "commitMiB": 584.03,
+            "processes": 14,
+            "cpuMs": 11843.75
+          },
+          {
+            "timeMs": 60649646.8738,
+            "ramMiB": 297.33,
+            "commitMiB": 578.86,
+            "processes": 14,
+            "cpuMs": 11843.75
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 392.65,
+        "commitMiB": 690.67,
+        "processes": 13,
+        "idleCpuPct": 1.19,
+        "frames": [
+          {
+            "timeMs": 60655621.48075,
+            "ramMiB": 403.39,
+            "commitMiB": 702.43,
+            "processes": 13,
+            "cpuMs": 15843.75
+          },
+          {
+            "timeMs": 60656665.83545,
+            "ramMiB": 392.65,
+            "commitMiB": 690.67,
+            "processes": 13,
+            "cpuMs": 16000
+          },
+          {
+            "timeMs": 60657704.05905,
+            "ramMiB": 378.21,
+            "commitMiB": 676.2,
+            "processes": 13,
+            "cpuMs": 16140.625
+          }
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 737.61,
+        "commitMiB": 1092,
+        "processes": 22,
+        "idleCpuPct": 0,
+        "frames": [
+          {
+            "timeMs": 60664598.61465,
+            "ramMiB": 737.59,
+            "commitMiB": 1091.98,
+            "processes": 22,
+            "cpuMs": 20234.375
+          },
+          {
+            "timeMs": 60665642.3961,
+            "ramMiB": 737.61,
+            "commitMiB": 1092,
+            "processes": 22,
+            "cpuMs": 20234.375
+          },
+          {
+            "timeMs": 60666675.93935,
+            "ramMiB": 737.63,
+            "commitMiB": 1092.02,
+            "processes": 22,
+            "cpuMs": 20234.375
+          }
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 347.70000000298023,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 306.09999999403954,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 325.29999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 337.29999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 282.59999999403954,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 358.8999999985099,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 273.80000000447035,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 325.3,
+      "fcpMs": null,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            33.899999998509884,
+            33.899999998509884,
+            36.20000000298023,
+            34.5,
+            34.20000000298023,
+            37.899999998509884,
+            35.399999998509884
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            77.29999999701977,
+            71.20000000298023,
+            57.899999998509884,
+            49.70000000298023,
+            61.5,
+            108.29999999701977,
+            94.20000000298023
+          ]
+        },
+        "visible": "hidden",
+        "end": "hidden"
+      },
+      "jsMs": 34.5,
+      "domMs": 71.2,
+      "systemCpuPct": 43.12,
+      "seconds": 30.04,
+      "closed": true
+    },
+    {
+      "pair": 3,
+      "kind": "Edge",
+      "preLaunchCpuPct": 35.94,
+      "product": "Edg/159.0.4402.78",
+      "beforeCpuPct": 28.19,
+      "screen": [
+        1243,
+        1281,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 256.9,
+        "commitMiB": 528.1,
+        "processes": 11,
+        "idleCpuPct": 0,
+        "frames": [
+          {
+            "timeMs": 60708544.7011,
+            "ramMiB": 256.9,
+            "commitMiB": 528.1,
+            "processes": 11,
+            "cpuMs": 9578.125
+          },
+          {
+            "timeMs": 60709111.40285,
+            "ramMiB": 256.9,
+            "commitMiB": 528.1,
+            "processes": 11,
+            "cpuMs": 9578.125
+          },
+          {
+            "timeMs": 60709603.3504,
+            "ramMiB": 250.93,
+            "commitMiB": 522.26,
+            "processes": 11,
+            "cpuMs": 9578.125
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 755.63,
+        "commitMiB": 1105.18,
+        "processes": 21,
+        "idleCpuPct": null,
+        "frames": [
+          {
+            "timeMs": 60714568.8706,
+            "ramMiB": 755.63,
+            "commitMiB": 1105.18,
+            "processes": 21,
+            "cpuMs": 15078.125
+          },
+          {
+            "timeMs": 60715602.48955,
+            "ramMiB": 755.7,
+            "commitMiB": 1105.49,
+            "processes": 21,
+            "cpuMs": 15125
+          },
+          {
+            "timeMs": 60716622.27445,
+            "ramMiB": 712.01,
+            "commitMiB": 1030.85,
+            "processes": 18,
+            "cpuMs": 14890.625
+          }
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 691.76,
+        "commitMiB": 1012.86,
+        "processes": 18,
+        "idleCpuPct": 0.06,
+        "frames": [
+          {
+            "timeMs": 60722553.6055,
+            "ramMiB": 691.76,
+            "commitMiB": 1013.3,
+            "processes": 18,
+            "cpuMs": 16562.5
+          },
+          {
+            "timeMs": 60723587.2884,
+            "ramMiB": 691.76,
+            "commitMiB": 1012.86,
+            "processes": 18,
+            "cpuMs": 16562.5
+          },
+          {
+            "timeMs": 60724617.75795,
+            "ramMiB": 691.77,
+            "commitMiB": 1012.86,
+            "processes": 18,
+            "cpuMs": 16578.125
+          }
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 338.70000000298023,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 293.1000000014901,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 344.29999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 353.29999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 261.29999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 267.20000000298023,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 308.30000000447035,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 308.3,
+      "fcpMs": null,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            29.400000005960464,
+            28.599999994039536,
+            28.5,
+            30.80000000447035,
+            32.19999999552965,
+            28.80000000447035,
+            28.799999997019768
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            58.70000000298023,
+            59.099999994039536,
+            50.400000005960464,
+            35.100000001490116,
+            35,
+            37.399999998509884,
+            58.30000000447035
+          ]
+        },
+        "visible": "hidden",
+        "end": "hidden"
+      },
+      "jsMs": 28.8,
+      "domMs": 50.4,
+      "systemCpuPct": 38.77,
+      "seconds": 27.77,
+      "closed": true
+    },
+    {
+      "pair": 4,
+      "kind": "Edge",
+      "preLaunchCpuPct": 22.31,
+      "product": "Edg/159.0.4402.78",
+      "beforeCpuPct": 19.12,
+      "screen": [
+        1243,
+        1281,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 289.74,
+        "commitMiB": 628.02,
+        "processes": 11,
+        "idleCpuPct": 0.12,
+        "frames": [
+          {
+            "timeMs": 60754556.5993,
+            "ramMiB": 289.74,
+            "commitMiB": 628.02,
+            "processes": 11,
+            "cpuMs": 10328.125
+          },
+          {
+            "timeMs": 60755124.58135,
+            "ramMiB": 289.73,
+            "commitMiB": 628.01,
+            "processes": 11,
+            "cpuMs": 10328.125
+          },
+          {
+            "timeMs": 60755617.34815,
+            "ramMiB": 289.81,
+            "commitMiB": 628.11,
+            "processes": 11,
+            "cpuMs": 10343.75
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 789.2,
+        "commitMiB": 1200.54,
+        "processes": 21,
+        "idleCpuPct": 0.06,
+        "frames": [
+          {
+            "timeMs": 60760567.5333,
+            "ramMiB": 789.2,
+            "commitMiB": 1200.54,
+            "processes": 21,
+            "cpuMs": 16015.625
+          },
+          {
+            "timeMs": 60761597.48765,
+            "ramMiB": 789.2,
+            "commitMiB": 1200.54,
+            "processes": 21,
+            "cpuMs": 16015.625
+          },
+          {
+            "timeMs": 60762634.73755,
+            "ramMiB": 789.11,
+            "commitMiB": 1200.44,
+            "processes": 21,
+            "cpuMs": 16031.25
+          }
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 703.94,
+        "commitMiB": 1094.88,
+        "processes": 18,
+        "idleCpuPct": 0,
+        "frames": [
+          {
+            "timeMs": 60768603.4812,
+            "ramMiB": 703.94,
+            "commitMiB": 1094.88,
+            "processes": 18,
+            "cpuMs": 17578.125
+          },
+          {
+            "timeMs": 60769651.17285,
+            "ramMiB": 703.94,
+            "commitMiB": 1094.88,
+            "processes": 18,
+            "cpuMs": 17578.125
+          },
+          {
+            "timeMs": 60770695.17635,
+            "ramMiB": 703.96,
+            "commitMiB": 1094.38,
+            "processes": 18,
+            "cpuMs": 17578.125
+          }
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 308.29999999701977,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 320,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 237.10000000149012,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 248,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 236.30000000447035,
+          "visible": true,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 244,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 248.29999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "fcpMs": 256,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 287.79999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 367.20000000298023,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 271.8999999985099,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1243,
+            1281,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 271.9,
+      "fcpMs": null,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            47.899999998509884,
+            48.5,
+            46.20000000298023,
+            45.79999999701977,
+            52.80000000447035,
+            55.899999998509884,
+            49.600000001490116
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            125.29999999701977,
+            105.40000000596046,
+            74.09999999403954,
+            69.40000000596046,
+            109.59999999403954,
+            147.80000000447035,
+            120
+          ]
+        },
+        "visible": "hidden",
+        "end": "hidden"
+      },
+      "jsMs": 48.5,
+      "domMs": 109.6,
+      "systemCpuPct": 52.22,
+      "seconds": 27.41,
+      "closed": true
+    },
+    {
+      "pair": 4,
+      "kind": "Sillage",
+      "preLaunchCpuPct": 42.63,
+      "product": "Sillage 0.4.3",
+      "modeLight": true,
+      "beforeCpuPct": 70.79,
+      "screen": [
+        1251,
+        1278,
+        1.5
+      ],
+      "single": {
+        "tabs": 1,
+        "ramMiB": 311.52,
+        "commitMiB": 599.64,
+        "processes": 15,
+        "idleCpuPct": 0,
+        "frames": [
+          {
+            "timeMs": 60809600.7283,
+            "ramMiB": 311.52,
+            "commitMiB": 599.64,
+            "processes": 15,
+            "cpuMs": 11421.875
+          },
+          {
+            "timeMs": 60810177.51955,
+            "ramMiB": 311.52,
+            "commitMiB": 599.64,
+            "processes": 15,
+            "cpuMs": 11421.875
+          },
+          {
+            "timeMs": 60810659.4593,
+            "ramMiB": 307.13,
+            "commitMiB": 595.24,
+            "processes": 15,
+            "cpuMs": 11421.875
+          }
+        ]
+      },
+      "same": {
+        "tabs": 11,
+        "ramMiB": 378.78,
+        "commitMiB": 658.16,
+        "processes": 14,
+        "idleCpuPct": 0.56,
+        "frames": [
+          {
+            "timeMs": 60817626.8169,
+            "ramMiB": 407.47,
+            "commitMiB": 686.46,
+            "processes": 14,
+            "cpuMs": 15250
+          },
+          {
+            "timeMs": 60818667.75705,
+            "ramMiB": 378.78,
+            "commitMiB": 658.16,
+            "processes": 14,
+            "cpuMs": 15390.625
+          },
+          {
+            "timeMs": 60819705.6328,
+            "ramMiB": 378.78,
+            "commitMiB": 658.16,
+            "processes": 14,
+            "cpuMs": 15390.625
+          }
+        ]
+      },
+      "multi": {
+        "tabs": 11,
+        "ramMiB": 728.89,
+        "commitMiB": 1091.75,
+        "processes": 23,
+        "idleCpuPct": 0.19,
+        "frames": [
+          {
+            "timeMs": 60827641.4026,
+            "ramMiB": 728.89,
+            "commitMiB": 1091.75,
+            "processes": 23,
+            "cpuMs": 20265.625
+          },
+          {
+            "timeMs": 60828704.7619,
+            "ramMiB": 728.89,
+            "commitMiB": 1091.75,
+            "processes": 23,
+            "cpuMs": 20265.625
+          },
+          {
+            "timeMs": 60829735.77055,
+            "ramMiB": 728.93,
+            "commitMiB": 1091.8,
+            "processes": 23,
+            "cpuMs": 20312.5
+          }
+        ]
+      },
+      "readings": [
+        {
+          "loadMs": 319.79999999701977,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 282.8999999985099,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 330.6000000014901,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 319.20000000298023,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 322.09999999403954,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 343,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        },
+        {
+          "loadMs": 313.3999999985099,
+          "visible": false,
+          "focused": false,
+          "adguard": false,
+          "screen": [
+            1251,
+            1278,
+            1.5
+          ],
+          "work": null
+        }
+      ],
+      "loadMs": 319.8,
+      "fcpMs": null,
+      "work": {
+        "js": {
+          "checksum": 263544,
+          "times": [
+            39.5,
+            38.5,
+            36,
+            33.100000001490116,
+            34.5,
+            32.399999998509884,
+            33
+          ]
+        },
+        "dom": {
+          "checksum": 176673,
+          "times": [
+            67.79999999701977,
+            61,
+            37.5,
+            35.20000000298023,
+            45,
+            71.5,
+            63.79999999701977
+          ]
+        },
+        "visible": "hidden",
+        "end": "hidden"
+      },
+      "jsMs": 34.5,
+      "domMs": 61,
+      "systemCpuPct": 56.13,
+      "seconds": 31.92,
+      "closed": true
+    }
+  ],
+  "finished": "2026-12-27T13:59:08.968Z",
+  "matchedPairs": [
+    1,
+    3
+  ]
+}
