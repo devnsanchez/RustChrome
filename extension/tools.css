@@ -2,9 +2,9 @@
 html{accent-color:var(--accent)}
 ::selection{background:var(--accent);color:var(--action)}
 [hidden],#status:empty{display:none!important}
-:root{color-scheme:light;--surface:#f5f5f5;--panel:#fff;--raised:#ebebeb;--ink:#222222;--muted:#5f5f5f;--line:#dadada;--border:#777777;--accent:#116959;--action:#fff;--danger:#a11d34;--focus:#454545;--tint:color-mix(in srgb,var(--accent) 12%,var(--panel));--hover:color-mix(in srgb,var(--ink) 7%,transparent)}
-:root[data-tone=dark]{color-scheme:dark;--surface:#141414;--panel:#1d1d1d;--raised:#2a2a2a;--ink:#f5f5f5;--muted:#b5b5b5;--line:#373737;--border:#959595;--accent:#94efd1;--action:#1b1b1b;--danger:#ff9d9f;--focus:#e5e5e5}
-@media(prefers-color-scheme:dark){:root:not([data-tone]){color-scheme:dark;--surface:#141414;--panel:#1d1d1d;--raised:#2a2a2a;--ink:#f5f5f5;--muted:#b5b5b5;--line:#373737;--border:#959595;--accent:#94efd1;--action:#1b1b1b;--danger:#ff9d9f;--focus:#e5e5e5}}
+:root{color-scheme:light;--surface:#f2f5f8;--panel:#ffffff;--raised:#e6ebf0;--ink:#18222c;--muted:#505f6f;--line:#d3dae0;--border:#697786;--accent:#185a8d;--action:#ffffff;--danger:#a11d34;--focus:#114574;--tint:color-mix(in srgb,var(--accent) 12%,var(--panel));--hover:color-mix(in srgb,var(--ink) 7%,transparent)}
+:root[data-tone=dark]{color-scheme:dark;--surface:#111419;--panel:#191d23;--raised:#242a32;--ink:#f2f5f8;--muted:#aab5c2;--line:#303740;--border:#8795a5;--accent:#92c8f6;--action:#101b25;--danger:#ff9d9f;--focus:#c8e5ff}
+@media(prefers-color-scheme:dark){:root:not([data-tone]){color-scheme:dark;--surface:#111419;--panel:#191d23;--raised:#242a32;--ink:#f2f5f8;--muted:#aab5c2;--line:#303740;--border:#8795a5;--accent:#92c8f6;--action:#101b25;--danger:#ff9d9f;--focus:#c8e5ff}}
 :root[data-tone=sepia]{--surface:#f7f0df;--ink:#42301f;--accent:#7a4c26;--panel:#fff9ed;--tint:#eae0cb;--action:#fff;--focus:#7a4c26;--border:#836847;--muted:#71583c}
 body{margin:0;font:14px/20px "Segoe UI Variable Text","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;background:var(--surface);color:var(--ink)}
 button,a,select,input{font:inherit;color:inherit}

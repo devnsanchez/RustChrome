@@ -55,9 +55,17 @@ fn assistant(startup: bool) -> Option<Command> {
 
 #[cfg(not(test))]
 pub fn check_on_startup() {
-    if let Some(mut command) = assistant(true) {
-        let _ = command.spawn();
-    }
+    // One watcher in the regular launcher, even across tray restorations.
+    let _ = std::thread::Builder::new()
+        .name("release-check".into())
+        .spawn(|| {
+            loop {
+                if let Some(mut command) = assistant(true) {
+                    let _ = command.status();
+                }
+                std::thread::sleep(Duration::from_secs(6 * 60 * 60));
+            }
+        });
 }
 
 // Each request already has a dedicated native host. The extension sends no

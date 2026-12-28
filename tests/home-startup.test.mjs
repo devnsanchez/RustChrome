@@ -138,11 +138,12 @@ test('The home page and tools share distinct, high-contrast focus and selection 
       .matchAll(/--([a-z]+):#([a-f0-9]+)/g)].map(([,name,v])=>[name,v]));
     const base=palette(main);
     assert.deepEqual(palette(tools),base);
-    for(const role of ['surface','panel','raised','ink','muted','line','border','focus','action']){
-      const color=base[role];
-      const [r,g,b]=color.length===3?[...color]:color.match(/../g);
-      assert.ok(r===g&&g===b,`${selector} ${role} stays neutral`);
-    }
+    const roles=['surface','panel','raised','ink','muted','line','border','focus','accent','action'];
+    assert.deepEqual(roles.map(role=>base[role]),selector===':root{'
+      ? ['f2f5f8','ffffff','e6ebf0','18222c','505f6f','d3dae0','697786','114574','185a8d','ffffff']
+      : ['111419','191d23','242a32','f2f5f8','aab5c2','303740','8795a5','c8e5ff','92c8f6','101b25']);
+    const [low,high]=[base.action,base.accent].map(luminance).sort((a,b)=>a-b);
+    assert.ok((high+.05)/(low+.05)>=4.5);
     assert.notEqual(base.focus,base.accent);
     for(const [role,min] of [['focus',3],['accent',3],['ink',4.5],['muted',4.5]]){
       for(const bg of ['surface','panel','raised']){

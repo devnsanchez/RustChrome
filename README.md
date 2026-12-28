@@ -3,12 +3,12 @@
 </p>
 <h1 align="center">RustChrome</h1>
 <p align="center">
-  Navigateur pour Windows 10 et 11 x64 · Version 0.4.8
+  Navigateur pour Windows 10 et 11 x64 · Version 0.4.9
 </p>
 <p align="center">
   <a href="#performances-face-à-microsoft-edge">Performances</a> ·
   <a href="#espaces-et-personnalisation">Captures</a> ·
-  <a href="https://github.com/devnsanchez/RustChrome/releases/latest/download/RustChrome-Setup-0.4.8-x64.exe">Télécharger RustChrome 0.4.8 pour Windows x64</a> ·
+  <a href="https://github.com/devnsanchez/RustChrome/releases/latest/download/RustChrome-Setup-0.4.9-x64.exe">Télécharger RustChrome 0.4.9 pour Windows x64</a> ·
   <a href="LIRE-MOI.txt">Guide pratique</a>
 </p>
 
@@ -54,13 +54,15 @@ Les trois vues proviennent de l’interface de RustChrome rendue hors écran ave
 
 ## Installation et mises à jour
 
-Fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-0.4.8-x64.exe`. Le moteur et l’extension sont inclus. La mise à niveau reprend les profils, les favoris et le coffre existants. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
+Fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-0.4.9-x64.exe`. Le moteur et l’extension sont inclus. La mise à niveau reprend les profils, les favoris et le coffre existants. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
 
 **Processus Windows**. Le lanceur, l’hôte de l’extension et les processus de navigation portent le nom `RustChrome.exe`. Le compteur de mémoire identifie le moteur par son chemin complet pour éviter de compter le lanceur.
 
 Cette version de développement a été testée sous Windows 11 Professionnel x64. Le [rapport de vérification](VERIFICATION.md) précise les scénarios couverts et les points encore à valider.
 
-Au lancement normal, RustPilot vérifie en arrière-plan si GitHub propose une nouvelle version de RustChrome. Vous pouvez alors installer le programme Windows et son extension en un clic. L’installateur renouvelle aussi le moteur et conserve les profils.
+L’accueil et les outils utilisent les couleurs de la suite. Chromium adapte la couleur initiale des onglets sur les nouveaux profils et conserve les thèmes déjà choisis.
+
+Au lancement normal puis toutes les six heures tant que le lanceur reste actif, RustPilot vérifie en arrière-plan si GitHub propose une nouvelle version stable de RustChrome. L’assistant ne s’affiche que si une mise à jour est disponible. Vous pouvez alors installer le programme Windows et son extension en un clic. L’installateur renouvelle aussi le moteur et conserve les profils.
 
 Dans **À propos et mises à jour**, choisissez **Mettre à jour RustChrome** pour ouvrir l’assistant RustPilot et confirmer l’installation. Si RustPilot est absent, [les versions sur GitHub](https://github.com/devnsanchez/RustChrome/releases) restent accessibles depuis ce même panneau. La vérification du moteur est indépendante.
 
