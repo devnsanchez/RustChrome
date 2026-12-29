@@ -14,6 +14,8 @@ function fixture(t) {
   };
   const bridge={
     extension:{inIncognitoContext:false},
+    declarativeNetRequest:{getEnabledRulesets:async()=>['ads']},
+    scripting:{getRegisteredContentScripts:async()=>[{id:'youtube-ads'}]},
     alarms:{onAlarm:events(),create:async(name,options)=>{alarms.push({name,...options});}},
     runtime:{
       getManifest:()=>({version_name:'test'}),

@@ -1,5 +1,6 @@
 import {authorize,cancelLogin} from './oauth-port.js';
 import {attachPilot} from './rustpilot.js';
+import {adBlockStatus,configureAdBlock} from './ads/control.js';
 import {collect,apply,available} from './categories.js';
 
 import {installActions} from './actions.js';
@@ -7,6 +8,9 @@ import {sleepInactive} from './sleep.js';
 import {fillRequest} from './fill.js';
 import {pairFor} from './bindings.js';
 installActions();
+// The launcher loads an unpacked extension. On an in-place upgrade Chromium
+// can start a new worker without dispatching onInstalled or onStartup to it.
+configureAdBlock().catch(e=>console.warn('Blocage des publicités indisponible',e.message));
 const local=chrome.storage.local;
 const nativeHost='fr.sillage.browser';
 const defaults={primary:'',paired:false,automatic:false,selected:[]};
@@ -134,6 +138,8 @@ chrome.runtime.onMessage.addListener((msg,sender,answer)=>{
       return true;
     }
     if(msg.op==='appUpdate')return native({op:'appUpdate'});
+    if(msg.op==='adBlockStatus')return adBlockStatus();
+    if(msg.op==='setAdBlock'&&typeof msg.enabled==='boolean')return configureAdBlock(msg.enabled);
     if(msg.op==='windowsOptions')return native({op:'windowsOptions'});
     if(msg.op==='setWindowsOption'){
       if(!['startup','tray'].includes(msg.key)||typeof msg.enabled!=='boolean')throw Error('Option Windows invalide.');

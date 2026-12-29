@@ -3,12 +3,12 @@
 </p>
 <h1 align="center">RustChrome</h1>
 <p align="center">
-  Navigateur pour Windows 10 et 11 x64 · Version 0.4.9
+  Navigateur pour Windows 10 et 11 x64 · Version 0.4.10
 </p>
 <p align="center">
   <a href="#performances-face-à-microsoft-edge">Performances</a> ·
   <a href="#espaces-et-personnalisation">Captures</a> ·
-  <a href="https://github.com/devnsanchez/RustChrome/releases/latest/download/RustChrome-Setup-0.4.9-x64.exe">Télécharger RustChrome 0.4.9 pour Windows x64</a> ·
+  <a href="https://github.com/devnsanchez/RustChrome/releases/latest/download/RustChrome-Setup-0.4.10-x64.exe">Télécharger RustChrome 0.4.10 pour Windows x64</a> ·
   <a href="LIRE-MOI.txt">Guide pratique</a>
 </p>
 
@@ -54,7 +54,7 @@ Les trois vues proviennent de l’interface de RustChrome rendue hors écran ave
 
 ## Installation et mises à jour
 
-Fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-0.4.9-x64.exe`. Le moteur et l’extension sont inclus. La mise à niveau reprend les profils, les favoris et le coffre existants. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
+Fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-0.4.10-x64.exe`. Le moteur et l’extension sont inclus. La mise à niveau reprend les profils, les favoris et le coffre existants. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
 
 **Processus Windows**. Le lanceur, l’hôte de l’extension et les processus de navigation portent le nom `RustChrome.exe`. Le compteur de mémoire identifie le moteur par son chemin complet pour éviter de compter le lanceur.
 
@@ -77,6 +77,7 @@ Dans **À propos et mises à jour**, choisissez **Mettre à jour RustChrome** po
 - **Mon profil** donne accès aux profils du navigateur, au coffre et aux réglages de synchronisation. Deux personnes utilisant le même compte Windows ne bénéficient pas d’une isolation de sécurité mutuelle.
 - **Coffre RustChrome** conserve les identifiants HTTPS et coordonnées saisis ou importés volontairement. Il est séparé du gestionnaire intégré au moteur. Le générateur local produit 24 caractères. Les lectures et le remplissage nécessitent une action explicite. Le remplissage d’un identifiant vérifie l’origine HTTPS, le document et le formulaire, sans valider le formulaire. Les copies dans le presse-papiers Windows peuvent persister.
 - **Menu** ouvre les fenêtres privées, outils d’import, favoris, historique, extensions et paramètres. Le [guide de démarrage](LIRE-MOI.txt) liste les raccourcis et les précautions.
+- **Menu → Bloqueur de publicités** active ou désactive le filtrage pour le profil. Le module intégré utilise les règles réseau de Chromium et filtre les données du lecteur sur YouTube. Les règles sont fournies avec RustChrome. Après un changement, rechargez les pages ouvertes. Certains formats d’annonces peuvent encore passer.
 - **Menu → Démarrage et fermeture** propose deux choix indépendants pour tous les profils du compte Windows, désactivés par défaut.
   - **Démarrer avec Windows** ouvre RustChrome à la connexion. Cette option inscrit le lanceur courant dans la clé de démarrage du compte. Elle préserve toute commande différente portant le même nom. Windows peut bloquer le lancement dans ses paramètres d’applications de démarrage.
   - **Fermer dans la zone de notification** laisse le lanceur actif une fois le moteur fermé normalement. Le navigateur conserve ses avertissements de fermeture. Les pages, appels et notifications des sites s’arrêtent. Un clic sur l’icône ou un lancement ordinaire demande au navigateur de restaurer les onglets disponibles de la dernière session normale. Le contenu non enregistré peut être perdu. Les sessions privées et invitées ne sont jamais restaurées. Le menu contextuel propose **Rouvrir RustChrome** et **Quitter RustChrome**. Pour une mise à jour, quitter aussi le lanceur. La commande de fermeture confirmée de RustPilot évite ce passage en arrière-plan.

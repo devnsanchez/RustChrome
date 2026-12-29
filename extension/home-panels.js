@@ -18,6 +18,7 @@ export const library=async()=> (await import('./library.js')).library();
 export const about=async()=> (await import('./about.js')).about();
 export const resources=async()=> (await import('./performance.js')).resources();
 const windowsOptions=async()=> (await import('./windows-options.js')).windowsOptions();
+const adBlock=async()=> (await import('./ads/panel.js')).adBlockPanel();
 
 export const google=async()=> (await import('./google.js')).googleProfile(false);
 export const migrate=async()=> (await import('./migrate.js')).migrate();
@@ -57,6 +58,7 @@ export function menu(settings){
  content.append(btn('Nouvelle fenêtre','panels-top-left',()=>chrome.windows.create({}),'wide'),
  btn('Fenêtre privée','shield-check',()=>chrome.windows.create({incognito:true}),'wide'),
  btn('Fenêtre invité','user-round',()=>native('guest'),'wide'),
+ btn('Bloqueur de publicités','shield-check',adBlock,'wide'),
  btn('Mes espaces','folder-open',spaces,'wide'),btn('Liste de lecture','book-open',library,'wide'),btn('Mon profil et synchronisation','cloud',profiles,'wide'),
  btn('Coffre RustChrome','key-round',async()=>{const {vault}=await import('./vault.js');await vault()},'wide'),
  link('Favoris','star','bookmarks/'),link('Historique','history','history/'),link('Téléchargements','download','downloads/'),

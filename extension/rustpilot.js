@@ -1,5 +1,6 @@
 // Isolated native port. No content script, DOM automation or page-supplied commands.
 import {candidate, park} from './sleep.js';
+import {adBlockStatus,configureAdBlock} from './ads/control.js';
 
 function demand(ok, why = 'Paramètre incorrect.') {
   if (!ok) throw Error(why);
@@ -213,9 +214,10 @@ export async function pilot(action,p,{native,identity,options,checkEngine,synchr
     case 'spaces.delete':confirmed(p);return spacesInfo(await native({op:'removeSpace',id,revision:number(p.revision)}));
     case 'performance.get':return native({op:'performance'});
     case 'performance.set':return native({op:'setPerformance',mode:p.mode});
-    case 'settings.get':return chrome.storage.local.get(['sleepMinutes','engineAutomatic']);
+    case 'settings.get':return {...await chrome.storage.local.get(['sleepMinutes','engineAutomatic']),...await adBlockStatus()};
     case 'settings.set':
       demand(p.sleepMinutes===undefined||[0,15,30,60,120].includes(p.sleepMinutes));
+      if(p.adBlock!==undefined)await configureAdBlock(p.adBlock);
       await chrome.storage.local.set(pick(p,['sleepMinutes','engineAutomatic']));return done;
     case 'extensions.list':return (await chrome.management.getAll()).map(v=>pick(v,['id','name','version','enabled']));
     case 'sync.status':return {...pick(await options(),['primary','paired','automatic','selected']),running:syncing(),lastRequest:lastSync};

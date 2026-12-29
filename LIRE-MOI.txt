@@ -1,4 +1,4 @@
-RustChrome 0.4.9   •   VERSION DE DÉVELOPPEMENT   •   WINDOWS 10 ET 11 x64
+RustChrome 0.4.10   •   VERSION DE DÉVELOPPEMENT   •   WINDOWS 10 ET 11 x64
 
 Démarrage
 
@@ -30,6 +30,13 @@ d’un raccourci pour le modifier. Ouvrir des sites, puis un nouvel onglet et
 « Mes espaces » pour enregistrer les pages d’une ou plusieurs fenêtres.
 Utiliser « Organiser » pour changer les groupes, les couleurs et les onglets
 épinglés avant de restaurer un espace.
+
+Bloqueur de publicités
+
+Dans le menu du nouvel onglet, ouvrir « Bloqueur de publicités » pour voir
+l’état des filtres réseau et YouTube. Le blocage est actif par défaut dans
+chaque profil. Si un site fonctionne mal, le désactiver et recharger la page.
+Ce réglage ne modifie pas AdGuard ni les autres applications Windows.
 
 Outils de la page
 
