@@ -24,10 +24,16 @@ foreach ($part in $Version.Split('.')) {
 foreach ($path in @($source, $output, $work)) {
     if ($path -match '[$"\r\n]') { throw "Unsupported NSIS build directory: $path" }
 }
-foreach ($item in @('RustChrome.exe','engine\Chrome-bin\RustChrome.exe','extension\RustChrome.ico','extension\manifest.json','extension\google.js','extension\licenses\engine.txt','Transfert-Chrome\manifest.json')) {
+foreach ($item in @('LICENCE-APPLICATION.txt','RustChrome.exe','engine\Chrome-bin\RustChrome.exe','extension\RustChrome.ico','extension\manifest.json','extension\google.js','extension\licenses\engine.txt','Transfert-Chrome\manifest.json')) {
     if (-not (Test-Path -LiteralPath (Join-Path $source $item) -PathType Leaf)) {
         throw "Missing application file: $item"
     }
+}
+$applicationLicense = Join-Path $source 'LICENCE-APPLICATION.txt'
+$reference = Join-Path $PSScriptRoot '..\LICENSE'
+if (((Get-Item -LiteralPath $applicationLicense -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+    (Get-FileHash -LiteralPath $applicationLicense).Hash -cne (Get-FileHash -LiteralPath $reference).Hash) {
+    throw 'Application license mismatch.'
 }
 foreach ($exe in @('RustChrome.exe','engine\Chrome-bin\RustChrome.exe')) {
     $info = (Get-Item -LiteralPath (Join-Path $source $exe)).VersionInfo
@@ -63,13 +69,13 @@ $bytes = 0L
 $lastDirectory = $null
 foreach ($file in $files) {
     $relative = $file.FullName.Substring($source.Length+1)
-    if ($relative -notmatch '^(?:(?:engine|extension|Transfert-Chrome)(?:\\|$)|RustChrome\.exe$|LIRE-MOI\.txt$|Licences-Rust\.txt$)' -or
+    if ($relative -notmatch '^(?:(?:engine|extension|Transfert-Chrome)(?:\\|$)|RustChrome\.exe$|LIRE-MOI\.txt$|Licences-Rust\.txt$|LICENCE-APPLICATION\.txt$)' -or
         $relative -match '(^|\\)(?:backup|sauvegarde)[^\\]*(\\|$)' -or
         ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $relative -match '[$"\r\n]' -or
         $relative -match '(^|\\)(\.git|\.env(\..*)?|\.cache|User Data|Local State|Cookies|Login Data|native\.json|Uninstall\.exe|(?:Sillage|RustChrome)Update\.exe|Sillage\.exe|chrome\.exe)($|\\)' -or
         $relative -in @('extension\licenses\chromium.txt','extension\sillage.ico') -or
         $relative -match '(^|\\)(sillage-cloud|rustchrome-cloud|client_secret[^\\]*)\.json$' -or
-        $relative -match '\.(pfx|p12|key|pem|csv|dpapi)$') {
+        $relative -match '\.(pfx|p12|key|pem|csv|dpapi|rustspaces|rsbackup)$') {
         throw "Refusing to package this entry: $relative"
     }
     if ($file.PSIsContainer) {

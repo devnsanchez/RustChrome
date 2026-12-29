@@ -21,11 +21,23 @@ Set-Content -LiteralPath "$source\Transfert-Chrome\manifest.json" -Value '{"mani
 Set-Content -LiteralPath "$source\extension\new tab.html" -Value 'test' -Encoding ASCII
 $icon = Join-Path $PSScriptRoot '..\extension\RustChrome.ico'
 Copy-Item -LiteralPath $icon -Destination "$source\extension\RustChrome.ico" -Force
+$license = Join-Path $source 'LICENCE-APPLICATION.txt'
+$original = Join-Path $PSScriptRoot '..\LICENSE'
+Set-Content -LiteralPath $license -Value 'test' -Encoding ASCII
+$rejected = $false
+try { & $build -SourceDir $source -OutputDir $root -Fast | Out-Null }
+catch {
+    if ($_.Exception.Message -ne 'Application license mismatch.') { throw }
+    $rejected = $true
+}
+if (!$rejected) { throw 'Altered license accepted.' }
+Copy-Item -LiteralPath $original -Destination $license -Force
 $result = & $build -SourceDir $source -OutputDir $root -Fast
 if ($result.SHA256 -ne (Get-FileHash -LiteralPath $result.Installer).Hash) { throw 'Incorrect hash' }
 $metadata = [Diagnostics.FileVersionInfo]::GetVersionInfo($result.Installer)
 if ($metadata.ProductName -ne 'RustChrome' -or $metadata.ProductVersion -ne '0.4.11') { throw 'Bad assembly identity' }
 $cleanup = Get-Content -LiteralPath (Join-Path $PSScriptRoot '.cache\uninstall-files.nsh') -Raw
+if (-not $cleanup.Contains('Delete "$INSTDIR\LICENCE-APPLICATION.txt"')) { throw 'License cleanup missing.' }
 if (-not $cleanup.Contains('Delete "$INSTDIR\extension\new tab.html"') -or $cleanup -match '[*?]|RMDir /r') {
     throw 'Unsafe or incomplete uninstallation list'
 }
@@ -53,7 +65,7 @@ foreach ($invalid in @('01.2.3', '1.2.65536')) {
     }
     if (-not $rejected) { throw "Invalid version accepted: $invalid" }
 }
-foreach($forbidden in 'native.json','sillage-google.dpapi','sillage-cloud.json','client_secret_qa.json','chrome.exe','Sillage.exe','SillageUpdate.exe','RustChromeUpdate.exe','extension\sillage.ico','extension\licenses\chromium.txt','extension\Sauvegarde-privee.zip','extension\backup-previous.tar','unexpected.txt'){
+foreach($forbidden in 'native.json','sillage-google.dpapi','sillage-cloud.json','client_secret_qa.json','chrome.exe','Sillage.exe','SillageUpdate.exe','RustChromeUpdate.exe','extension\sillage.ico','extension\licenses\chromium.txt','extension\Profile.rustspaces','extension\Device.rsbackup','extension\Sauvegarde-privee.zip','extension\backup-previous.tar','unexpected.txt'){
 $bad = Join-Path $source $forbidden
 if (Test-Path -LiteralPath $bad) { throw 'Unexpected file in test directory.' }
 try {

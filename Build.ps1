@@ -33,6 +33,7 @@ try {
     if ($LASTEXITCODE) {throw 'Engine logo verification failed.'}
     Copy-Item -LiteralPath transfer -Destination "$temp\Transfert-Chrome" -Recurse
     Copy-Item -LiteralPath LIRE-MOI.txt -Destination $temp
+    Copy-Item -LiteralPath LICENSE -Destination "$temp\LICENCE-APPLICATION.txt"
     & node.exe .\tools\notices.cjs "$temp\Licences-Rust.txt"
     if ($LASTEXITCODE) {throw 'Failed to generate notices.'}
     $dest=Join-Path $PSScriptRoot 'dist\RustChrome'

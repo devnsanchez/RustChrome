@@ -1,4 +1,4 @@
-RustChrome 0.4.10   •   VERSION DE DÉVELOPPEMENT   •   WINDOWS 10 ET 11 x64
+RustChrome 0.4.11   •   VERSION DE DÉVELOPPEMENT   •   WINDOWS 10 ET 11 x64
 
 Démarrage
 
@@ -145,9 +145,12 @@ préserve ces données. La copie sans installateur enregistre aussi la liaison
 entre l’interface et le programme Rust dans la session Windows.
 
 Cette édition utilise le moteur 159.0.8154.113 x64, compilation Hibbiki.
-Les notices sont dans extension\licenses, Licences-Rust.txt et chrome://credits/.
+Le code original de devnsanchez est fourni sous licence MIT (LICENCE-APPLICATION.txt).
+Les composants et ressources de tiers gardent leurs propres conditions.
+Leurs notices sont dans extension\licenses, Licences-Rust.txt et chrome://credits/.
 Le menu « À propos et mises à jour » permet de comparer le moteur à la dernière
 version de son fournisseur sur GitHub. La comparaison quotidienne est facultative.
-Aucune mise à jour automatique n’est activée dans cette édition. Le programme et son
-installateur ne sont pas signés par un éditeur Windows. Ne pas publier cette
-version comme navigateur validé pour le grand public.
+Aucune mise à jour automatique n’est activée dans cette édition. Vérifier la signature
+de l’éditeur de l’installateur avant utilisation. Les versions de développement
+peuvent être non signées. Ne pas diffuser cette édition au grand public avant
+les contrôles de compatibilité et de sécurité.

@@ -143,3 +143,9 @@ node .\tools\engine-logos.cjs .\dist\RustChrome --verify
 Pour distribuer le navigateur, utilisez uniquement l’installateur vérifié et son fichier `.sha256`. Le dossier `dist` peut aussi contenir des sauvegardes locales. Les scripts de compilation remplacent les chemins absolus du poste par des chemins génériques dans les binaires Rust. Le contrôle `node tools/check-release-paths.cjs dist/RustChrome/RustChrome.exe` refuse les chemins locaux connus. L’installateur accepte uniquement les composants prévus du navigateur.
 
 La cible est une distribution gratuite. Cette édition locale reste en développement. La [configuration de Google et Microsoft](cloud/README.md) et le [canal de mises à jour](packaging/README.md) relèvent de l’éditeur. Voir le [rapport](VERIFICATION.md) pour les points restant à valider avant publication.
+
+## Licence du code original
+
+Le code original de devnsanchez dans ce projet est distribué sous [licence MIT](LICENSE). Conservez la mention de droit d’auteur et le texte de la licence dans les copies et les parties substantielles du logiciel.
+
+Chromium, les bibliothèques, les extensions tierces et les ressources externes conservent leurs conditions et leurs notices. Voir aussi les [notices du navigateur](extension/licenses/). Les noms, marques, logos et éléments appartenant à des tiers ne sont pas couverts par cette autorisation.

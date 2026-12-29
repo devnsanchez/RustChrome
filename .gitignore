@@ -26,3 +26,4 @@ sillage-cloud.json
 *.key
 *.pfx
 *.p12
+*.rustspaces

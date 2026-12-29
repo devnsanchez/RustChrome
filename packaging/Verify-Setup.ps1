@@ -41,6 +41,10 @@ try {
     if (-not (Test-Path -LiteralPath (Join-Path $stage 'Uninstall.exe') -PathType Leaf)) {
         throw 'Missing uninstaller.'
     }
+    if ((Get-FileHash -LiteralPath (Join-Path $stage 'LICENCE-APPLICATION.txt')).Hash -cne
+        (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot '..\LICENSE')).Hash) {
+        throw 'Installer is missing the original application license.'
+    }
     $helper = Join-Path $stage 'RustChromeUpdate.exe'
     if ((Test-Path -LiteralPath $helper -PathType Leaf) -ne $WithUpdater.IsPresent) {
         throw 'Unexpected updater configuration.'
