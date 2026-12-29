@@ -3,12 +3,16 @@ export async function about(){
  const page=sheet('À propos de RustChrome');
  const box=document.createElement('section');page.append(box);
  const local=chrome.storage.local;
- const {engineCheck,engineAutomatic}=await local.get(['engineCheck','engineAutomatic']);
+ const {engineCheck,engineAutomatic,engineFailed}=await local.get(['engineCheck','engineAutomatic','engineFailed']);
  const info=note('Aucune comparaison effectuée.');
  function display(r){
    info.textContent=(r.newer?'Moteur plus récent disponible chez le fournisseur.':'Aucune version stable plus récente détectée.')+' Dernière version publiée '+r.latest+' · '+new Date(r.date).toLocaleString('fr-FR')+'.';
  }
  if(engineCheck)display(engineCheck);
+ if(engineFailed && (!engineCheck || engineFailed>engineCheck.date))
+   info.textContent='Échec du dernier contrôle. '+info.textContent;
+ else if(engineCheck && Date.now()-engineCheck.date>2*86400000)
+   info.textContent='Contrôle à renouveler. '+info.textContent;
  const check=btn('Vérifier la version du moteur','refresh-cw',async()=>{
    check.disabled=true;info.textContent='Vérification en cours…';
    try{display(await native('engineCheck'))}
@@ -31,7 +35,8 @@ export async function about(){
    }finally{update.disabled=false}
  },'primary');
  box.append(heading('RustChrome '+hello.version+' · Windows x64'),
-   note('Moteur '+hello.engine+' · Hibbiki'),
+   note('Moteur '+hello.engine+' · Hibbiki'+(hello.published?' · publié le '+hello.published:'')),
+   note('La date du moteur est celle du fournisseur. Elle ne garantit pas la présence des correctifs ultérieurs.'),
    update,status,
    btn('Versions de RustChrome sur GitHub','external-link',()=>chrome.tabs.create({url:'https://github.com/devnsanchez/RustChrome/releases'}),'wide'),
    ...(hello.channel?[note('Canal de mise à jour signé configuré.')]:[]),

@@ -392,7 +392,21 @@ export async function spaces(){
   const toolbar=el('div','sp-actions');toolbar.append(scope,update);
   controls.append(toolbar,description,duplicateRow,save);
   const items=el('section');
-  body.append(controls,items);
+  const backup=el('details');
+  backup.append(el('summary','','Sauvegarde et récupération'),
+    note('Seuls vos espaces enregistrés sont inclus. Le fichier est lié à votre compte Windows sur ce PC. Conservez-le hors du dossier du navigateur.'),
+    btn('Sauvegarder les espaces','download',async()=>{
+      let result;
+      try{result=await native('backupSpaces')}catch(e){return flash(e.message)}
+      if(result)flash(plural(result.count,'espace')+' dans la sauvegarde protégée.');
+    },'wide'),
+    btn('Restaurer une sauvegarde','rotate-ccw',async()=>{
+      if(!await promptBox('Restaurer mes espaces ?','Le profil doit être vide. Les onglets ne seront pas ouverts. Sélectionnez votre fichier .rustspaces.',[],'Choisir le fichier'))return;
+      let result;
+      try{result=await native('restoreSpaces')}catch(e){return flash(e.message)}
+      if(result){await spaces();flash(plural(result.count,'espace')+' dans ce profil.')}
+    },'wide'));
+  body.append(controls,items,backup);
   const load=async()=>{
     try {
       const list=await native('spaces');

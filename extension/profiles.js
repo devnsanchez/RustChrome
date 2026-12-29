@@ -36,6 +36,21 @@ export async function profiles(focus){
    await save(opts);await local.remove(['syncError','remoteExtensions','remoteTabs']);
  };
  pending.textContent='Choisissez un dossier local ou un dossier déjà synchronisé par Google Drive ou OneDrive sur ce PC. Sur un autre PC, ouvrez le même dossier puis importez votre clé.';
+ const setup=el('details','oauth-settings');
+ setup.append(el('summary','','Configurer un deuxième PC sans identifiant développeur'),
+   note('1. Sur le premier PC, choisissez un dossier déjà synchronisé, puis activez les catégories voulues. Lancez une synchronisation et attendez la fin de la copie.'),
+   note('2. Conservez votre clé de secours séparément. Ne la placez jamais dans le dossier partagé.'),
+   note('3. Ici, sélectionnez le même dossier. Importez sa clé, choisissez les catégories et vérifiez le résultat du premier échange manuel avant d’activer le mode automatique.'));
+ const slot=['folder','folder2'].find(key=>!byId[key]?.connected);
+ if(slot)setup.append(btn('Choisir le dossier du premier PC','folder-open',async()=>{
+   const next=await native('connect',{provider:slot});
+   if(!next?.connected)return;
+   byId[slot]=next;
+   if(!opts.primary)await select(slot);
+   await profiles();
+   flash(next.needsKey?'Dossier relié. Importez votre clé de secours.':'Dossier relié. Vérifiez les données à synchroniser.');
+ },'wide'));
+ body.append(setup);
  for(const [i,provider] of Object.keys(labels).entries()){
    const info=states[i],box=el('div','box'),folder=provider.startsWith('folder');
    if(!folder&&!info.configured)continue;

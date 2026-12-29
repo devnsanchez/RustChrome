@@ -199,7 +199,102 @@ fn load(path: &Path) -> Result<Profile, String> {
     }
 }
 
+const BACKUP_CONTEXT: &[u8] = b"RustChrome/espaces/1";
+const INVALID_BACKUP: &str = "Sauvegarde invalide ou protégée par un autre compte Windows.";
+
+fn encode_backup(spaces: &Value) -> Result<Vec<u8>, String> {
+    let clear = zeroize::Zeroizing::new(serde_json::to_vec(spaces).map_err(|_| INVALID_BACKUP)?);
+    encrypt_data(&clear, Scope::User, Some(BACKUP_CONTEXT))
+        .map_err(|_| "Protection Windows indisponible.".into())
+}
+
+fn decode_backup(bytes: &[u8]) -> Result<Vec<Space>, String> {
+    if bytes.is_empty() || bytes.len() > 900_000 {
+        return Err(INVALID_BACKUP.into());
+    }
+    let clear = zeroize::Zeroizing::new(
+        decrypt_data(bytes, Scope::User, Some(BACKUP_CONTEXT)).map_err(|_| INVALID_BACKUP)?,
+    );
+    let mut list: Vec<Space> = serde_json::from_slice(&clear).map_err(|_| INVALID_BACKUP)?;
+    if list.is_empty() {
+        return Err(INVALID_BACKUP.into());
+    }
+    let mut seen = HashSet::new();
+    for space in &mut list {
+        if space.name.trim().is_empty() || space.name.chars().count() > 64 || !seen.insert(space.id)
+        {
+            return Err(INVALID_BACKUP.into());
+        }
+        space.tabs = layout(&json!(&space.tabs), false)?;
+        space.revision = 1;
+    }
+    Ok(list)
+}
+
+fn restore_backup(root: &Path, id: Uuid, bytes: &[u8]) -> Result<Value, String> {
+    let spaces = decode_backup(bytes)?;
+    // No serialized command can supply these records directly. Recheck under
+    // the profile lock and commit the entire batch with a single atomic write.
+    change(root, id, &json!({"op":"restoreSpaces"}), Some(spaces))
+}
+
+pub fn backup_dialog(root: &Path, id: Uuid, restore: bool) -> Result<Value, String> {
+    let chooser = rfd::FileDialog::new().add_filter("Espaces RustChrome", &["rustspaces"]);
+    if restore {
+        let Some(path) = chooser
+            .set_title("Restaurer les espaces sur ce compte Windows")
+            .pick_file()
+        else {
+            return Ok(Value::Null);
+        };
+        let mut bytes = Vec::new();
+        let file = fs::File::open(path).map_err(|_| INVALID_BACKUP)?;
+        if !file
+            .metadata()
+            .is_ok_and(|m| m.is_file() && m.len() <= 900_000)
+        {
+            return Err(INVALID_BACKUP.into());
+        }
+        io::Read::read_to_end(&mut io::Read::take(file, 900_001), &mut bytes)
+            .map_err(|_| INVALID_BACKUP)?;
+        return restore_backup(root, id, &bytes);
+    }
+    let list = spaces(root, id, &json!({"op":"spaces"}))?;
+    let count = list.as_array().map_or(0, Vec::len);
+    if count == 0 {
+        return Err("Aucun espace à sauvegarder.".into());
+    }
+    let Some(path) = chooser
+        .set_title("Sauvegarder dans un nouveau fichier")
+        .set_file_name("Mes espaces.rustspaces")
+        .save_file()
+    else {
+        return Ok(Value::Null);
+    };
+    if path.extension().and_then(|s| s.to_str()) != Some("rustspaces") {
+        return Err("Utilisez l’extension .rustspaces.".into());
+    }
+    let bytes = encode_backup(&list)?;
+    let dir = path.parent().ok_or("Dossier absent.")?;
+    let mut tmp = tempfile::NamedTempFile::new_in(dir).map_err(|_| "Dossier indisponible.")?;
+    tmp.write_all(&bytes)
+        .and_then(|_| tmp.as_file().sync_all())
+        .map_err(|_| "Échec de la sauvegarde.")?;
+    tmp.persist_noclobber(path)
+        .map_err(|_| "Choisissez un nouveau fichier accessible.")?;
+    Ok(json!({"count":count}))
+}
+
 pub fn spaces(root: &Path, id: Uuid, cmd: &Value) -> Result<Value, String> {
+    change(root, id, cmd, None)
+}
+
+fn change(
+    root: &Path,
+    id: Uuid,
+    cmd: &Value,
+    incoming: Option<Vec<Space>>,
+) -> Result<Value, String> {
     let dir = root.join("Espaces");
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let lock = fs::OpenOptions::new()
@@ -221,6 +316,15 @@ pub fn spaces(root: &Path, id: Uuid, cmd: &Value) -> Result<Value, String> {
     };
     match action {
         "spaces" => {}
+        "restoreSpaces" => {
+            if !p.spaces.is_empty() {
+                return Err(
+                    "Restauration réservée à un profil sans espaces pour éviter tout écrasement."
+                        .into(),
+                );
+            }
+            p.spaces = incoming.ok_or(INVALID_BACKUP)?;
+        }
         "saveSpace" => {
             let tabs = layout(&cmd["tabs"], cmd["dedupe"] == true)?;
             if cmd.get("id").is_some() {
@@ -261,12 +365,44 @@ pub fn spaces(root: &Path, id: Uuid, cmd: &Value) -> Result<Value, String> {
             .map_err(|_| "Protection Windows indisponible.")?;
         write_atomic(&file, &protected).map_err(|e| e.to_string())?;
     }
+    if action == "restoreSpaces" {
+        return Ok(json!({"count":p.spaces.len()}));
+    }
     Ok(json!(p.spaces))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn protected_restore_is_atomic_and_never_replaces_existing_spaces() {
+        let dir = tempfile::tempdir().unwrap();
+        let original = Uuid::new_v4();
+        let target = Uuid::new_v4();
+        let before = spaces(
+            dir.path(),
+            original,
+            &json!({"op":"saveSpace","name":"Ma veille",
+           "tabs":[{"title":"Site","url":"https://example.org/"}]}),
+        )
+        .unwrap();
+        let bytes = encode_backup(&before).unwrap();
+        assert!(!bytes.windows(11).any(|s| s == b"example.org"));
+        let read = || spaces(dir.path(), target, &json!({"op":"spaces"})).unwrap();
+        assert!(restore_backup(dir.path(), target, &bytes[..bytes.len() / 2]).is_err());
+        let mut invalid = before.clone();
+        invalid[0]["tabs"][0]["url"] = json!("file:///local");
+        assert!(restore_backup(dir.path(), target, &encode_backup(&invalid).unwrap()).is_err());
+        assert!(spaces(dir.path(), target, &json!({"op":"restoreSpaces"})).is_err());
+        assert_eq!(read(), json!([]));
+        assert_eq!(
+            restore_backup(dir.path(), target, &bytes).unwrap()["count"],
+            1
+        );
+        assert!(restore_backup(dir.path(), target, &bytes).is_err());
+        assert_eq!(read(), before);
+        assert!(decode_backup(&vec![0; 900_001]).is_err());
+    }
     #[test]
     fn isolation_and_crud() {
         let dir = tempfile::tempdir().unwrap();

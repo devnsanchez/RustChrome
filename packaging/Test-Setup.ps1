@@ -3,19 +3,19 @@ param([string] $Launcher)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $build = Join-Path $PSScriptRoot 'Build-Setup.ps1'
-$root = Join-Path $PSScriptRoot '.cache\test packaging RustChrome 0.4.10'
+$root = Join-Path $PSScriptRoot '.cache\test packaging RustChrome 0.4.11'
 $source = Join-Path $root 'Bundle'
 $null = New-Item -ItemType Directory -Force -Path "$source\engine\Chrome-bin", "$source\extension\licenses", "$source\Transfert-Chrome"
 $binary = @('..\dist\RustChrome\RustChrome.exe','..\.cache\gnu\release\rustchrome.exe','..\target\release\rustchrome.exe') |
     ForEach-Object {Join-Path $PSScriptRoot $_} |
-    Where-Object {(Test-Path -LiteralPath $_) -and (Get-Item -LiteralPath $_).VersionInfo.ProductVersion -eq '0.4.10'} |
+    Where-Object {(Test-Path -LiteralPath $_) -and (Get-Item -LiteralPath $_).VersionInfo.ProductVersion -eq '0.4.11'} |
     Select-Object -First 1
 if ($Launcher) { $binary = (Resolve-Path -LiteralPath $Launcher).Path }
-if (!$binary) {throw 'Build RustChrome 0.4.10 first.'}
+if (!$binary) {throw 'Build RustChrome 0.4.11 first.'}
 Copy-Item -LiteralPath $binary -Destination "$source\RustChrome.exe" -Force
 Copy-Item -LiteralPath $binary -Destination "$source\engine\Chrome-bin\RustChrome.exe" -Force
 Set-Content -LiteralPath "$source\extension\licenses\engine.txt" -Value 'fixture' -Encoding ASCII
-Set-Content -LiteralPath "$source\extension\manifest.json" -Value '{"manifest_version":3,"name":"RustChrome","version_name":"0.4.10"}' -Encoding ASCII
+Set-Content -LiteralPath "$source\extension\manifest.json" -Value '{"manifest_version":3,"name":"RustChrome","version_name":"0.4.11"}' -Encoding ASCII
 Set-Content -LiteralPath "$source\extension\google.js" -Value '// fixture' -Encoding ASCII
 Set-Content -LiteralPath "$source\Transfert-Chrome\manifest.json" -Value '{"manifest_version":3}' -Encoding ASCII
 Set-Content -LiteralPath "$source\extension\new tab.html" -Value 'test' -Encoding ASCII
@@ -24,7 +24,7 @@ Copy-Item -LiteralPath $icon -Destination "$source\extension\RustChrome.ico" -Fo
 $result = & $build -SourceDir $source -OutputDir $root -Fast
 if ($result.SHA256 -ne (Get-FileHash -LiteralPath $result.Installer).Hash) { throw 'Incorrect hash' }
 $metadata = [Diagnostics.FileVersionInfo]::GetVersionInfo($result.Installer)
-if ($metadata.ProductName -ne 'RustChrome' -or $metadata.ProductVersion -ne '0.4.10') { throw 'Bad assembly identity' }
+if ($metadata.ProductName -ne 'RustChrome' -or $metadata.ProductVersion -ne '0.4.11') { throw 'Bad assembly identity' }
 $cleanup = Get-Content -LiteralPath (Join-Path $PSScriptRoot '.cache\uninstall-files.nsh') -Raw
 if (-not $cleanup.Contains('Delete "$INSTDIR\extension\new tab.html"') -or $cleanup -match '[*?]|RMDir /r') {
     throw 'Unsafe or incomplete uninstallation list'

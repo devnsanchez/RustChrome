@@ -1,3 +1,4 @@
+import {engineMonitor} from './engine-monitor.js';
 import {authorize,cancelLogin} from './oauth-port.js';
 import {attachPilot} from './rustpilot.js';
 import {adBlockStatus,configureAdBlock} from './ads/control.js';
@@ -72,13 +73,7 @@ async function runAutomatic(){
   try {await synchronize();await local.remove('syncError')}
   catch(e){await local.set({syncError:e.message})}
 }
-async function checkEngine(manual=false){
-  const {engineAutomatic,engineAttempt}=await local.get(['engineAutomatic','engineAttempt']);
-  if(!manual&&(!engineAutomatic||Date.now()-engineAttempt<86400000))return;
-  await local.set({engineAttempt:Date.now()});
-  const engineCheck={...await native({op:'engineCheck'}),date:Date.now()};
-  await local.set({engineCheck});return engineCheck;
-}
+const checkEngine=engineMonitor(local,()=>native({op:'engineCheck'}));
 async function schedule(){
  const {syncOptions,engineAutomatic,sleepMinutes}=await local.get(['syncOptions','engineAutomatic','sleepMinutes']);
  for(const [name,period]of [['sillage-sync',syncOptions?.automatic?30:engineAutomatic?1440:0],['sillage-idle',sleepMinutes?5:0]]){
@@ -89,6 +84,7 @@ async function schedule(){
 }
 chrome.storage.onChanged.addListener((changes,area)=>{
  if(area==='local'&&(changes.syncOptions||changes.engineAutomatic||changes.sleepMinutes))schedule();
+ if(area==='local'&&changes.engineAutomatic?.newValue===true)checkEngine().catch(()=>{});
 });
 async function install(){
   await schedule();
@@ -125,7 +121,7 @@ async function rememberGoogle(state){
  await chrome.storage.session.set({googleEmail:email||''});
  await local.set({googleLinked:Boolean(email)});
 }
-const allow=['importGoogleClient','passwordImport','transferFolder','chromeBookmarks','accounts','performance','setPerformance','configureOAuth','clearOAuth','guest','defaultApps','spaces','saveSpace','renameSpace','removeSpace','hello','status','connect','disconnect','recovery','restore','vaultList','vaultRead','vaultDelete','vaultSave'];
+const allow=['backupSpaces','restoreSpaces','importGoogleClient','passwordImport','transferFolder','chromeBookmarks','accounts','performance','setPerformance','configureOAuth','clearOAuth','guest','defaultApps','spaces','saveSpace','renameSpace','removeSpace','hello','status','connect','disconnect','recovery','restore','vaultList','vaultRead','vaultDelete','vaultSave'];
 chrome.runtime.onMessage.addListener((msg,sender,answer)=>{
   if(sender.id!==chrome.runtime.id||!sender.url||sender.tab?.incognito||chrome.extension.inIncognitoContext)return;
   const popup=sender.url===chrome.runtime.getURL('popup.html')&&!sender.tab;

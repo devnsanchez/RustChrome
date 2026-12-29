@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "RustChrome",
   "description": "Accueil, espaces de travail, profils et bloqueur de publicités de RustChrome.",
-  "version": "0.4.10.0",
-  "version_name": "0.4.10",
+  "version": "0.4.11.0",
+  "version_name": "0.4.11",
   "minimum_chrome_version": "126",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvULVE8/gpm27gcz1BEwYRALxwCXgZWZ1dKD4BCWlOATDcGfsoH95jCO6VEoj7d6prXaen/0OgPnnAaN/0K3PgXaq0ruzgM2/UojIM2kIoFkZBz8JnZhBYE7Wzdh0A+RBorLd4zK0TZ6dMKbyM/F02VSrfmIqlS7tEJ1YF8yTh8A4bKK1ycYZhiC4xsBM5xXNu1VDuZyIBnEwgANkAEgWMWZVWO+xJHpTfQSYNO7HBOAFu6kn4ZT8ljD9EsFcJcwFWJAXjCEmwNtaQXmFLWcP+lyGKm5b3rq++vqe8t8zXkbw4hPD3pxm5fris9d9jAfAwZylGdRbXEFLiW4wb/zwCQIDAQAB",
   "permissions":["storage","bookmarks","history","tabs","management","alarms","nativeMessaging","sessions","tabGroups","activeTab","scripting","readingList","contextMenus","declarativeNetRequest"],
@@ -15,7 +15,7 @@
     "rule_resources":[{"id":"ads","enabled":true,"path":"ads/network.json"}]
   },
   "chrome_url_overrides": { "newtab":"index.html" },
-  "background": { "service_worker":"worker-0.4.10.0.js","type":"module" },
+  "background": { "service_worker":"worker-0.4.11.0.js","type":"module" },
   "action":{"default_title":"RustChrome · Outils de la page","default_popup":"popup.html"},
   "icons":{"16":"16.png","32":"32.png","48":"48.png","128":"128.png"},
   "commands":{"_execute_action":{"suggested_key":{"default":"Alt+Shift+S"}}}

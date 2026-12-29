@@ -2,13 +2,15 @@
   <img src="extension/128.png" width="88" height="88" alt="">
 </p>
 <h1 align="center">RustChrome</h1>
+
+> Essais privés. Utilisez un profil de test. Vérifiez la version du moteur avant navigation. La version du code peut différer des installateurs publiés. Vérifiez la signature de l’éditeur avant installation. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
 <p align="center">
-  Navigateur pour Windows 10 et 11 x64 · Version 0.4.10
+  Navigateur pour Windows 10 et 11 x64 · Version 0.4.11
 </p>
 <p align="center">
   <a href="#performances-face-à-microsoft-edge">Performances</a> ·
   <a href="#espaces-et-personnalisation">Captures</a> ·
-  <a href="https://github.com/devnsanchez/RustChrome/releases/latest/download/RustChrome-Setup-0.4.10-x64.exe">Télécharger RustChrome 0.4.10 pour Windows x64</a> ·
+  <a href="https://github.com/devnsanchez/RustChrome/releases">Versions Windows x64</a> ·
   <a href="LIRE-MOI.txt">Guide pratique</a>
 </p>
 
@@ -54,7 +56,7 @@ Les trois vues proviennent de l’interface de RustChrome rendue hors écran ave
 
 ## Installation et mises à jour
 
-Fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-0.4.10-x64.exe`. Le moteur et l’extension sont inclus. La mise à niveau reprend les profils, les favoris et le coffre existants. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
+Fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-0.4.11-x64.exe`. Le moteur et l’extension sont inclus. La mise à niveau reprend les profils, les favoris et le coffre existants. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
 
 **Processus Windows**. Le lanceur, l’hôte de l’extension et les processus de navigation portent le nom `RustChrome.exe`. Le compteur de mémoire identifie le moteur par son chemin complet pour éviter de compter le lanceur.
 
@@ -99,12 +101,13 @@ Le lanceur Rust démarre le moteur de navigation avec un répertoire de données
 
 ### Emplacements et confidentialité
 
-- Les données sont sous `%LOCALAPPDATA%\Sillage`. Le sous-dossier `Navigation` contient les profils de navigation. Les espaces et fiches sont liés à un identifiant conservé dans le profil. Ne pas supprimer l’extension intégrée ou son espace de stockage au risque de perdre cette liaison.
+- Les données sont sous `%LOCALAPPDATA%\Sillage`. Le sous-dossier `Navigation` contient les profils de navigation. Les espaces et fiches sont liés à un identifiant conservé dans le profil. Avant de toucher à l’extension, utilisez **Mes espaces → Sauvegarde et récupération**. Un nouveau fichier protégé par Windows peut restituer les espaces enregistrés dans un profil vide, sur le même PC et sous le même compte Windows. Conservez une copie récente et renouvelez-la après une modification. La restauration ne relie pas le coffre et ne restaure aucune donnée de compte.
 - Le manifeste `native.json` permet à l’extension intégrée de joindre l’exécutable Rust. L’hôte conserve son identifiant de messagerie native `fr.sillage.browser`. Entre deux copies sur le même compte Windows, le dernier lancement définit le chemin de l’hôte.
 - Le programme d’installation propose RustChrome à Windows pour HTTP, HTTPS, HTM, HTML, MHT, MHTML et PDF. Il ne modifie pas le choix du navigateur par défaut. La désinstallation préserve les profils.
 - Les recherches du champ central sont envoyées au moteur sélectionné lorsque l’utilisateur valide une recherche. Les suggestions locales se fondent sur ses favoris et son historique. Le moteur et les services web ont leur propre comportement réseau.
 - **Mon profil** permet de choisir un ou deux dossiers chiffrés, y compris dans un répertoire répliqué par Google Drive ou OneDrive. Une application OAuth de bureau peut aussi être configurée par profil dans les options avancées. Sauvegarder chaque clé à part et lire le [guide des comptes](cloud/README.md). La connexion web ne donne pas accès à la synchronisation Chrome.
-- Les comparaisons de version consultent l’API publique GitHub du moteur Hibbiki à la demande ou une fois par jour après activation. Aucun paquet n’est installé par cette comparaison.
+- Les comparaisons de version consultent l’API publique GitHub du moteur Hibbiki à la demande ou une fois par jour après activation. La comparaison se déclenche dès l’activation du suivi. La page À propos distingue la date de publication du moteur, le dernier contrôle réussi, une vérification trop ancienne et un échec réseau. Aucun paquet n’est installé par cette comparaison. La fabrication vérifie la version stable et l’empreinte du moteur avant la création du paquet.
+- **Mon profil → Configurer un deuxième PC** guide le choix d’un dossier synchronisé sans identifiant développeur. La clé reste à transmettre séparément et la synchronisation automatique reste facultative.
 - La navigation est locale sans compte RustChrome. Aucune inscription OAuth de production, clé privée de signature ou autorisation cloud n’est incluse.
 
 ## Reproduire la version

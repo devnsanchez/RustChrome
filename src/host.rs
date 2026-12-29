@@ -65,7 +65,7 @@ fn dispatch(root: &Path, cmd: Value, out: &mut impl Write) -> Result<Value, Stri
             let channel =
                 crate::app_home().is_ok_and(|base| base.join("RustChromeUpdate.exe").is_file());
             Ok(
-                json!({"version":env!("CARGO_PKG_VERSION"),"name":"RustChrome","engine":pin["tag"],"channel":channel}),
+                json!({"version":env!("CARGO_PKG_VERSION"),"name":"RustChrome","engine":pin["tag"],"published":pin["published"],"channel":channel}),
             )
         }
         Some("chromeBookmarks") => crate::bookmarks::choose(),
@@ -89,6 +89,8 @@ fn dispatch(root: &Path, cmd: Value, out: &mut impl Write) -> Result<Value, Stri
         Some("guest") => crate::start_browser(root, Some("--guest"))
             .map(|()| json!(true))
             .map_err(|e| e.to_string()),
+        Some("backupSpaces") => profiles::backup_dialog(root, id, false),
+        Some("restoreSpaces") => profiles::backup_dialog(root, id, true),
         Some("spaces" | "saveSpace" | "removeSpace" | "renameSpace") => {
             profiles::spaces(root, id, &cmd)
         }
