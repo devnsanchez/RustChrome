@@ -1,24 +1,30 @@
-<p align="center">
-  <img src="extension/128.png" width="88" height="88" alt="">
-</p>
-<h1 align="center">RustChrome</h1>
+# RustChrome
+
+RustChrome est un **navigateur basé sur Chromium pour Windows 10 et 11 x64**. Enregistrez les fenêtres, les groupes d’onglets et les pages épinglées d’un projet dans un espace. Vous pourrez tout rouvrir ensemble. La navigation fonctionne sans compte.
+
+[Mes espaces](#espaces-et-personnalisation) · [Installation](#installation-et-mises-à-jour) · [Guide pratique](LIRE-MOI.txt) · [Performances](#performances-face-à-microsoft-edge)
+
+![Nouvel onglet RustChrome avec le fond Fjord, le bouton Mes espaces, la recherche et les raccourcis](docs/apercus/nouvel-onglet.png)
+
+*Nouvel onglet de démonstration avec le fond Fjord. **Mes espaces** se trouve en haut à gauche. **Personnaliser**, en bas à droite, permet de modifier le fond, les raccourcis et le moteur de recherche.*
 
 > **[Préversion 1.0.0 pour Windows x64](https://github.com/devnsanchez/RustChrome/releases/tag/windows-6b6d5ddec31ce41181fa0ca703842b8812dbf0c4)** · Installateur non signé, réservé aux essais sur un profil de test. RustApps conserve la version stable 0.4.10. En cas d’alerte, gardez les protections de Windows actives.
 >
 > Les [essais sur Windows Server 2025 x64](https://github.com/devnsanchez/RustChrome/actions/runs/52739390359) ont validé l’installation neuve et la mise à niveau depuis la 0.4.10 avec données fictives. Vérifiez la version du moteur avant de naviguer. La migration des profils réels et du coffre reste à confirmer. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
-<p align="center">
-  Navigateur pour Windows 10 et 11 x64 · Version candidate 1.0.0
-</p>
-<p align="center">
-  <a href="#performances-face-à-microsoft-edge">Performances</a> ·
-  <a href="#espaces-et-personnalisation">Captures</a> ·
-  <a href="https://github.com/devnsanchez/RustChrome/releases">Versions Windows x64</a> ·
-  <a href="LIRE-MOI.txt">Guide pratique</a>
-</p>
 
-RustChrome enregistre vos fenêtres, vos groupes d’onglets et vos pages épinglées dans des **espaces**. Retrouvez un projet en ouvrant son espace, choisissez les raccourcis de votre page d’accueil et gardez vos articles à lire hors ligne. La navigation fonctionne sans compte.
+## Espaces et personnalisation
 
-![Nouvel onglet de RustChrome avec le fond Fjord, la recherche et les raccourcis](docs/images/accueil.png)
+1. Ouvrez les pages de votre projet, puis choisissez **Mes espaces → Enregistrer ces onglets**.
+2. Donnez un nom à l’espace, par exemple *Voyage à Copenhague*. Vous pouvez ensuite rechercher un onglet par son titre ou son adresse.
+3. Choisissez **Rouvrir les 2 fenêtres** pour reprendre le projet de cet exemple.
+
+| Thème sombre | Thème clair |
+|:---:|:---:|
+| ![Volet sombre des espaces Voyage à Copenhague et Atelier photo](docs/apercus/espaces-sombre.png) | ![Volet clair pour rechercher un onglet ou rouvrir les fenêtres d’un espace](docs/apercus/espaces-clair.png) |
+
+*Deux présentations du même espace de démonstration. Chaque projet regroupe ici huit onglets dans deux fenêtres.*
+
+Pour garder le texte d’un article sur ce PC, ouvrez la page et utilisez **Alt + Maj + S → Mode lecture → Conserver hors ligne**.
 
 ## Version candidate 1.0.0
 
@@ -52,15 +58,6 @@ Ces essais du 27 décembre 2026 portent sur des pages locales. Le tableau donne 
 - [Protocole et limites](VERIFICATION.md#navigation-et-mémoire-du-27-décembre-2026) · [Données JSON](docs/Comparatif-Edge-Sillage-Navigation.json) · [Rapport HTML à ouvrir localement](docs/Comparatif-Edge-Sillage-Navigation.html) · [Code du banc de mesure](tests/edge-sillage.cjs)
 
 </details>
-
-## Espaces et personnalisation
-
-| Mes espaces | Personnaliser |
-|:---:|:---:|
-| [![Espace Voyage en Norvège avec un onglet épinglé et un groupe de pages](docs/images/espaces.png)](docs/images/espaces.png) | [![Choix du fond, du thème et du moteur de recherche](docs/images/personnalisation.png)](docs/images/personnalisation.png) |
-| Enregistrez plusieurs onglets et retrouvez leur organisation. | Choisissez le fond, le thème et le moteur de recherche de l’accueil. |
-
-Les trois vues proviennent de l’interface de RustChrome rendue hors écran avec des données de démonstration.
 
 ## Installation et mises à jour
 
