@@ -1,5 +1,9 @@
 # <img src="extension/mark.svg" width="40" height="40" alt="" align="absmiddle"> RustChrome
 
+<!-- rustapps-community -->
+[English](README.en.md) · [Site officiel](https://devnsanchez.github.io/RustApps/#RustChrome) · [Discussions](https://github.com/devnsanchez/RustApps/discussions) · [Signaler un bug](https://github.com/devnsanchez/RustChrome/issues/new?template=bug.md) · [Contribuer](CONTRIBUTING.md)
+<!-- /rustapps-community -->
+
 RustChrome est un **navigateur basé sur Chromium pour Windows 10 et 11 x64**. Enregistrez les fenêtres, les groupes d’onglets et les pages épinglées d’un projet dans un espace. Vous pourrez tout rouvrir ensemble. La navigation fonctionne sans compte.
 
 [Mes espaces](#espaces-et-personnalisation) · [Installation](#installation-et-mises-à-jour) · [Guide pratique](LIRE-MOI.txt) · [Performances](#performances-face-à-microsoft-edge)
