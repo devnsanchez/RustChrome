@@ -3,7 +3,9 @@
 </p>
 <h1 align="center">RustChrome</h1>
 
-> Essais privés. Utilisez un profil de test. Vérifiez la version du moteur avant navigation. La version du code peut différer des installateurs publiés. Vérifiez la signature de l’éditeur avant installation. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
+> **[Préversion 1.0.0 pour Windows x64](https://github.com/devnsanchez/RustChrome/releases/tag/windows-6b6d5ddec31ce41181fa0ca703842b8812dbf0c4)** · Installateur non signé, réservé aux essais sur un profil de test. RustApps conserve la version stable 0.4.10. En cas d’alerte, gardez les protections de Windows actives.
+>
+> Les [essais sur Windows Server 2025 x64](https://github.com/devnsanchez/RustChrome/actions/runs/52739390359) ont validé l’installation neuve et la mise à niveau depuis la 0.4.10 avec données fictives. Vérifiez la version du moteur avant de naviguer. La migration des profils réels et du coffre reste à confirmer. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
 <p align="center">
   Navigateur pour Windows 10 et 11 x64 · Version candidate 1.0.0
 </p>
@@ -22,7 +24,7 @@ RustChrome enregistre vos fenêtres, vos groupes d’onglets et vos pages éping
 
 Retrouvez un espace ou un onglet en saisissant un nom, une adresse ou un groupe dans **Mes espaces**. Les pages des espaces repliés sont chargées à la demande. Les liens de connexion sont mieux filtrés avant enregistrement ou synchronisation. Une vérification manuelle du moteur reste possible pendant un contrôle automatique.
 
-Les essais de navigation sur systèmes isolés, la migration réelle, la signature et la diffusion de la version 1.0.0 restent à valider. Les installateurs déjà publiés concernent des versions antérieures.
+Les essais de navigation en environnement isolé et les conflits de synchronisation restent à valider avant le passage en version stable.
 
 ## Performances face à Microsoft Edge
 
@@ -62,7 +64,7 @@ Les trois vues proviennent de l’interface de RustChrome rendue hors écran ave
 
 ## Installation et mises à jour
 
-Une fois la version signée et publiée, fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-1.0.0-x64.exe`. Le moteur et l’extension sont inclus. La mise à niveau reprend les profils, les favoris et le coffre existants. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
+Sur un poste de test, fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-1.0.0-x64.exe`. Le moteur et l’extension sont inclus. Sauvegardez vos profils de test avant toute mise à niveau. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
 
 **Processus Windows**. Le lanceur, l’hôte de l’extension et les processus de navigation portent le nom `RustChrome.exe`. Le compteur de mémoire identifie le moteur par son chemin complet pour éviter de compter le lanceur.
 
@@ -144,7 +146,7 @@ pwsh.exe -NoProfile -File .\tools\Set-EngineIcon.ps1 -Bundle .\dist\RustChrome -
 node .\tools\engine-logos.cjs .\dist\RustChrome --verify
 ```
 
-## Avant diffusion publique
+## Avant diffusion stable
 
 Pour distribuer le navigateur, utilisez uniquement l’installateur vérifié et son fichier `.sha256`. Le dossier `dist` peut aussi contenir des sauvegardes locales. Les scripts de compilation remplacent les chemins absolus du poste par des chemins génériques dans les binaires Rust. Le contrôle `node tools/check-release-paths.cjs dist/RustChrome/RustChrome.exe` refuse les chemins locaux connus. L’installateur accepte uniquement les composants prévus du navigateur.
 
