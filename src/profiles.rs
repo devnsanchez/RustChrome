@@ -68,6 +68,8 @@ fn secret_param(query: &str) -> bool {
         matches!(
             name.to_ascii_lowercase().replace(['_', '-'], "").as_str(),
             "code"
+                | "codechallenge"
+                | "redirecturi"
                 | "token"
                 | "accesstoken"
                 | "refreshtoken"
@@ -88,6 +90,10 @@ fn validate_tab(tab: &Tab) -> bool {
     Url::parse(&tab.url).is_ok_and(|v| {
         matches!(v.scheme(), "https" | "http")
             && v.has_host()
+            && !matches!(
+                v.host_str(),
+                Some("accounts.google.com" | "login.microsoftonline.com" | "login.live.com")
+            )
             && v.username().is_empty()
             && v.password().is_none()
             && !v.query().is_some_and(secret_param)
@@ -503,6 +509,10 @@ mod tests {
             "https://example.com/?access_token=test",
             "https://example.com/#/return?code=test",
             "https://example.com/#id_token=test",
+            "https://example.com/#/return?code=example?tab=about",
+            "https://example.com/?code-challenge=example",
+            "https://example.com/#/return?redirect_uri=example",
+            "https://accounts.google.com/",
             "file:///C:/Windows",
             "javascript:alert()",
         ] {

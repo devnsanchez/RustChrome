@@ -1,5 +1,5 @@
-import {el, btn, sheet, panel, row, checkbox, choice, flash, promptBox, heading, note, safeUrl, native} from './ui.js';
-import {getRemoteTabs} from './categories.js';
+import {el, btn, sheet, panel, row, checkbox, choice, flash, promptBox, heading, note, native} from './ui.js';
+import {getRemoteTabs, webUrl} from './categories.js';
 
 const colors = {
   grey:'Gris', blue:'Bleu', red:'Rouge', yellow:'Jaune', green:'Vert',
@@ -10,20 +10,11 @@ const count = pages => plural(pages.length, 'onglet');
 const batches = pages => [...Map.groupBy(pages, t => t.window ?? 0).values()];
 const layoutLabel = pages => count(pages) + ' · ' + plural(batches(pages).length, 'fenêtre');
 const duplicates = pages => pages.length - new Set(pages.map(t => t.url)).size;
-const codeNames = /^(code|token|accesstoken|refreshtoken|idtoken|password|passwd|clientsecret|apikey|xamzsignature)$/i;
 const shorten = text => Array.from(text).slice(0, 256).join('');
 
 function webAddress(text) {
-  const url = safeUrl(text);
-  if (!url || url.length > 8192) return null;
-  const {searchParams, hash, hostname} = new URL(url);
-  if (["accounts.google.com","login.microsoftonline.com","login.live.com"].includes(hostname) ||
-      searchParams.has("code_challenge") || searchParams.has("redirect_uri")) return null;
-  const fragments = hash.slice(1).split('?').map(part => new URLSearchParams(part));
-  for (const fields of [searchParams, ...fragments]) {
-    for (const name of fields.keys()) if (codeNames.test(name.replace(/[_-]/g,''))) return null;
-  }
-  return url;
+  const url = webUrl(text);
+  return url && url.length <= 8192 ? url : null;
 }
 
 function safeTabs(tabs) {
@@ -135,6 +126,16 @@ function groupLabel(g) {
 function preview(pages) {
   const details = el('details','sp-details');
   details.append(el('summary','','Voir les pages'));
+  // Most spaces stay collapsed. Build their page controls only on first use.
+  details.ontoggle = () => {
+    if (!details.open) return;
+    details.ontoggle = null;
+    populatePreview(details, pages);
+  };
+  return details;
+}
+
+function populatePreview(details, pages) {
   for (const [i, tabs] of batches(pages).entries()) {
     const divider = el('div','sp-caption','Fenêtre ' + (i+1));
     divider.append(btn('Ouvrir cette fenêtre','external-link',() => restore(tabs),'',true));
@@ -144,7 +145,6 @@ function preview(pages) {
       details.append(tabButton(t));
     }
   }
-  return details;
 }
 
 function markActive(tabs, selected) {
@@ -298,8 +298,7 @@ async function saveNew(pages, dedupe) {
   if (panel.open) await spaces();
 }
 
-function card(space) {
-  const tabs=safeTabs(space.tabs);
+function card(space, tabs) {
   const box=el('div','box sp-space');
   const change=btn('Modifier cet espace','pencil',async()=>{
     const options = {id:space.id,revision:space.revision};
@@ -320,9 +319,57 @@ function card(space) {
     open.disabled=true;
     try {await restore(tabs)} finally {open.disabled=false}
   },'secondary');
-  actions.append(open,btn('Organiser','list-checks',()=>editLayout(space)));
+  actions.append(open);
+  // Editing only the visible subset would erase hidden entries on save.
+  if(tabs.length===space.tabs.length)actions.append(btn('Organiser','list-checks',()=>editLayout(space)));
   box.append(actions,preview(tabs));
   return box;
+}
+
+const normalize = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+
+function savedSpaces(items, list) {
+  const title=el('div','sp-saved-title');
+  const status=el('small');
+  status.setAttribute('role','status');
+  status.textContent=plural(list.length,'espace');
+  title.append(heading('Sur ce PC'),status);
+  const filter=el('input','sp-search');
+  filter.type='search';
+  filter.placeholder='Espace ou onglet…';
+  filter.ariaLabel='Rechercher un espace ou un onglet';
+  const empty=note('Aucun résultat. Essayez un autre mot.');
+  empty.hidden=true;
+  const entries=list.map(space=>{
+    const tabs=safeTabs(space.tabs);
+    const box=card(space,tabs);
+    const hits=el('div','sp-hits');
+    box.append(hits);
+    return {box,hits,name:normalize(space.name),tabs};
+  });
+  filter.oninput=()=>{
+    const term=normalize(filter.value.trim());
+    let visible=0;
+    for (const item of entries) {
+      // Local, transient index. Do not retain or search excluded links.
+      item.hits.replaceChildren();
+      const byName=item.name.includes(term);
+      let found=0;
+      if (!byName) {
+        item.index??=item.tabs.map(tab=>normalize([tab.title,tab.url,tab.group?.title].join(' ')));
+        for (const [i,text] of item.index.entries()) {
+          if (!text.includes(term)) continue;
+          if (++found<=4) item.hits.append(tabButton(item.tabs[i]));
+        }
+        if (found>4) item.hits.append(note(plural(found,'onglet')+' · Précisez la recherche.'));
+      }
+      item.box.hidden=!byName&&!found;
+      if(!item.box.hidden)visible++;
+    }
+    empty.hidden=visible!==0;
+    status.textContent=term?visible+' sur '+entries.length:plural(entries.length,'espace');
+  };
+  items.append(title,filter,empty,...entries.map(item=>item.box));
 }
 
 function otherDevices(tabs) {
@@ -364,6 +411,7 @@ export async function spaces(){
   const skip=checkbox(false,()=>{});
   skip.ariaLabel='Ignorer les doublons';
   const description=note('Lecture des onglets…');
+  description.setAttribute('role','status');
   const save=btn('Enregistrer ces onglets','folder-plus',async()=>{
     const fresh=await capture(scope.value==='all');
     if(!fresh.pages.length)return flash('Aucune page web à enregistrer.');
@@ -385,7 +433,11 @@ export async function spaces(){
         pages.length?layoutLabel(pages)+(n?' · '+plural(n,'doublon'):''):'Ouvrez un site dans un autre onglet pour créer un espace.';
       if(omitted)description.textContent+=' Liens sensibles ignorés.';
       save.disabled=!pages.length||tooMany;
-    } catch {description.textContent='Capture indisponible. Actualisez la liste.';}
+    } catch {
+      if(token!==snapshot)return;
+      duplicateRow.hidden=true;
+      description.textContent='Onglets indisponibles. Actualisez la liste.';
+    }
   }
   duplicateRow.hidden=true;
   const update=btn('Actualiser les fenêtres','refresh-cw',previewCapture,'',true);
@@ -410,17 +462,24 @@ export async function spaces(){
   const load=async()=>{
     try {
       const list=await native('spaces');
-      if(list.length)items.append(heading('Sur ce PC'),...list.map(card));
+      if(list.length)savedSpaces(items,list);
     } catch {
       items.append(note('Espaces indisponibles. Relancez RustChrome.exe.'));
     }
   };
   const remote=async()=>{
-    const tabs=safeTabs(await getRemoteTabs());
-    body.append(otherDevices(tabs));
-    const recent=(await chrome.sessions.getRecentlyClosed({maxResults:6})).filter(x=>x.tab&&!x.tab.incognito&&webAddress(x.tab.url));
-    if(recent.length)body.append(heading('Récemment fermés'));
-    for(const {tab}of recent)body.append(btn(tab.title||tab.url,'rotate-ccw',()=>chrome.sessions.restore(tab.sessionId),'wide'));
+    try {
+      body.append(otherDevices(safeTabs(await getRemoteTabs())));
+    } catch {
+      body.append(heading('Autres appareils'),note('Onglets indisponibles. Vérifiez la synchronisation.'));
+    }
+    try {
+      const recent=(await chrome.sessions.getRecentlyClosed({maxResults:6})).filter(x=>x.tab&&!x.tab.incognito&&webAddress(x.tab.url));
+      if(recent.length)body.append(heading('Récemment fermés'));
+      for(const {tab}of recent)body.append(btn(tab.title||tab.url,'rotate-ccw',()=>chrome.sessions.restore(tab.sessionId),'wide'));
+    } catch {
+      body.append(note('Historique récent indisponible.'));
+    }
   };
   await Promise.all([previewCapture(),load(),remote()]);
 }

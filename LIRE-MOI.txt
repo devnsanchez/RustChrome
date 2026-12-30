@@ -1,4 +1,6 @@
-RustChrome 0.4.11   •   VERSION DE DÉVELOPPEMENT   •   WINDOWS 10 ET 11 x64
+RustChrome 1.0.0   •   VERSION CANDIDATE   •   WINDOWS 10 ET 11 x64
+
+Essais privés. Navigation réelle, mise à niveau, signature et diffusion à valider.
 
 Démarrage
 

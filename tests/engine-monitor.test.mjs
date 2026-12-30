@@ -2,6 +2,19 @@ import test from 'node:test';
 import {strict as assert} from 'node:assert';
 import {engineMonitor} from '../extension/engine-monitor.js';
 import {verify} from '../tools/check-engine.mjs';
+test('une demande manuelle reste prioritaire pendant un contrôle automatique',async()=>{
+ for(const settings of [{engineAutomatic:false},{engineAutomatic:true,engineAttempt:1},{engineAutomatic:true}]){
+   let count=0;
+   const check=engineMonitor({get:async()=>settings,set:async()=>{}},async()=>{
+     count++;
+     return {installed:'v1',latest:'v1',newer:false};
+   },()=>1000);
+   const [,first,second]=await Promise.all([check(),check(true),check(true)]);
+   assert.equal(first.latest,'v1');
+   assert.deepEqual(first,second);
+   assert.equal(count,1);
+ }
+});
 test('la fabrication refuse un moteur obsolète, une préversion ou un paquet différent',()=>{
  const pin={tag:'v123.0.0.1-r1',sha256:'b'.repeat(64),published:'2026-10-10'};
  const release={draft:false,prerelease:false,tag_name:pin.tag,published_at:pin.published+'T08:30:00Z',

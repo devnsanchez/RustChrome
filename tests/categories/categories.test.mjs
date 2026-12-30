@@ -13,6 +13,9 @@ const invalidUrls = [
   "javascript:alert(0)", "chrome://history", "file:///C:/test", "data:text/html,test",
   "https://test:example@example.com/", "https://example.com/#access_token=example",
   "https://example.com/callback?code=example", "https://example.com/?%74oken=example",
+  "https://example.com/#access_token=example?tab=about", "https://example.com/#/return?code=example?tab=about",
+  "https://example.com/?clientSecret=example", "https://example.com/#/return?redirect_uri=example",
+  "https://example.com/?code-challenge=example", "https://example.com/\nabc",
 ];
 
 function profile() {

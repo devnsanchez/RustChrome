@@ -5,7 +5,7 @@
 
 > Essais privés. Utilisez un profil de test. Vérifiez la version du moteur avant navigation. La version du code peut différer des installateurs publiés. Vérifiez la signature de l’éditeur avant installation. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
 <p align="center">
-  Navigateur pour Windows 10 et 11 x64 · Version 0.4.11
+  Navigateur pour Windows 10 et 11 x64 · Version candidate 1.0.0
 </p>
 <p align="center">
   <a href="#performances-face-à-microsoft-edge">Performances</a> ·
@@ -17,6 +17,12 @@
 RustChrome enregistre vos fenêtres, vos groupes d’onglets et vos pages épinglées dans des **espaces**. Retrouvez un projet en ouvrant son espace, choisissez les raccourcis de votre page d’accueil et gardez vos articles à lire hors ligne. La navigation fonctionne sans compte.
 
 ![Nouvel onglet de RustChrome avec le fond Fjord, la recherche et les raccourcis](docs/images/accueil.png)
+
+## Version candidate 1.0.0
+
+Retrouvez un espace ou un onglet en saisissant un nom, une adresse ou un groupe dans **Mes espaces**. Les pages des espaces repliés sont chargées à la demande. Les liens de connexion sont mieux filtrés avant enregistrement ou synchronisation. Une vérification manuelle du moteur reste possible pendant un contrôle automatique.
+
+Les essais de navigation sur systèmes isolés, la migration réelle, la signature et la diffusion de la version 1.0.0 restent à valider. Les installateurs déjà publiés concernent des versions antérieures.
 
 ## Performances face à Microsoft Edge
 
@@ -56,7 +62,7 @@ Les trois vues proviennent de l’interface de RustChrome rendue hors écran ave
 
 ## Installation et mises à jour
 
-Fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-0.4.11-x64.exe`. Le moteur et l’extension sont inclus. La mise à niveau reprend les profils, les favoris et le coffre existants. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
+Une fois la version signée et publiée, fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-1.0.0-x64.exe`. Le moteur et l’extension sont inclus. La mise à niveau reprend les profils, les favoris et le coffre existants. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
 
 **Processus Windows**. Le lanceur, l’hôte de l’extension et les processus de navigation portent le nom `RustChrome.exe`. Le compteur de mémoire identifie le moteur par son chemin complet pour éviter de compter le lanceur.
 

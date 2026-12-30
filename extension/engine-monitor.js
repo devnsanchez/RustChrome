@@ -17,6 +17,9 @@ export function engineMonitor(storage, query, now = Date.now) {
     }
   }
   return function check(manual=false) {
+    // A scheduled check may be skipped while storage is being read. A manual
+    // request still needs a result, but can share a check that actually ran.
+    if (manual && active) return active.then(result => result ?? check(true));
     if (!active) active=run(manual).finally(()=>{active=undefined});
     return active;
   };

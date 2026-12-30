@@ -144,7 +144,7 @@ async function run() {
     (process.argv.length === 4 && process.argv[3] === '--stress')));
   const bundle = fs.realpathSync(process.argv[2]);
   const manifest = path.join(bundle, 'extension', 'manifest.json');
-  if (fs.existsSync(manifest)) check(JSON.parse(fs.readFileSync(manifest, 'utf8')).version_name === '0.4.11');
+  if (fs.existsSync(manifest)) check(JSON.parse(fs.readFileSync(manifest, 'utf8')).version_name === '1.0.0');
   const exe = path.join(bundle, 'RustChrome.exe');
   check(fs.statSync(exe).isFile());
   const cache = path.resolve(__dirname, '..', '.cache');
@@ -161,7 +161,7 @@ async function run() {
       if (/^SILLAGE_(GOOGLE|MICROSOFT)_CLIENT_/i.test(name)) delete env[name];
     }
     const native = (op, extra) => invoke(exe, env, op, extra);
-    check((await native('hello')).version === '0.4.11');
+    check((await native('hello')).version === '1.0.0');
     const initial = await native('configureOAuth', { clientId, clientSecret });
     check(initial.configured && initial.customClient && !initial.connected);
     const blob = path.join(env.LOCALAPPDATA, 'Sillage', 'sillage-cloud', 'google-' + profile + '.dpapi');
@@ -173,7 +173,7 @@ async function run() {
     check(!status.connected && !status.hasKey && !status.emailVerified && !status.email && !status.binding);
     check(status.customClient && encrypted.equals(fs.readFileSync(blob)));
     check(!(await native('clearOAuth')).customClient);
-    console.log('OK RustChrome 0.4.11 — demande d’accès hors ligne, PKCE, état, refus local et déconnexion vérifiés.');
+    console.log('OK RustChrome 1.0.0 — demande d’accès hors ligne, PKCE, état, refus local et déconnexion vérifiés.');
   } finally {
     check(path.dirname(temp) === cache && /^oauth-port-[a-zA-Z0-9]+$/.test(path.basename(temp)));
     check(!fs.lstatSync(temp).isSymbolicLink());

@@ -1,22 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <defs>
-    <linearGradient id="red" x1="0" x2="1" y1=".5" y2="0">
-      <stop stop-color="#d72d3b"/><stop offset="1" stop-color="#ff6150"/>
-    </linearGradient>
-    <linearGradient id="green" x1=".7" x2=".15" y1="1" y2=".1">
-      <stop stop-color="#079870"/><stop offset="1" stop-color="#39c97b"/>
-    </linearGradient>
-    <linearGradient id="gold" x1=".1" x2=".6" y1="1" y2="0">
-      <stop stop-color="#ff931c"/><stop offset="1" stop-color="#ffda40"/>
-    </linearGradient>
-    <linearGradient id="blue" x1="0" x2=".6" y1="0" y2="1">
-      <stop stop-color="#307cf6"/><stop offset="1" stop-color="#1547ba"/>
-    </linearGradient>
-  </defs>
-  <path fill="url(#green)" d="M20.61 66A124 124 0 0 0 128 252L184 155 79 161Z"/>
-  <path fill="url(#gold)" d="M127 251.99A124 124 0 0 0 235.39 66H124L177 164Z"/>
-  <path fill="url(#red)" d="M20.22 66.7A124 124 0 0 1 235.94 67H128L68 150Z"/>
-  <circle cx="128" cy="128" r="63" fill="#fff"/>
-  <circle cx="128" cy="128" r="55" fill="url(#blue)"/>
-  <path fill="#fff" fill-rule="evenodd" d="M103 94h28c18 0 28 8 28 23 0 10-5 17-14 21l18 24h-21l-15-22h-6v22h-18zm18 15v17h10c7 0 10-3 10-9s-4-8-10-8z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+<defs><linearGradient id="sillage-0" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#3084F4"/><stop offset="1" stop-color="#3245B8"/></linearGradient><linearGradient id="sillage-1" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#81DFFF"/><stop offset="1" stop-color="#3084F4"/></linearGradient><linearGradient id="sillage-2" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#81DFFF"/><stop offset="1" stop-color="#3084F4"/></linearGradient></defs>
+<path fill="url(#sillage-0)" fill-rule="evenodd" d="M53 15A28 28 0 1 1 40 5L34 16A16 16 0 1 0 48 30Z"/>
+<path fill="url(#sillage-1)" fill-rule="evenodd" d="M4 32A28 28 0 0 1 40 5L34 16Q20 14 16 32Z"/>
+<path fill="url(#sillage-2)" fill-rule="evenodd" d="M58 4Q62 2 60 7L42 39 22 43 27 23ZM34 30 29 37 37 34Z"/>
 </svg>

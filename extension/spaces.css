@@ -20,13 +20,27 @@
 }
 .sp .sp-actions button{padding:8px 10px;font-size:13px;gap:6px;min-width:0}
 .sp .sp-actions button svg,.sp .sp-caption button svg,.sp .sp-tools button svg{width:16px;height:16px}
-.sp .sp-space>.row>span{font-size:16px;font-weight:600}
+.sp .sp-saved-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:24px}
+.sp .sp-saved-title h3{margin:0 0 10px}
+.sp .sp-saved-title small{font-size:13px;font-variant-numeric:tabular-nums}
+.sp input.sp-search[type=search]{width:100%;margin-bottom:4px;padding-block:9px}
+.sp input::placeholder{color:var(--muted);opacity:1}
+.sp .sp-hits:not(:empty){border-left:2px solid var(--accent);margin-top:8px;padding-left:4px}
+.sp .sp-hits p{font-size:13px;margin:6px 8px 0}
+.sp .sp-space{padding:14px 0 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;margin:0}
+.sp .sp-space:last-of-type{margin-bottom:16px}
+.sp .sp-space>.row>span{font-size:16px;font-weight:600;line-height:22px}
 .sp .sp-space>.row>span small{font-weight:400;margin:4px 0}
-.sp .sp-space>.sp-actions{margin-top:12px}
-.sp .sp-details{margin-top:13px;padding-top:10px;border-top:1px solid var(--line)}
+.sp .sp-space>.sp-actions{margin-top:6px;justify-content:flex-start;flex-wrap:wrap}
+.sp .sp-space>.sp-actions .secondary{color:var(--accent);background:var(--tint)}
+.sp .sp-space>.sp-actions .secondary:hover{background:var(--raised)}
+.sp .sp-details{margin-top:6px}
+.sp .sp-details[open]>summary{font-weight:600;color:var(--accent)}
+.sp .sp-details .sp-tab:hover{background:var(--hover)}
 .sp summary{cursor:pointer;font-size:14px;padding-block:4px}
 .sp summary:focus-visible{outline:2px solid var(--focus)}
 .sp .sp-details>summary,.sp .sp-caption{color:var(--muted)}
+.sp .sp-details>summary{font-size:13px}
 .sp .sp-caption{font-size:13px;font-weight:600;margin:12px 0 3px}
 .sp .sp-caption button{padding:7px;color:var(--ink)}
 .sp .sp-group{background:var(--tint);padding:7px 10px;border-radius:10px;justify-content:flex-start;font-weight:550;font-size:13px;margin:9px 0 3px}
@@ -55,6 +69,7 @@
 .sp .sp-remote .sp-actions{justify-content:flex-start;margin-block:7px}
 @container(max-width:305px){
   .sp .sp-space>.sp-actions{flex-direction:column;align-items:stretch}
+  .sp .sp-remote .sp-actions,.sp .sp-tools{flex-wrap:wrap}
   .sp .sp-actions button{padding:8px;font-size:12px}
   .sp .sp-tools button{padding:6px}
 }

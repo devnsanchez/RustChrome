@@ -18,17 +18,21 @@ const readLocal = async key => (await chrome.storage.local.get(key))[key];
 // Exclure les URL internes, les identifiants intégrés et les liens de retour
 // d'authentification les plus courants. Ne jamais modifier le lien pour le
 // rendre acceptable : il risquerait alors d'ouvrir une autre page.
-function webUrl(value) {
-  if (typeof value !== "string" || !/^https?:\/\//i.test(value)) return null;
+const secret = /^(?:code|codechallenge|redirecturi|(?:access|refresh|id)?token|password|passwd|clientsecret|apikey|xamzsignature)$/i;
+function sensitive(fields) {
+  for (const name of fields.keys()) if (secret.test(name.replace(/[_-]/g, ""))) return true;
+  return false;
+}
+
+export function webUrl(value) {
+  if (typeof value !== "string" || !/^https?:\/\//i.test(value) || /[\r\n\t]/.test(value)) return null;
   try {
     const url = new URL(value);
     if (url.username || url.password) return null;
     if (["accounts.google.com","login.microsoftonline.com","login.live.com"].includes(url.hostname)) return null;
-    if (url.searchParams.has("code_challenge") || url.searchParams.has("redirect_uri")) return null;
-    const secret = /^(?:code|(?:access|refresh|id)[_-]?token|token|password|passwd|client_secret|api[_-]?key|x-amz-signature)$/i;
-    for (const part of [url.searchParams, new URLSearchParams(url.hash.slice(1).split("?").pop())]) {
-      for (const name of part.keys()) if (secret.test(name)) return null;
-    }
+    if (url.search && sensitive(url.searchParams)) return null;
+    if (url.hash) for (const part of url.hash.slice(1).split("?"))
+      if (sensitive(new URLSearchParams(part))) return null;
     return url.href;
   } catch {
     return null;
