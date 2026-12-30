@@ -9,7 +9,6 @@ param(
     [Parameter(Mandatory)][string]$Package,
     [Parameter(Mandatory)][string]$Sha256,
     [Parameter(Mandatory)][string]$Version,
-    [Parameter(Mandatory)][string]$ExeSha256,
     [string]$PreviousPackage,
     [string]$PreviousSha256,
     [string]$PreviousVersion
@@ -31,17 +30,22 @@ if (!$IsWindows -or ![Environment]::Is64BitProcess -or
 # Ne jamais laisser un chemin ou un condensat de workflow choisir à lui seul un EXE.
 $case = @{
     Name='RustChrome'; Binary='RustChrome.exe'; Data='Sillage'; Arp='Sillage'
-    Old='0.4.10'; Baseline='7262cc34af57b5eeabe9a48bf67405fd0b46accf2e0f96dde8beab9edf2c961a'
-    Setup='b3590d1dfbb48c5219079cb500591e8d66e8e8aaae1826922e4d3f0e7641f650'
-    Exe='39062caa34d548c7d3718fb82a89dfac3c8c69756823a948674ae97478bb681f'
+    Old='1.0.0'; Baseline='b3590d1dfbb48c5219079cb500591e8d66e8e8aaae1826922e4d3f0e7641f650'
+    OldExe='39062caa34d548c7d3718fb82a89dfac3c8c69756823a948674ae97478bb681f'
+    Setup='2d223749d598c9c3be52c706a23120e97e39d3d9ebde5861ad6364031bb4b504'
+    Exe='aa8908755440b8e14c99bb3d15ced5bc51725733bfa74bec33177354e92bf4f0'
 }
 $upgrade = $Mode -eq 'upgrade'
 $msi = $case.ContainsKey('Upgrade')
-if ($Version -cne '1.0.0' -or $Sha256 -ne $case.Setup -or $ExeSha256 -ne $case.Exe) {
+if ($Version -cne '1.0.1' -or $Sha256 -cne $case.Setup -or
+    $case.Setup -cnotmatch '^[0-9a-f]{64}\z' -or $case.Exe -cnotmatch '^[0-9a-f]{64}\z' -or
+    $env:REVISION -cnotmatch '^[0-9a-f]{40}\z' -or
+    $Package -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.1-x64.exe')) {
     throw 'Version ou empreinte hors du périmètre validé.'
 }
 if ($upgrade) {
-    if (!$PreviousPackage -or $PreviousVersion -cne $case.Old -or $PreviousSha256 -ne $case.Baseline) {
+    if ($PreviousPackage -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.0-x64.exe') -or
+        $PreviousVersion -cne $case.Old -or $PreviousSha256 -cne $case.Baseline) {
         throw 'Référence publique antérieure incorrecte.'
     }
 } elseif ($PreviousPackage -or $PreviousVersion -or $PreviousSha256) {
@@ -149,7 +153,7 @@ function Install-CheckedPackage([IO.FileStream]$Stream, [string]$ExpectedVersion
     $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($binary)
     $hash = (Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash
     if ($info.ProductName -cne $case.Name -or $info.ProductVersion -cne $ExpectedVersion -or
-        ($ExpectedDigest -and $ExpectedDigest -ne $hash)) { throw 'Version ou empreinte installée incorrecte.' }
+        $ExpectedDigest -ne $hash) { throw 'Version ou empreinte installée incorrecte.' }
     foreach ($path in $links) { Assert-Shortcut $path $iconDigest }
     Write-Host "$App $ExpectedVersion EXE SHA256 $hash / $($links.Count) raccourci(s) conforme(s)"
     return $arp
@@ -165,13 +169,16 @@ try {
     $null = Register-CimIndicationEvent -SourceIdentifier $watch -Query "SELECT * FROM Win32_ProcessStartTrace WHERE ProcessName='$($case.Binary)'"
     $subscribed = $true
     if ($upgrade) {
-        $previousKey = Install-CheckedPackage $old $PreviousVersion ''
+        $previousKey = Install-CheckedPackage $old $PreviousVersion $case.OldExe
         [void][IO.Directory]::CreateDirectory($dataDir)
         Assert-PlainPath $dataDir
-        $profileFiles = 'profil-fictif.json'
+        $profileFiles = @('profil-fictif.json', 'Navigation\Default\Preferences',
+                          'Navigation\Default\Bookmarks')
         $markers = @{}
         foreach ($name in $profileFiles) {
             $marker = Join-Path $dataDir $name
+            [void][IO.Directory]::CreateDirectory((Split-Path -Parent $marker))
+            Assert-PlainPath (Split-Path -Parent $marker)
             if (Test-Path -LiteralPath $marker) {
                 throw 'Profil déjà présent.'
             }
@@ -181,6 +188,25 @@ try {
         }
     }
     $currentKey = Install-CheckedPackage $next $Version $case.Exe
+    $manifestPath = Join-Path $directory 'extension\manifest.json'
+    Assert-PlainPath $manifestPath
+    $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8 | ConvertFrom-Json
+    if ($manifest.name -cne $case.Name -or $manifest.version_name -cne $Version -or
+        $manifest.version -cne "$Version.0" -or $manifest.chrome_url_overrides.newtab -cne 'index.html') {
+        throw 'Extension installée incorrecte.'
+    }
+    foreach ($size in 16,32,48,128) {
+        $icon = "compass-$size.png"
+        if ($manifest.icons."$size" -cne $icon -or $manifest.action.default_icon."$size" -cne $icon) {
+            throw 'Référence incorrecte à la boussole RustChrome.'
+        }
+        $path = Join-Path $directory "extension\$icon"
+        Assert-PlainPath $path
+        $source = git rev-parse --verify "${env:REVISION}:extension/$icon"
+        if ($LASTEXITCODE -or $source -cnotmatch '^[0-9a-f]{40}\z') { throw 'Icône source absente.' }
+        $installed = git hash-object --no-filters -- $path
+        if ($LASTEXITCODE -or $installed -cne $source) { throw 'Icône installée différente des sources.' }
+    }
     if ($upgrade) {
         foreach ($marker in $markers.Keys) {
             Assert-PlainPath $marker
