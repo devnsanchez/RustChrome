@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if (![string]$SourceDir) {$SourceDir=Join-Path $PSScriptRoot '..\dist\RustChrome'}
-if (![string]$Installer) {$Installer=Join-Path $PSScriptRoot '..\dist\RustChrome-Setup-1.0.0-x64.exe'}
+if (![string]$Installer) {$Installer=Join-Path $PSScriptRoot '..\dist\RustChrome-Setup-1.0.1-x64.exe'}
 $source = (Resolve-Path -LiteralPath $SourceDir).ProviderPath.TrimEnd('\')
 $setup = (Resolve-Path -LiteralPath $Installer).ProviderPath
 $work = Join-Path $PSScriptRoot '.cache'

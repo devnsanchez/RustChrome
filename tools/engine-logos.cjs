@@ -104,6 +104,24 @@ function applyLocales(dir, verifyOnly) {
   console.log('RustChrome labels verified in ' + files.length + ' packs (' + locales + ' locales).');
 }
 
+function applyTiles(dir, verifyOnly) {
+  for (const [file, size, hash] of [
+    ['Logo.png', 600, '6783262d7a61d1fde8ba2aee4499b567c2b1daabe644114a0eed5269585b2b49'],
+    ['SmallLogo.png', 176, '2a0729eadf2d91a4a13b8ee3f5326663cb6b4254a3449f852fc8f0742f67b7e8']
+  ]) {
+    const target = path.join(dir, 'VisualElements', file);
+    const tile = fs.readFileSync(path.join(__dirname, '../packaging/VisualElements', file));
+    assert.equal(tile.readUInt32BE(16), size, file);
+    assert.equal(tile.readUInt32BE(20), size, file);
+    if (!verifyOnly) {
+      const original = fs.readFileSync(target);
+      assert.equal(createHash('sha256').update(original).digest('hex'), hash, file);
+      fs.writeFileSync(target, tile);
+    }
+    assert.ok(fs.readFileSync(target).equals(tile), 'Unexpected Windows tile: ' + file);
+  }
+}
+
 function apply(bundle, verifyOnly) {
   const dir = path.join(bundle, 'engine/Chrome-bin/159.0.8154.113');
   const ico = fs.readFileSync(path.join(bundle, 'extension/RustChrome.ico'));
@@ -128,7 +146,8 @@ function apply(bundle, verifyOnly) {
     }
     writePack(target, {header, entries}, verifyOnly);
   }
-  console.log('RustChrome logos verified in all three resource packs.');
+  applyTiles(dir, verifyOnly);
+  console.log('RustChrome logos verified in both Windows tiles and all three resource packs.');
   applyLocales(path.join(dir, 'Locales'), verifyOnly);
 }
 

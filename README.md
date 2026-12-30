@@ -1,4 +1,4 @@
-# RustChrome
+# <img src="extension/mark.svg" width="40" height="40" alt="" align="absmiddle"> RustChrome
 
 RustChrome est un **navigateur basé sur Chromium pour Windows 10 et 11 x64**. Enregistrez les fenêtres, les groupes d’onglets et les pages épinglées d’un projet dans un espace. Vous pourrez tout rouvrir ensemble. La navigation fonctionne sans compte.
 

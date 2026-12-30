@@ -4,7 +4,7 @@
 }
 *{box-sizing:border-box}
 body{width:350px;margin:0;padding:19px;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",sans-serif}
-h1{font-size:20px;margin:0}
+h1{display:flex;align-items:center;gap:8px;font-size:20px;margin:0}
 h2,label{font-size:14px;font-weight:600;margin:0}
 p{color:var(--muted);font-size:13px;margin:9px 0}
 section{padding:13px;margin:12px 0;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:grid;gap:10px}
