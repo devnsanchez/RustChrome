@@ -8,7 +8,7 @@ RustChrome est un **navigateur basé sur Chromium pour Windows 10 et 11 x64**. E
 
 *Nouvel onglet de démonstration avec le fond Fjord. **Mes espaces** se trouve en haut à gauche. **Personnaliser**, en bas à droite, permet de modifier le fond, les raccourcis et le moteur de recherche.*
 
-> **[Préversion 1.0.0 pour Windows x64](https://github.com/devnsanchez/RustChrome/releases/tag/windows-6b6d5ddec31ce41181fa0ca703842b8812dbf0c4)** · Installateur non signé, réservé aux essais sur un profil de test. RustApps conserve la version stable 0.4.10. En cas d’alerte, gardez les protections de Windows actives.
+> **[Version stable 1.0.0 pour Windows x64](https://github.com/devnsanchez/RustChrome/releases/tag/windows-6b6d5ddec31ce41181fa0ca703842b8812dbf0c4)** · Installateur non signé. Dans RustApps 1.2.15, choisissez **Installer** ou **Mettre à jour**. Pour une installation manuelle, vérifiez le SHA-256 indiqué sur la page de téléchargement. En cas d’alerte, arrêtez l’installation et gardez les protections Windows actives.
 >
 > Les [essais sur Windows Server 2025 x64](https://github.com/devnsanchez/RustChrome/actions/runs/52739390359) ont validé l’installation neuve et la mise à niveau depuis la 0.4.10 avec données fictives. Vérifiez la version du moteur avant de naviguer. La migration des profils réels et du coffre reste à confirmer. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
 
@@ -26,11 +26,11 @@ RustChrome est un **navigateur basé sur Chromium pour Windows 10 et 11 x64**. E
 
 Pour garder le texte d’un article sur ce PC, ouvrez la page et utilisez **Alt + Maj + S → Mode lecture → Conserver hors ligne**.
 
-## Version candidate 1.0.0
+## Nouveautés de la version 1.0.0
 
 Retrouvez un espace ou un onglet en saisissant un nom, une adresse ou un groupe dans **Mes espaces**. Les pages des espaces repliés sont chargées à la demande. Les liens de connexion sont mieux filtrés avant enregistrement ou synchronisation. Une vérification manuelle du moteur reste possible pendant un contrôle automatique.
 
-Les essais de navigation en environnement isolé et les conflits de synchronisation restent à valider avant le passage en version stable.
+La navigation en environnement isolé et la gestion des conflits de synchronisation restent à valider. Utilisez un profil de test pour ces essais.
 
 ## Performances face à Microsoft Edge
 
@@ -61,7 +61,7 @@ Ces essais du 27 décembre 2026 portent sur des pages locales. Le tableau donne 
 
 ## Installation et mises à jour
 
-Sur un poste de test, fermez le navigateur, y compris son icône de notification, puis ouvrez `RustChrome-Setup-1.0.0-x64.exe`. Le moteur et l’extension sont inclus. Sauvegardez vos profils de test avant toute mise à niveau. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
+Sauvegardez vos profils avant la mise à niveau. Quittez le navigateur, y compris depuis la zone de notification, puis ouvrez `RustChrome-Setup-1.0.0-x64.exe`. Le moteur et l’extension sont inclus. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
 
 **Processus Windows**. Le lanceur, l’hôte de l’extension et les processus de navigation portent le nom `RustChrome.exe`. Le compteur de mémoire identifie le moteur par son chemin complet pour éviter de compter le lanceur.
 
@@ -69,7 +69,7 @@ Cette version de développement a été testée sous Windows 11 Professionnel x6
 
 L’accueil et les outils utilisent les couleurs de la suite. Chromium adapte la couleur initiale des onglets sur les nouveaux profils et conserve les thèmes déjà choisis.
 
-Au lancement normal puis toutes les six heures tant que le lanceur reste actif, RustPilot vérifie en arrière-plan si GitHub propose une nouvelle version stable de RustChrome. L’assistant ne s’affiche que si une mise à jour est disponible. Vous pouvez alors installer le programme Windows et son extension en un clic. L’installateur renouvelle aussi le moteur et conserve les profils.
+Au lancement normal puis toutes les six heures tant que le lanceur reste actif, RustPilot vérifie en arrière-plan si GitHub propose une nouvelle version stable de RustChrome. L’assistant ne s’affiche que si une mise à jour est disponible. L’assistant propose de mettre à jour le programme, son extension et le moteur. Sauvegardez vos profils avant de confirmer.
 
 Dans **À propos et mises à jour**, choisissez **Mettre à jour RustChrome** pour ouvrir l’assistant RustPilot et confirmer l’installation. Si RustPilot est absent, [les versions sur GitHub](https://github.com/devnsanchez/RustChrome/releases) restent accessibles depuis ce même panneau. La vérification du moteur est indépendante.
 
@@ -143,11 +143,11 @@ pwsh.exe -NoProfile -File .\tools\Set-EngineIcon.ps1 -Bundle .\dist\RustChrome -
 node .\tools\engine-logos.cjs .\dist\RustChrome --verify
 ```
 
-## Avant diffusion stable
+## Préparer une distribution
 
 Pour distribuer le navigateur, utilisez uniquement l’installateur vérifié et son fichier `.sha256`. Le dossier `dist` peut aussi contenir des sauvegardes locales. Les scripts de compilation remplacent les chemins absolus du poste par des chemins génériques dans les binaires Rust. Le contrôle `node tools/check-release-paths.cjs dist/RustChrome/RustChrome.exe` refuse les chemins locaux connus. L’installateur accepte uniquement les composants prévus du navigateur.
 
-La cible est une distribution gratuite. Cette édition locale reste en développement. La [configuration de Google et Microsoft](cloud/README.md) et le [canal de mises à jour](packaging/README.md) relèvent de l’éditeur. Voir le [rapport](VERIFICATION.md) pour les points restant à valider avant publication.
+La [configuration de Google et Microsoft](cloud/README.md) et le [canal de mises à jour](packaging/README.md) relèvent de l’éditeur. Le [rapport de vérification](VERIFICATION.md) détaille les essais réalisés et leurs limites.
 
 ## Licence du code original
 
