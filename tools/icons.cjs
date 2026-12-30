@@ -27,7 +27,8 @@ let offset = header.length;
 const parts = sizes.map((size, i) => {
   const bytes = new Resvg(mark, {fitTo: {mode: 'width', value: size}}).render().asPng();
   if ([16, 32, 48, 128].includes(size)) {
-    for (const dir of ['extension', 'transfer']) emit(dir + '/' + size + '.png', bytes);
+    // Keep distinct URLs from the old mark cached as /16.png, /32.png, etc.
+    for (const dir of ['extension', 'transfer']) emit(dir + '/compass-' + size + '.png', bytes);
   }
   const pos = 6 + 16 * i;
   header[pos] = header[pos + 1] = size % 256;

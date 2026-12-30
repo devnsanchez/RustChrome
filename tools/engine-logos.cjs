@@ -5,9 +5,27 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 
+// GRIT IDs in the pinned packs. The native favicon service uses separate
+// resources from the product logo. Preserve the globe for unbranded web pages,
+// crash indicators, management and other diagnostics.
+function scaledLogos(size) {
+  return {
+    697: size,    // IDR_NTP_FAVICON
+    13270: size,  // IDR_BOOKMARKS_FAVICON
+    13273: size,  // IDR_DOWNLOADS_FAVICON
+    13300: size,  // IDR_PASSWORD_MANAGER_FAVICON
+    13303: size * 2, // IDR_PRODUCT_LOGO_32
+    13305: size,  // IDR_PRODUCT_LOGO_16
+    13434: size,  // IDR_SETTINGS_FAVICON
+    39274: size,  // IDR_PRODUCT_FAVICON
+    39276: size,  // IDR_HISTORY_FAVICON
+    46034: size,  // IDR_EXTENSIONS_FAVICON
+  };
+}
+
 const packs = [
-  ['chrome_100_percent.pak', '6da4837e70d7c2379046f9a8eb3eb7cfdd9aef49cc3459e78e05cde4c33c4b60', {13303:32, 13305:16}],
-  ['chrome_200_percent.pak', '5b57368b48dd353dc3599774f8d5d1405b530dd3a2b6cea2c6daa61a8dcb1c52', {13303:64, 13305:32}],
+  ['chrome_100_percent.pak', '6da4837e70d7c2379046f9a8eb3eb7cfdd9aef49cc3459e78e05cde4c33c4b60', scaledLogos(16)],
+  ['chrome_200_percent.pak', '5b57368b48dd353dc3599774f8d5d1405b530dd3a2b6cea2c6daa61a8dcb1c52', scaledLogos(32)],
   ['resources.pak', '25c32feea6386141c16ba447b858b88455c16799ea76ef0156ba1e77a9ca7819',
     {13150:64, 13151:128, 13152:256, 13187:16, 13188:24}]
 ];
@@ -56,6 +74,17 @@ function label(locale, id, text) {
   const fr = locale === 'fr';
   const en = locale === 'en';
   if (id === 964) return 'RustChrome';
+  if (fr || en) {
+    if (id === 419) return fr ? 'Accueil RustChrome' : 'RustChrome home';
+    if (id === 438) return fr ? 'Menu RustChrome' : 'RustChrome menu';
+    if (id === 473) return fr ? 'Barre d’adresse de RustChrome' : 'RustChrome address bar';
+    if (id === 440 || id === 9213) {
+      // Keep the search provider parameter for accessibility and WebUI.
+      assert.equal(text.match(/\$1/g)?.length, 1, 'Unexpected search placeholder');
+      return fr ? 'RustChrome · Rechercher sur $1 ou saisir une adresse'
+                : 'RustChrome · Search $1 or enter an address';
+    }
+  }
   if (id === 965) {
     if (fr) return '© {0,date,y} Les contributeurs du moteur libre. Tous droits réservés.';
     if (en) return '© {0,date,y} The open source engine contributors. All rights reserved.';
@@ -87,7 +116,7 @@ function applyLocales(dir, verifyOnly) {
     const locale = file.split(/[._-]/)[0];
     let changed = false;
     for (const [id, resource] of pack.entries) {
-      if (!resource.includes(oldName) && ![964, 965, 2152, 33399].includes(id)) continue;
+      if (!resource.includes(oldName) && ![419, 438, 440, 473, 964, 965, 2152, 9213, 33399].includes(id)) continue;
       const current = resource.toString('utf8');
       const next = label(locale, id, current);
       if (current === next) continue;
@@ -122,7 +151,7 @@ function applyTiles(dir, verifyOnly) {
   }
 }
 
-function apply(bundle, verifyOnly) {
+function apply(bundle, verifyOnly, nativeOutput) {
   const dir = path.join(bundle, 'engine/Chrome-bin/159.0.8154.113');
   const ico = fs.readFileSync(path.join(bundle, 'extension/RustChrome.ico'));
   const icons = new Map();
@@ -135,7 +164,12 @@ function apply(bundle, verifyOnly) {
     const target = path.join(dir, file);
     const original = fs.readFileSync(target);
     if (!verifyOnly) {
-      assert.equal(createHash('sha256').update(original).digest('hex'), hash, file);
+      if (nativeOutput) {
+        assert.ok(original.equals(fs.readFileSync(path.join(nativeOutput, file))),
+          'Archive and native build differ: ' + file);
+      } else {
+        assert.equal(createHash('sha256').update(original).digest('hex'), hash, file);
+      }
     }
     const {header, entries} = parse(original);
     for (const [id, size] of Object.entries(logos)) {
@@ -151,12 +185,21 @@ function apply(bundle, verifyOnly) {
   applyLocales(path.join(dir, 'Locales'), verifyOnly);
 }
 
+function assertStaging(bundle) {
+  assert.equal(path.dirname(bundle), path.resolve(__dirname, '../.cache'));
+  assert.match(path.basename(bundle), /^bundle-[a-f0-9]{32}$/);
+}
+
+exports.brandNativeBuild = function(bundle, nativeOutput) {
+  assertStaging(bundle);
+  assert.ok(path.isAbsolute(nativeOutput));
+  apply(bundle, false, nativeOutput);
+  apply(bundle, true);
+};
+
 if (require.main === module) {
   const bundle = path.resolve(process.argv[2]);
   const verifyOnly = process.argv[3] === '--verify';
-  if (!verifyOnly) {
-    assert.equal(path.dirname(bundle), path.resolve(__dirname, '../.cache'));
-    assert.match(path.basename(bundle), /^bundle-[a-f0-9]{32}$/);
-  }
+  if (!verifyOnly) assertStaging(bundle);
   apply(bundle, verifyOnly);
 }

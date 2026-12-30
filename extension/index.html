@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nouvel onglet · RustChrome</title>
-  <link rel="icon" href="32.png"><link rel="stylesheet" href="theme.css">
+  <link rel="icon" href="compass-16.png" sizes="16x16"><link rel="icon" href="compass-32.png" sizes="32x32"><link rel="stylesheet" href="theme.css">
 </head>
 <body data-wall="fjord">
   <div class="landscape"></div>
@@ -18,9 +18,9 @@
       <button data-open="downloads" data-icon="download" title="Téléchargements"></button>
       <button data-open="extensions" data-icon="puzzle" title="Extensions"></button>
       <span class="divider"></span>
-      <button id="signin" class="pill" aria-label="Se connecter à Google">Connexion Google</button>
+      <button id="signin" class="pill" hidden></button>
       <button id="profiles" class="pill" data-icon="circle-user-round" aria-label="Mon profil"><span>Mon profil</span></button>
-      <button id="menu" title="Menu de RustChrome" data-icon="menu"></button>
+      <button id="menu" title="Menu de RustChrome" data-icon="menu" aria-haspopup="dialog"></button>
     </nav>
   </header>
   <main>

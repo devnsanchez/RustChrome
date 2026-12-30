@@ -29,7 +29,7 @@ export async function signIn(provider='google'){
 
 export async function preferredAccount(){
  const {preferredAccount:id}=await chrome.storage.local.get('preferredAccount');
- return id==='microsoft'?'microsoft':'google';
+ return Object.hasOwn(providers,id)?id:'none';
 }
 
 function logo(id){
@@ -52,7 +52,7 @@ export function accounts(){
  for(const [id,{name,login,services,account}] of Object.entries(providers)){
    const card=el('div','box account-card'),links=el('div','account-links');
    card.setAttribute('role','group');card.setAttribute('aria-label',name);
-   const action=btn('Se connecter à '+name,null,()=>signIn(id),'account-login '+(id==='google'?'primary':'secondary'));
+   const action=btn('Se connecter à '+name,null,()=>signIn(id),'account-login secondary');
    action.title=id==='google'?'Connecter mon profil RustChrome':'Ouvrir '+new URL(login).hostname+' dans un nouvel onglet';
    if(id==='google')action.id='google-account';
    action.prepend(logo(id));action.append(icon(id==='google'?'cloud':'arrow-up-right'));actions.set(id,action);
@@ -65,13 +65,13 @@ export function accounts(){
    links.append(manage);card.append(action,links);section.append(card);
  }
  const label='Raccourci de l’accueil';
- const select=choice({google:'Google',microsoft:'Microsoft'},'google',async id=>{
+ const select=choice({none:'Aucun',google:'Google',microsoft:'Microsoft'},'none',async id=>{
    select.disabled=true;
    try{await chrome.storage.local.set({preferredAccount:id});show(id)}
    catch{show(previous);flash('Impossible d’enregistrer votre préférence.')}
    finally{select.disabled=false}
  });
- let previous='google';
+ let previous='none';
  function show(id){
    previous=select.value=id;
    for(const [provider,button] of actions){

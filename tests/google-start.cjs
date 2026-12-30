@@ -16,7 +16,9 @@ let stage='démarrage isolé';
  });
  try{
   const home=ctx.pages()[0];home.setDefaultTimeout(7500);
-  await home.goto('chrome://newtab/');await home.locator('#signin svg').waitFor();
+  await home.goto('chrome://newtab/');
+  await home.evaluate(()=>chrome.storage.local.set({preferredAccount:'google'}));
+  await home.locator('#signin svg').waitFor();
   stage='liaison native et client de bureau';
   const status=async()=>home.evaluate(async()=>{
     const result=await chrome.runtime.sendMessage({op:'status',provider:'google'});

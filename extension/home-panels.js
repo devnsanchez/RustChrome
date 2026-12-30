@@ -55,17 +55,23 @@ export function customize(settings){
 }
 export function menu(settings){
  sheet('RustChrome');
- content.append(btn('Nouvelle fenêtre','panels-top-left',()=>chrome.windows.create({}),'wide'),
- btn('Fenêtre privée','shield-check',()=>chrome.windows.create({incognito:true}),'wide'),
- btn('Fenêtre invité','user-round',()=>native('guest'),'wide'),
- btn('Bloqueur de publicités','shield-check',adBlock,'wide'),
- btn('Mes espaces','folder-open',spaces,'wide'),btn('Liste de lecture','book-open',library,'wide'),btn('Mon profil et synchronisation','cloud',profiles,'wide'),
- btn('Coffre RustChrome','key-round',async()=>{const {vault}=await import('./vault.js');await vault()},'wide'),
+ const start=el('div','menu-start'),windows=el('div','menu-windows');
+ start.append(btn('Mes espaces','panels-top-left',spaces),btn('Liste de lecture','book-open',library),
+   btn('Personnaliser','palette',()=>customize(settings)));
+ windows.append(btn('Nouvelle fenêtre','plus',()=>chrome.windows.create({}),'wide'),
+   btn('Fenêtre privée','shield-check',()=>chrome.windows.create({incognito:true}),'wide'),
+   btn('Fenêtre invité','user-round',()=>native('guest'),'wide'));
+ content.append(start,windows,
+ heading('Bibliothèque'),
  link('Favoris','star','bookmarks/'),link('Historique','history','history/'),link('Téléchargements','download','downloads/'),
- link('Mots de passe','key-round','password-manager/passwords'),link('Extensions','puzzle','extensions/'),
- link('Importer des favoris et paramètres','library','settings/importData'),
+ link('Extensions','puzzle','extensions/'),link('Importer des favoris et paramètres','library','settings/importData'),
+ heading('Profil et confidentialité'),
+ btn('Mon profil et synchronisation','cloud',profiles,'wide'),
+ btn('Coffre RustChrome','key-round',async()=>{const {vault}=await import('./vault.js');await vault()},'wide'),
+ btn('Bloqueur de publicités','shield-check',adBlock,'wide'),
+ link('Mots de passe','key-round','password-manager/passwords'),
  link('Confidentialité et sécurité','lock','settings/privacy'),link('Effacer les données de navigation','trash-2','settings/clearBrowserData'),
- btn('Personnaliser l’accueil','palette',()=>customize(settings),'wide'),
+ heading('Réglages'),
  btn('Démarrage et fermeture','monitor',windowsOptions,'wide'),link('Tous les paramètres','settings','settings/'),
  heading('Outils de la page'),note('Sur un site, appuyez sur Alt + Maj + S pour lire un article, le conserver hors ligne, capturer une image ou partager un lien.'),
  link('Raccourcis des extensions','settings','extensions/shortcuts'),link('Au démarrage','rotate-ccw','settings/onStartup'),btn('Mémoire et performances','leaf',resources,'wide'),

@@ -50,18 +50,18 @@ async function testProfile(index){
      return (await chrome.tabs.getCurrent()).windowId;
    });
    const home=page.locator('#signin');
-   await home.locator('svg').waitFor();
-   assert.equal(await home.getAttribute('aria-label'),'Se connecter à Google');
+   assert.equal(await home.isHidden(),true);
    await page.click('#profiles');
    const accounts=page.getByRole('region',{name:'Comptes web'});
    const preference=accounts.getByRole('combobox',{name:'Raccourci de l’accueil'});
    const button=name=>accounts.getByRole('button',{name,exact:true});
    const provider=()=>page.evaluate(async()=>(await import(chrome.runtime.getURL('accounts.js'))).preferredAccount());
    await page.waitForFunction(()=>document.querySelector('.web-accounts select:enabled')&&document.querySelector('#accounts-style')?.sheet);
-   assert.equal(await provider(),'google','Chaque profil doit démarrer sur Google');
+   assert.equal(await provider(),'none','Le raccourci de compte est facultatif');
+   assert.equal(await preference.inputValue(),'none');
    assert.equal(await accounts.locator('form,input,textarea,iframe').count(),0);
    assert.deepEqual(await accounts.locator('.account-login').allInnerTexts(),['Se connecter à Google','Se connecter à Microsoft']);
-   assert.equal(await accounts.locator('.account-login.primary').innerText(),'Se connecter à Google');
+   assert.equal(await accounts.locator('.account-login.primary').count(),0);
    for(const width of [320,390,1280]){
      await page.setViewportSize({width,height:800});
      assert.ok(await accounts.evaluate(section=>section.scrollWidth<=section.clientWidth),'Débordement du panneau à '+width+' px');

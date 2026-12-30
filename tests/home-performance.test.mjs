@@ -53,10 +53,18 @@ test('The home photo waits for preferences and visibility, then survives tab swi
   assert.equal(body.dataset.wall,'aube');
   assert.ok('photo' in body.dataset);
   changed({engineCheck:{newValue:{newer:true}}},'local');
+  assert.equal(get('signin').hidden,true);
   changed({googleEmail:{newValue:'test@example.invalid'}},'session');
+  assert.equal(get('signin').hidden,true);
+  changed({preferredAccount:{newValue:'google'}},'local');
+  changed({googleEmail:{newValue:'test@example.invalid'}},'session');
+  assert.equal(get('signin').hidden,false);
   assert.equal(get('signin').title,'Compte Google · test@example.invalid');
   changed({preferredAccount:{newValue:'microsoft'}},'local');
   assert.equal(get('signin').title,'Se connecter à Microsoft');
+  changed({preferredAccount:{newValue:'none'}},'local');
+  assert.equal(get('signin').hidden,true);
+  assert.equal(get('signin').onclick,null);
   assert.equal(get('shortcuts').draws,1);
   assert.equal(get('current-engine').draws,1);
   changed({preferences:{newValue:{engine:'Bing',showClock:false}}},'local');

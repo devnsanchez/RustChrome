@@ -1,4 +1,5 @@
 import {engineMonitor} from './engine-monitor.js';
+import {resolveFirstTab} from './new-tab.js';
 import {authorize,cancelLogin} from './oauth-port.js';
 import {attachPilot} from './rustpilot.js';
 import {adBlockStatus,configureAdBlock} from './ads/control.js';
@@ -88,24 +89,7 @@ chrome.storage.onChanged.addListener((changes,area)=>{
 });
 async function install(){
   await schedule();
-  // On a cold start the browser can create the first tab before it reads
-  // the bundled new-tab provider. Leave every other startup URL alone.
-  for(const ms of [80,250,650,1100,1800,2750]){
-    await new Promise(resolve=>setTimeout(resolve,ms));
-    const tabs=await chrome.tabs.query({windowType:'normal'});
-    if(!tabs.length)continue;
-    if(tabs.length!==1 || tabs[0].incognito)return;
-    const t=tabs[0];
-    if(t.pendingUrl || t.status!=='complete')continue;
-    if(t.title?.includes('RustChrome'))return;
-    if(['chrome://newtab/','chrome://new-tab-page/'].includes(t.url)){
-       const existing=await chrome.runtime.getContexts({tabIds:[t.id]});
-       if(existing.some(item=>item.contextType==='TAB'))return;
-       const current=await chrome.tabs.get(t.id);
-       if(current.url===t.url && !current.pendingUrl && !current.title?.includes('RustChrome'))
-         await chrome.tabs.update(t.id,{url:chrome.runtime.getURL("index.html")});
-    }return;
-  }
+  await resolveFirstTab(chrome);
 }
 chrome.runtime.onInstalled.addListener(install);
 chrome.runtime.onStartup.addListener(async()=>{

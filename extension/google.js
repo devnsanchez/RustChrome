@@ -45,7 +45,10 @@ export async function googleProfile(start=true){
    try{
      const state=await call('connect');
      if(!verified(state))throw Error('Compte Google non vérifié.');
-     await local.set({preferredAccount:'google'});
+     // Connecting an account must not re-enable a hidden shortcut or replace
+     // another provider selected in the profile.
+     if((await local.get('preferredAccount')).preferredAccount===undefined)
+       await local.set({preferredAccount:'google'});
      if(!here())return;
      await activate(state);
      if(here())await display(state);

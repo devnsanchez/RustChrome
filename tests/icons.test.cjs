@@ -21,8 +21,24 @@ test('Les deux extensions utilisent les mêmes PNG que le lanceur et la zone de 
       const image = read(dir + '/' + manifest.icons[size]);
       assert.ok(image.equals(frames.get(size)), dir + ' / ' + size);
     }
-    const popup = read(dir + '/' + manifest.action.default_popup).toString();
-    assert.ok(popup.includes('rel="icon" href="' + manifest.icons[32] + '"'));
+  }
+});
+
+test('Chaque page et son manifeste indiquent les nouvelles URL de la boussole aux deux échelles', () => {
+  for (const dir of ['extension', 'transfer']) {
+    const manifest = JSON.parse(read(dir + '/manifest.json'));
+    for (const [size, file] of Object.entries(manifest.icons)) {
+      assert.equal(file, 'compass-' + size + '.png');
+    }
+    const pages = fs.readdirSync(path.join(__dirname, '..', dir)).filter(name => name.endsWith('.html'));
+    assert.ok(pages.includes(manifest.action.default_popup));
+    if (dir === 'extension') assert.ok(pages.includes(manifest.chrome_url_overrides.newtab));
+    for (const name of pages) {
+      const html = read(dir + '/' + name).toString();
+      const icons = html.match(/<link rel="icon"[^>]*>/g);
+      assert.deepEqual(icons, [16, 32].map(size =>
+        `<link rel="icon" href="${manifest.icons[size]}" sizes="${size}x${size}">`), name);
+    }
   }
 });
 

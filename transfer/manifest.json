@@ -5,9 +5,9 @@
   "description": "Exporte à votre demande les onglets ou les favoris de Chrome dans un fichier local pour RustChrome.",
   "permissions": ["tabs", "bookmarks"],
   "incognito": "not_allowed",
-  "icons": {"16":"16.png","32":"32.png","48":"48.png","128":"128.png"},
+  "icons": {"16":"compass-16.png","32":"compass-32.png","48":"compass-48.png","128":"compass-128.png"},
   "action": {
-    "default_icon": {"16":"16.png","32":"32.png","48":"48.png","128":"128.png"},
+    "default_icon": {"16":"compass-16.png","32":"compass-32.png","48":"compass-48.png","128":"compass-128.png"},
     "default_title": "Transfert vers RustChrome",
     "default_popup": "popup.html"
   },

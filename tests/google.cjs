@@ -60,6 +60,7 @@ function fixture(){
   const check=w=>w.url()==='chrome-extension://gdgfboeebmbhjbnalhbmfbnalfjmmojl/'+m.background.service_worker;
   const sw=ctx.serviceWorkers().find(check)||await ctx.waitForEvent('serviceworker',{predicate:check,timeout:5000});
   await p.goto('chrome://newtab/');
+  await p.evaluate(()=>chrome.storage.local.set({preferredAccount:'google'}));
   const btn=name=>p.getByRole('button',{name,exact:true});
   const read=k=>p.evaluate(async k=>(await chrome.storage.local.get(k))[k],k);
   await p.click('#signin');

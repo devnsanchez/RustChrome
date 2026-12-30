@@ -50,10 +50,13 @@ main:has(#clock[hidden]){top:39%}
 #search{display:flex;align-items:center;padding:8px;gap:8px;background:var(--panel);color:var(--ink);border-radius:10px;min-height:56px}
 #query{background:none;color:var(--ink);height:28px;min-width:0;flex:1;font-size:15px;border:0;border-left:1px solid var(--line);padding:0 16px;outline:0}
 #query::placeholder{color:var(--muted)}
-#current-engine{padding:8px;gap:8px;font-weight:600}
+#current-engine{padding:8px;gap:6px;color:var(--accent)}
 #current-engine:hover{background:var(--hover)}
 #current-engine svg:last-child{width:16px;color:var(--muted)}
-.go{width:40px;height:40px;flex:none;background:var(--accent);color:var(--action)}
+.go{width:40px;height:40px;flex:none;background:var(--accent);color:var(--action);border-radius:8px}
+#search{box-shadow:0 10px 32px #071a3040,inset 0 0 0 1px color-mix(in srgb,var(--accent) 26%,transparent)}
+#menu{color:#b4e7ff;background:#18365599;border:1px solid #87d5ff52;border-radius:9px}
+#menu:hover{background:#21527a}
 .go:hover{background:var(--accent);filter:brightness(1.05)}
 .popover{position:absolute;top:calc(100% + 10px);max-height:min(320px,40vh);overflow-y:auto;left:0;right:0;background:var(--panel);box-shadow:0 12px 32px #1114194d;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px}
 #engines{width:min(240px,100%)}

@@ -56,8 +56,12 @@ localement. Vérifier les informations visibles avant de partager une image.
 
 Comptes Google et Microsoft
 
-« Connexion Google » relie le profil RustChrome à un compte Google vérifié.
-Sur un PC configuré, cliquer sur « Connexion Google », choisir son compte
+L’accueil fonctionne sans compte. Dans « Mon profil », choisir « Aucun »,
+« Google » ou « Microsoft » pour le raccourci de l’accueil. Les deux services
+restent accessibles dans « Mon profil » même si le raccourci est masqué.
+
+Pour relier le profil RustChrome à un compte Google vérifié sur un PC
+configuré, choisir « Mon profil » puis « Se connecter à Google ». Choisir le compte
 dans l’onglet Google et autoriser l’espace privé de RustChrome sur Drive.
 Le client Google officiel de RustChrome est en production. Une autorisation
 obtenue pendant les tests peut nécessiter une dernière reconnexion. La limite

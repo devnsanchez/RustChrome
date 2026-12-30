@@ -9,7 +9,7 @@ for(const name of "youtube gmail wikipedia twitch github discord reddit google d
  if(fs.existsSync(path))brands[name]=fs.readFileSync(path,'utf8').match(/<path[^>]+>/g).join('');
 }
 // Keep the initial icon set limited to the home page and search controls.
-const required=new Set(['plus','chevron-down','ellipsis','check']);
+const required=new Set(['plus','chevron-down','ellipsis','check','search']);
 for(const match of fs.readFileSync('extension/index.html','utf8').matchAll(/data-icon="([^"]+)"/g))required.add(match[1]);
 for(const key of required)if(!out[key])throw Error('Missing home icon '+key);
 const home={},tools={};

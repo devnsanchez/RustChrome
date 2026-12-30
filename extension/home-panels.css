@@ -4,6 +4,15 @@ dialog[open]{animation:enter .18s ease-out}
 @keyframes enter{from{opacity:.2}}
 #panel{width:min(436px,96vw);height:calc(100dvh - 34px);max-height:none;max-width:none;margin:17px 17px 17px auto;overflow:hidden}
 .panel-top{padding:16px 16px 16px 24px;gap:12px;border-bottom:1px solid var(--line)}
+.panel-top:has(+ .content .menu-start) h2{display:flex;align-items:center;gap:10px;font-size:21px}
+.panel-top:has(+ .content .menu-start) h2::before{content:"";width:28px;height:28px;background:url(mark.svg) center/contain no-repeat}
+.menu-start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.menu-start button{min-width:0;flex-direction:column;justify-content:start;padding:14px 5px 12px;border-radius:10px;font-weight:600;background:var(--panel);border:1px solid var(--line)}
+.menu-start svg{color:var(--accent);width:23px;height:23px}
+.menu-start button:hover{background:var(--tint);border-color:var(--accent)}
+.menu-windows{margin-top:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.menu-start~h3{margin:18px 12px 6px;font-size:13px;color:var(--accent)}
+@media(max-width:375px){.menu-start{grid-template-columns:1fr}.menu-start button{flex-direction:row;align-items:center;padding:8px 12px}}
 .content{overflow:auto;min-height:0;flex:1;padding:20px 24px 32px;overscroll-behavior:contain;scrollbar-color:var(--border) transparent;scrollbar-width:thin}
 #panel[open]{display:flex;flex-direction:column}
 #ask{width:min(410px,94vw);padding:24px}

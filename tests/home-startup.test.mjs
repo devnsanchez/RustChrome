@@ -25,7 +25,7 @@ test('Home icons are immediately available and tools extend the existing set',as
   const {glyphs}=await import('../extension/glyphs.js');
   const html=await readFile(new URL('../extension/index.html',import.meta.url),'utf8');
   for(const [,key] of html.matchAll(/data-icon="([^"]+)"/g))assert.ok(glyphs[key],key);
-  for(const key of ['plus','ellipsis','check','chevron-down'])assert.ok(glyphs[key]);
+  for(const key of ['plus','ellipsis','check','chevron-down','search'])assert.ok(glyphs[key]);
   assert.equal(glyphs['trash-2'],undefined);
   await import('../extension/tools-glyphs.js');
   for(const key of ['trash-2','shield-check','languages','crop','copy','arrow-left'])assert.ok(glyphs[key],key);
@@ -80,7 +80,8 @@ test('A hidden new tab waits before reading settings and building its UI', {time
   await boot;
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(localReads,1);
-  assert.equal(sessionReads,1);
+  assert.equal(sessionReads,0);
+  assert.equal(get('signin').hidden,true);
   assert.deepEqual(messages,[{op:'pilotWake'}]);
   assert.equal(get('shortcuts').children.length,0);
   assert.equal(links.length,0);
@@ -106,6 +107,16 @@ test('A hidden new tab waits before reading settings and building its UI', {time
   assert.equal(get('panelTitle').textContent,'Personnaliser');
   assert.equal(get('content').children[1].children.length,4);
   assert.equal(links.length,1);
+  location.hash='#unknown';
+  window.dispatchEvent(new Event('hashchange'));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(get('panelTitle').textContent,'Personnaliser');
+  location.hash='#menu';
+  window.dispatchEvent(new Event('hashchange'));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(get('panelTitle').textContent,'RustChrome');
+  assert.equal(get('content').children[0].className,'menu-start');
+  assert.equal(get('content').children[0].children.length,3);
 });
 
 test('Only the panel stylesheet defines the dialog layout and its mobile override',async()=>{

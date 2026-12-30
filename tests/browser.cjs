@@ -90,6 +90,7 @@ async function run(){
  await p.click('#ok');
  await p.locator('.oauth-settings button[title="Supprimer la configuration Google"]').waitFor({state:'attached'});
  await p.click('#close');
+ await p.evaluate(()=>chrome.storage.local.set({preferredAccount:'google'}));
  // Exercise the real native port and localhost callback. The OAuth tab
  // goes directly to a refusal, without contacting any real Google server.
  const entry=JSON.parse(fs.readFileSync(path.join(base,'extension','manifest.json'),'utf8')).background.service_worker;

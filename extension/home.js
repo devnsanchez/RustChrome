@@ -78,7 +78,9 @@ function draw(){
  $('clock').hidden=!prefs.showClock;
  if(before?.showClock!==prefs.showClock||before?.wallpaper!==prefs.wallpaper)refreshVisibility();
  if(before?.engine!==prefs.engine){
-   $('current-engine').replaceChildren(badge(prefs.engine),el('span','',prefs.engine),icon('chevron-down'));
+   // The provider stays identifiable in the tooltip and in the chooser.
+   const searchIcon=icon('search');
+   $('current-engine').replaceChildren(searchIcon,icon('chevron-down'));
    $('current-engine').title=prefs.engine+' · Changer de moteur de recherche';
    $('current-engine').setAttribute('aria-label',$('current-engine').title);
  }
@@ -174,13 +176,22 @@ $('customize').onclick=customize;$('spaces').onclick=spaces;$('profiles').onclic
 let loginRevision=0;
 async function showLogin(preferredAccount,knownEmail){
  const revision=++loginRevision;
+ const login=$('signin');
+ if(!['microsoft','google'].includes(preferredAccount)){
+   login.hidden=true;
+   login.replaceChildren();
+   login.onclick=null;
+   login.title=login.ariaLabel='';
+   return;
+ }
  const name=preferredAccount==='microsoft'?'Microsoft':'Google';
- const login=$('signin'),mark=name==='Google'?badge('Google'):el('span','ms-symbol');
+ const mark=name==='Google'?badge('Google'):el('span','ms-symbol');
  const email=name==='Google'?(knownEmail??(await chrome.storage.session.get('googleEmail')).googleEmail):'';
  if(revision!==loginRevision)return;
  login.replaceChildren(mark,el('span','',email||'Connexion '+name));
  login.title=login.ariaLabel=email?'Compte Google · '+email:'Se connecter à '+name;
  login.onclick=async()=>(await panels()).signIn(name.toLowerCase());
+ login.hidden=false;
 }
 async function load(){
  const keys=['preferences','engineCheck','preferredAccount'];
@@ -206,7 +217,14 @@ async function load(){
  prefs={...defaults,...preferences};draw();
  await showLogin(account);
 }
-load();
+const ready=load();
 $('library').onclick=library;$('resources').onclick=resources;
-const routes={'#google':async()=>(await panels()).google(),'#import':async()=>(await panels()).migrate(),'#reading':library,'#spaces':spaces,'#profiles':profiles,'#menu':menu};
-if(Object.hasOwn(routes,location.hash))routes[location.hash]();
+const routes={'#google':async()=>(await panels()).google(),'#import':async()=>(await panels()).migrate(),'#reading':library,'#spaces':spaces,'#profiles':profiles,'#menu':menu,'#customize':customize};
+async function openPanelRoute(){
+ const hash=location.hash;
+ if(!Object.hasOwn(routes,hash))return;
+ await ready;
+ if(hash===location.hash)await routes[hash]();
+}
+window.addEventListener('hashchange',openPanelRoute);
+void openPanelRoute();
