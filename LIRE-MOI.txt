@@ -1,6 +1,8 @@
-RustChrome 1.0.1   •   VERSION CANDIDATE   •   WINDOWS 10 ET 11 x64
+RustChrome 1.0.1   •   WINDOWS 10 ET 11 x64
 
-Essais privés. Navigation réelle, mise à niveau, signature et diffusion à valider.
+Installateur non signé. Vérifier son empreinte sur la page de téléchargement.
+L’installation neuve et la mise à niveau depuis la 1.0.0 ont été vérifiées sur
+Windows Server 2025 x64 avec des données de test.
 
 Démarrage
 

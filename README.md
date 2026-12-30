@@ -8,9 +8,9 @@ RustChrome est un **navigateur basé sur Chromium pour Windows 10 et 11 x64**. E
 
 *Nouvel onglet de démonstration avec le fond Fjord. **Mes espaces** se trouve en haut à gauche. **Personnaliser**, en bas à droite, permet de modifier le fond, les raccourcis et le moteur de recherche.*
 
-> **[Version stable 1.0.0 pour Windows x64](https://github.com/devnsanchez/RustChrome/releases/tag/windows-6b6d5ddec31ce41181fa0ca703842b8812dbf0c4)** · Installateur non signé. Dans RustApps 1.2.15, choisissez **Installer** ou **Mettre à jour**. Pour une installation manuelle, vérifiez le SHA-256 indiqué sur la page de téléchargement. En cas d’alerte, arrêtez l’installation et gardez les protections Windows actives.
+> **[Version stable 1.0.1 pour Windows x64](https://github.com/devnsanchez/RustChrome/releases/tag/windows-27f43cab4821abfc2d0e88bb0d8696bf163befa2)** · Installateur non signé. Vérifiez le SHA-256 indiqué sur la page de téléchargement. En cas d’alerte, arrêtez l’installation et gardez les protections Windows actives. RustApps 1.2.15 connaît l’installateur 1.0.0. Pour la 1.0.1, utilisez le téléchargement direct ou un pilote RustApps qui reconnaît ce fichier.
 >
-> Les [essais sur Windows Server 2025 x64](https://github.com/devnsanchez/RustChrome/actions/runs/52739390359) ont validé l’installation neuve et la mise à niveau depuis la 0.4.10 avec données fictives. Vérifiez la version du moteur avant de naviguer. La migration des profils réels et du coffre reste à confirmer. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
+> Les [essais sur Windows Server 2025 x64](https://github.com/devnsanchez/RustChrome/actions/runs/52773791048) ont validé l’installation neuve, la mise à niveau depuis la 1.0.0, les raccourcis et les quatre tailles de la boussole. La migration des profils réels et du coffre reste à confirmer. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
 
 ## Espaces et personnalisation
 
@@ -25,6 +25,12 @@ RustChrome est un **navigateur basé sur Chromium pour Windows 10 et 11 x64**. E
 *Deux présentations du même espace de démonstration. Chaque projet regroupe ici huit onglets dans deux fenêtres.*
 
 Pour garder le texte d’un article sur ce PC, ouvrez la page et utilisez **Alt + Maj + S → Mode lecture → Conserver hors ligne**.
+
+## Nouveautés de la version 1.0.1
+
+La boussole identifie le nouvel onglet et les pages internes de RustChrome. Dans le menu de l’accueil, **Mes espaces**, **Liste de lecture** et **Personnaliser** sont regroupés en haut. La loupe ouvre le choix du moteur de recherche. Le réglage **Mon profil → Raccourci de l’accueil** permet de masquer le bouton de connexion ou de choisir un fournisseur.
+
+Le démarrage utilise la page de nouvel onglet du navigateur. Les libellés de la barre d’adresse sont adaptés en français et en anglais. Le menu de fenêtre et la disposition de la barre d’adresse restent ceux du moteur Chromium dans cette version.
 
 ## Nouveautés de la version 1.0.0
 
@@ -61,11 +67,11 @@ Ces essais du 27 décembre 2026 portent sur des pages locales. Le tableau donne 
 
 ## Installation et mises à jour
 
-Sauvegardez vos profils avant la mise à niveau. Quittez le navigateur, y compris depuis la zone de notification, puis ouvrez `RustChrome-Setup-1.0.0-x64.exe`. Le moteur et l’extension sont inclus. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
+Sauvegardez vos profils avant la mise à niveau. Quittez le navigateur, y compris depuis la zone de notification, puis ouvrez `RustChrome-Setup-1.0.1-x64.exe`. Le moteur et l’extension sont inclus. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
 
 **Processus Windows**. Le lanceur, l’hôte de l’extension et les processus de navigation portent le nom `RustChrome.exe`. Le compteur de mémoire identifie le moteur par son chemin complet pour éviter de compter le lanceur.
 
-Cette version de développement a été testée sous Windows 11 Professionnel x64. Le [rapport de vérification](VERIFICATION.md) précise les scénarios couverts et les points encore à valider.
+Le [rapport de développement](VERIFICATION.md) documente les essais antérieurs sous Windows 11 Professionnel x64. Les essais de cette version sont indiqués en haut de page.
 
 L’accueil et les outils utilisent les couleurs de la suite. Chromium adapte la couleur initiale des onglets sur les nouveaux profils et conserve les thèmes déjà choisis.
 
@@ -75,7 +81,7 @@ Dans **À propos et mises à jour**, choisissez **Mettre à jour RustChrome** po
 
 ## Utilisation
 
-- **Connexion Google** relie un compte vérifié au profil et ouvre les réglages Drive. L’autorisation s’effectue dans un onglet Google de la même fenêtre. Le client de bureau préconfiguré sur ce PC est chiffré par Windows et reste indépendant de l’installateur. Sur un autre PC, le sélecteur Windows permet d’importer le fichier JSON du client de bureau. Voir le [guide des comptes](cloud/README.md).
+- Dans **Mon profil**, **Se connecter à Google** relie un compte vérifié au profil et ouvre les réglages Drive. L’autorisation s’effectue dans un onglet Google de la même fenêtre. Le client de bureau préconfiguré sur ce PC est chiffré par Windows et reste indépendant de l’installateur. Sur un autre PC, le sélecteur Windows permet d’importer le fichier JSON du client de bureau. Voir le [guide des comptes](cloud/README.md).
 - **Importer depuis Chrome** fonctionne aussi sans connexion. Favoris HTML ou fichier Bookmarks, onglets enregistrés dans un dossier avec Ctrl + Maj + D ou transférés par [l’extension facultative](transfer/LIRE-MOI.txt), mots de passe CSV avec confirmation avant inscription dans le coffre. Supprimer le CSV après vérification. La synchronisation ultérieure ne concerne que les profils RustChrome explicitement reliés. Voir le [guide pratique](LIRE-MOI.txt).
 - **Performances** affiche les compteurs Windows à la demande et permet de mettre des onglets en veille. En mode léger, le lanceur Rust adapte le nombre de processus au processeur du PC, accélère la récupération de mémoire JavaScript inutilisée et réduit le cache de navigation. Un retour de plusieurs pages peut demander un rechargement. Le changement de mode s’applique au prochain démarrage complet.
 - **Alt + Maj + S** ouvre la lecture d’articles, la liste de lecture, la capture et son recadrage, les codes QR, la traduction et le remplissage volontaire du coffre sur les formulaires compatibles. La lecture hors ligne garde une copie texte dans le profil, distincte de la liste de liens du navigateur.
