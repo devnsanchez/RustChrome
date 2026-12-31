@@ -1,5 +1,6 @@
 'use strict';
-// node tests/identity-upgrade.cjs .cache/rc101-extracted .cache/rc102-extracted
+// node tests/identity-upgrade.cjs .cache/rc102-extracted .cache/rc103-extracted
+// The earlier 1.0.1 -> 1.0.2 and 1.0.1 -> Fjord preview pairs are also supported.
 // --hibbiki-only is an explicit local check of a compatibility-only candidate.
 // The Windows installer qualification always requires both engines.
 // Only staged engines and a fresh, synthetic profile. No launcher, native
@@ -25,7 +26,8 @@ async function stagedEngine(bin, hibbiki) {
   return engine;
 }
 
-async function stagedBundle(directory, baseline, single = false) {
+async function stagedBundle(directory, fromVersion = null, single = false) {
+  const baseline = fromVersion === null;
   const bundle = path.resolve(directory);
   const relative = path.relative(repo, bundle).split(path.sep).join('/');
   const preview = !baseline && /^dist\/RustChrome-Fjord-[0-9a-f]{8}$/.test(relative);
@@ -34,9 +36,13 @@ async function stagedBundle(directory, baseline, single = false) {
   const extension = path.join(bundle, 'extension');
   assert.equal(fs.realpathSync.native(extension), extension);
   const manifest = JSON.parse(fs.readFileSync(path.join(extension, 'manifest.json')));
-  const expected = baseline || preview ? '1.0.1' : '1.0.2';
-  assert.equal(manifest.version_name, expected);
-  assert.equal(manifest.version, expected + '.0');
+  const version = manifest.version_name;
+  if (baseline) assert.ok(['1.0.1','1.0.2'].includes(version), 'Unexpected public version');
+  else if (preview) {
+    assert.equal(fromVersion, '1.0.1');
+    assert.equal(version, '1.0.1');
+  } else assert.equal(version, fromVersion === '1.0.2' ? '1.0.3' : '1.0.2');
+  assert.equal(manifest.version, version + '.0');
   assert.equal(manifest.background.service_worker, 'worker-' + manifest.version + '.js');
   const worker = fs.readFileSync(path.join(extension, 'worker.js'), 'utf8');
   const host = preview ? 'fr.rustchrome.fjord' : 'fr.sillage.browser';
@@ -46,10 +52,26 @@ async function stagedBundle(directory, baseline, single = false) {
   if (single) {
     assert.ok(!preview && !fs.existsSync(path.join(bundle,'engine/Fjord')),
       'Use --hibbiki-only for a single-engine stable candidate only');
-  } else if (!baseline && !preview) {
+  } else if (version !== '1.0.1') {
     engines.fjord = await stagedEngine(path.join(bundle,'engine/Fjord/Chrome-bin'), false);
   }
-  return {engines, extension, manifest, preview};
+  const theme = version === '1.0.3' ? path.join(bundle, 'fjord-theme') : null;
+  if (theme) {
+    const file = path.join(theme, 'manifest.json');
+    assert.equal(fs.realpathSync.native(file), file);
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.ok(data.theme && data.name && data.version && !data.background, 'Invalid Fjord theme');
+  }
+  return {engines, extension, manifest, preview, theme};
+}
+
+function extensionArgs(extension, theme, engine) {
+  const compatibility = engine === 'hibbiki' && theme !== null;
+  const paths = compatibility ? [extension, theme] : [extension];
+  assert.ok(paths.every(item => !item.includes(',')), 'Ambiguous extension path');
+  const list = paths.join(',');
+  return ['--disable-extensions-except='+list, '--load-extension='+list,
+    ...(compatibility ? ['--enable-features=InitialWebUI,WebUIToolbar'] : [])];
 }
 
 async function newTab(page, version) {
@@ -74,11 +96,13 @@ async function newTab(page, version) {
 async function phase(root, build, state, stage, engine) {
   // Every phase uses exactly the same extension path and user-data directory.
   const extension = path.join(root, 'Programs/Sillage/extension');
+  const theme = build.theme && path.join(root, 'Programs/Sillage/fjord-theme');
   const profile = path.join(root, 'Sillage/Navigation');
   const manifest = build.manifest;
   const seed = stage === 'before';
   if (seed || stage === 'upgrade') {
     fs.cpSync(build.extension, extension, {recursive:true});
+    if (theme) fs.cpSync(build.theme, theme, {recursive:true});
     const permissions = manifest.permissions.filter(name => name !== 'nativeMessaging');
     fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify({...manifest, permissions}));
     fs.writeFileSync(path.join(extension, 'worker.js'),
@@ -90,7 +114,7 @@ async function phase(root, build, state, stage, engine) {
     ignoreDefaultArgs:['--disable-extensions','--disable-default-apps',
       '--disable-component-extensions-with-background-pages','--no-sandbox'],
     args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND',
-      '--lang=fr','--disable-extensions-except='+extension,'--load-extension='+extension,
+      '--lang=fr', ...extensionArgs(extension, theme, engine),
       '--no-first-run','--disable-background-mode',
       ...(state.restore ? ['--restore-last-session'] : [])]
   });
@@ -155,9 +179,10 @@ async function phase(root, build, state, stage, engine) {
 
 async function run() {
   const single = process.argv[4] === '--hibbiki-only';
-  assert.equal(process.argv.length, single ? 5 : 4, 'Pass the 1.0.1 bundle, then the candidate bundle');
-  const baseline = await stagedBundle(process.argv[2], true);
-  const candidate = await stagedBundle(process.argv[3], false, single);
+  assert.equal(process.argv.length, single ? 5 : 4, 'Pass the previous bundle, then the candidate bundle');
+  const baseline = await stagedBundle(process.argv[2]);
+  const fromVersion = baseline.manifest.version_name;
+  const candidate = await stagedBundle(process.argv[3], fromVersion, single);
   // An isolated preview does not ship Hibbiki. Use 1.0.1 for that side
   // of the round trip, always with the same test extension and profile.
   if (candidate.preview) candidate.engines.hibbiki = baseline.engines.hibbiki;
@@ -168,11 +193,12 @@ async function run() {
       const root = fs.mkdtempSync(path.join(cache, 'test-fjord-upgrade-'));
       const state = {restore, cookies:[], storage:{sillageId:randomUUID(), preferredAccount:'none',
         syncOptions:{automatic:false, selected:['bookmarks']}, preferences:{engine:'Qwant'}}};
-      await phase(root, baseline, state, 'before', 'hibbiki');
+      const previousEngine = baseline.engines[engines[0]] ? engines[0] : 'hibbiki';
+      await phase(root, baseline, state, 'before', previousEngine);
       for (const [i, engine] of engines.entries()) {
         await phase(root, candidate, state, i === 0 ? 'upgrade' : 'restart', engine);
       }
-      console.log('1.0.1 to ' + (candidate.preview ? 'preview' : '1.0.2') +
+      console.log(fromVersion + ' ' + previousEngine + ' to ' + (candidate.preview ? 'preview' : candidate.manifest.version_name) +
         ' (' + engines.join(' -> ') + ') OK: profile, bookmarks, extension, search, web storage, persistent cookies, compass' +
         (restore ? ', temporary cookie with session restore.' : '.'));
     }

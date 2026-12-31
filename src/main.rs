@@ -1,6 +1,8 @@
 #![windows_subsystem = "windows"]
 mod bookmarks;
 mod engine;
+#[cfg(not(feature = "fjord-preview"))]
+mod fjord_pin;
 mod host;
 mod password_import;
 mod performance;
@@ -163,23 +165,63 @@ fn start_browser(root: &Path, arg: Option<&str>) -> io::Result<()> {
 
 fn spawn_browser(root: &Path, arg: Option<&str>, restore: bool) -> io::Result<std::process::Child> {
     let base = app_home()?;
-    let mut launch = browser_command(&base, root);
+    let classic = arg == Some("--classic-toolbar");
+    let mut launch = browser_command_with_toolbar(&base, root, !classic);
     if !Path::new(launch.get_program()).exists() {
         return Err(io::Error::other(
             "Relancez le programme d’installation de RustChrome pour restaurer le moteur manquant.",
         ));
     }
     register(root)?;
-    append_target(&mut launch, arg, restore)?;
+    if !classic {
+        append_target(&mut launch, arg, restore)?;
+        #[cfg(not(feature = "fjord-preview"))]
+        if tray::regular(arg)
+            && launch.get_program() == base.join(engine::COMPAT)
+            && base.join("fjord-theme/manifest.json").is_file()
+        {
+            prepare_compass(&base, root);
+        }
+    }
     launch.spawn()
 }
 
+// Never prepare pins during a handoff to an existing session. An exclusive
+// write handle is denied on a mapped Windows executable. Hold both handles
+// until the profile lock has been released, without writing either image.
+#[cfg(not(feature = "fjord-preview"))]
+fn prepare_compass(base: &Path, root: &Path) {
+    use std::os::windows::fs::OpenOptionsExt;
+    let reserve = |file: &str| {
+        fs::OpenOptions::new()
+            .write(true)
+            .share_mode(0)
+            .open(base.join(file))
+    };
+    if let Ok(_original) = reserve(engine::COMPAT)
+        && let Ok(_fjord) = reserve(engine::FJORD)
+    {
+        fjord_pin::prepare(root);
+    }
+}
+
+#[cfg(test)]
 fn browser_command(base: &Path, root: &Path) -> Command {
+    browser_command_with_toolbar(base, root, true)
+}
+
+fn browser_command_with_toolbar(base: &Path, root: &Path, styled: bool) -> Command {
     #[cfg(not(feature = "fjord-preview"))]
     let executable = engine::select(root);
     #[cfg(feature = "fjord-preview")]
     let executable = engine::COMPAT; // The standalone preview contains one engine.
     let mut launch = Command::new(base.join(executable));
+    let compat_ui = styled && !cfg!(feature = "fjord-preview") && executable == engine::COMPAT;
+    let mut extensions = base.join("extension").display().to_string();
+    if compat_ui && !extensions.contains(',') {
+        extensions.push(',');
+        extensions.push_str(&base.join("fjord-theme").display().to_string());
+    }
     launch.env(
         "RUSTCHROME_ENGINE",
         if executable == engine::FJORD {
@@ -197,17 +239,29 @@ fn browser_command(base: &Path, root: &Path) -> Command {
             "--user-data-dir={}",
             root.join("Navigation").display()
         ))
-        .arg(format!(
-            "--load-extension={}",
-            base.join("extension").display()
-        ))
+        .arg(format!("--load-extension={extensions}"))
         .args(["--no-first-run", "--no-default-browser-check", "--lang=fr"])
         .arg(if cfg!(feature = "fjord-preview") {
             "--class=RustChromeFjordPreview"
         } else {
             "--class=RustChrome"
         });
-    launch.args(performance::flags(root));
+    let mut flags = performance::flags(root);
+    if compat_ui {
+        // Keep one --enable-features in both performance presets. The existing
+        // browser window, tab model, security indicators and sign-in stay native.
+        const CONTROLS: &str = "InitialWebUI,WebUIToolbar";
+        if let Some(features) = flags
+            .iter_mut()
+            .find(|f| f.starts_with("--enable-features="))
+        {
+            features.push(',');
+            features.push_str(CONTROLS);
+        } else {
+            flags.push(format!("--enable-features={CONTROLS}"));
+        }
+    }
+    launch.args(flags);
     launch
 }
 
@@ -384,12 +438,84 @@ mod tests {
             assert_eq!(args[0], format!("--user-data-dir={}", nav.display()));
             assert_eq!(
                 args[1],
-                format!("--load-extension={}", base.join("extension").display())
+                format!(
+                    "--load-extension={},{}",
+                    base.join("extension").display(),
+                    base.join("fjord-theme").display()
+                )
             );
+            let enabled = args
+                .iter()
+                .filter(|a| a.starts_with("--enable-features="))
+                .collect::<Vec<_>>();
+            assert_eq!(enabled.len(), 1);
+            assert!(enabled[0].ends_with(",InitialWebUI,WebUIToolbar"));
+            assert!(enabled[0].contains("BackForwardCacheSize"));
+            assert!(!enabled[0].contains("Webium"));
             assert!(
                 !args
                     .iter()
                     .any(|a| a.starts_with("--install-autogenerated-theme"))
+            );
+        }
+    }
+
+    #[cfg(not(feature = "fjord-preview"))]
+    #[test]
+    fn compass_initialization_waits_for_both_engines_and_only_adds_its_button() {
+        use std::{fs, os::windows::fs::OpenOptionsExt};
+        let tmp = tempfile::tempdir().unwrap();
+        let base = tmp.path().join("Programs/Sillage");
+        let root = tmp.path().join("Sillage");
+        let nav = root.join("Navigation");
+        fs::create_dir_all(nav.join("Default")).unwrap();
+        let settings = nav.join("Default/Preferences");
+        let data = r#"{"extensions":{"pinned_extensions":[]},"profile":{"exit_type":"Normal"},"account_values":{"extensions":{"pinned_extensions":[]}}}"#;
+        fs::write(&settings, data).unwrap();
+        fs::write(
+            nav.join("Local State"),
+            r#"{"profile":{"info_cache":{"Default":{"gaia_id":"fixture"}}}}"#,
+        )
+        .unwrap();
+        for image in [super::engine::COMPAT, super::engine::FJORD] {
+            let path = base.join(image);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, "fixture").unwrap();
+            let _guard = fs::OpenOptions::new()
+                .read(true)
+                .share_mode(0)
+                .open(&path)
+                .unwrap();
+            super::prepare_compass(&base, &root);
+            assert_eq!(fs::read_to_string(&settings).unwrap(), data);
+        }
+        super::prepare_compass(&base, &root);
+        assert_eq!(
+            fs::read_to_string(&settings).unwrap(),
+            data.replace("[]", r#"["gdgfboeebmbhjbnalhbmfbnalfjmmojl"]"#)
+        );
+    }
+
+    #[cfg(not(feature = "fjord-preview"))]
+    #[test]
+    fn standard_preset_and_toolbar_recovery_keep_the_same_browser() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        std::fs::create_dir(root.join("Navigation")).unwrap();
+        std::fs::write(root.join("Navigation/Local State"), "{}").unwrap();
+        std::fs::write(root.join("performance.txt"), "standard").unwrap();
+        for styled in [true, false] {
+            let cmd = super::browser_command_with_toolbar(root, root, styled);
+            assert_eq!(cmd.get_program(), root.join(super::engine::COMPAT));
+            assert_eq!(
+                cmd.get_args()
+                    .any(|a| a == "--enable-features=InitialWebUI,WebUIToolbar"),
+                styled
+            );
+            assert_eq!(
+                cmd.get_args()
+                    .any(|a| a.to_string_lossy().contains("fjord-theme")),
+                styled
             );
         }
     }

@@ -4,7 +4,7 @@ param(
     [string] $SourceDir,
     [string] $OutputDir,
     [ValidatePattern('^(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){2}$')]
-    [string] $Version = '1.0.2',
+    [string] $Version = '1.0.3',
     [switch] $Fast
 )
 $ErrorActionPreference = 'Stop'
@@ -58,6 +58,9 @@ if (!$worker.Contains("const nativeHost='fr.sillage.browser'") -or $worker.Conta
     throw 'Stable native host required.'
 }
 if ($manifest.version_name -ne $Version -or (Get-Item -LiteralPath (Join-Path $source 'RustChrome.exe')).VersionInfo.ProductVersion -ne $Version) { throw 'Inconsistent RustChrome version.' }
+$theme = 'fjord-theme\manifest.json'
+if ((Get-FileHash -LiteralPath (Join-Path $source $theme)).Hash -cne
+    (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot "..\$theme")).Hash) { throw 'Unexpected Fjord theme.' }
 & node.exe "$PSScriptRoot\..\tools\check-release-paths.cjs" "$source\RustChrome.exe"
 if ($LASTEXITCODE) { throw 'Launcher failed the release path check.' }
 
@@ -73,7 +76,7 @@ $bytes = 0L
 $lastDirectory = $null
 foreach ($file in $files) {
     $relative = $file.FullName.Substring($source.Length+1)
-    if ($relative -notmatch '^(?:(?:engine|extension|Transfert-Chrome)(?:\\|$)|RustChrome\.exe$|LIRE-MOI\.txt$|Licences-Rust\.txt$|LICENCE-APPLICATION\.txt$)' -or
+    if ($relative -notmatch '^(?:(?:engine|extension|Transfert-Chrome)(?:\\|$)|fjord-theme(?:\\manifest\.json)?$|RustChrome\.exe$|LIRE-MOI\.txt$|Licences-Rust\.txt$|LICENCE-APPLICATION\.txt$)' -or
         $relative -match '(^|\\)(?:backup|sauvegarde)[^\\]*(\\|$)' -or
         ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $relative -match '[$"\r\n]' -or
         $relative -match '(^|\\)(\.git|\.env(\..*)?|\.cache|User Data|Local State|Cookies|Login Data|native\.json|Uninstall\.exe|(?:Sillage|RustChrome)Update\.exe|Sillage\.exe|chrome\.exe)($|\\)' -or

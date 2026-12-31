@@ -151,7 +151,7 @@ function applyTiles(dir, verifyOnly) {
   }
 }
 
-function apply(bundle, verifyOnly, nativeOutput, nativePin) {
+function apply(bundle, verifyOnly, nativeOutput, nativePin, compatToolbar = false) {
   const dir = path.join(bundle, 'engine/Chrome-bin/159.0.8154.113');
   const ico = fs.readFileSync(path.join(bundle, 'extension/RustChrome.ico'));
   const icons = new Map();
@@ -173,6 +173,9 @@ function apply(bundle, verifyOnly, nativeOutput, nativePin) {
       }
     }
     const {header, entries} = parse(original);
+    if (compatToolbar && file === 'resources.pak') {
+      require('./identity/compat-toolbar.cjs')(entries, verifyOnly);
+    }
     for (const [id, size] of Object.entries(logos)) {
       const image = entries.get(Number(id));
       assert.equal(image.readUInt32BE(16), size);
@@ -203,6 +206,7 @@ if (require.main === module) {
   const verifyOnly = process.argv[3] === '--verify';
   const pin = process.argv[3] === '--fjord' ? require('../engine-fjord.json') : null;
   if (!verifyOnly) assertStaging(bundle);
-  apply(bundle, verifyOnly, null, pin);
-  if (!verifyOnly) apply(bundle, true);
+  const compat = process.argv.includes('--compat');
+  apply(bundle, verifyOnly, null, pin, compat);
+  if (!verifyOnly) apply(bundle, true, null, null, compat);
 }

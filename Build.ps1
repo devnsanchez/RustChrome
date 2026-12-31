@@ -39,6 +39,8 @@ try {
     $null=New-Item -ItemType Directory -Path "$temp\engine" -Force
     Copy-Item -LiteralPath "$targetDir\release\rustchrome.exe" -Destination "$temp\RustChrome.exe"
     Copy-Item -LiteralPath extension -Destination "$temp\extension" -Recurse
+    $null=New-Item -ItemType Directory -Path "$temp\fjord-theme"
+    Copy-Item -LiteralPath fjord-theme/manifest.json -Destination "$temp\fjord-theme"
     # One stable launcher, extension and host. Never run the preview's
     # host rewrite against a stable package. Keep the 1.0.1 path for accounts.
     foreach ($engine in @($native, $archive)) {

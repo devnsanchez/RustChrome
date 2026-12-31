@@ -3,22 +3,24 @@ param([string] $Launcher)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $build = Join-Path $PSScriptRoot 'Build-Setup.ps1'
-$root = Join-Path $PSScriptRoot '.cache\test packaging RustChrome 1.0.2'
+$root = Join-Path $PSScriptRoot '.cache\test packaging RustChrome 1.0.3'
 $source = Join-Path $root 'Bundle'
 $null = New-Item -ItemType Directory -Force -Path "$source\engine\Chrome-bin", "$source\extension\licenses", "$source\Transfert-Chrome"
 $binary = @('..\dist\RustChrome\RustChrome.exe','..\.cache\gnu\release\rustchrome.exe','..\target\release\rustchrome.exe') |
     ForEach-Object {Join-Path $PSScriptRoot $_} |
-    Where-Object {(Test-Path -LiteralPath $_) -and (Get-Item -LiteralPath $_).VersionInfo.ProductVersion -eq '1.0.2'} |
+    Where-Object {(Test-Path -LiteralPath $_) -and (Get-Item -LiteralPath $_).VersionInfo.ProductVersion -eq '1.0.3'} |
     Select-Object -First 1
 if ($Launcher) { $binary = (Resolve-Path -LiteralPath $Launcher).Path }
-if (!$binary) {throw 'Build RustChrome 1.0.2 first.'}
+if (!$binary) {throw 'Build RustChrome 1.0.3 first.'}
 Copy-Item -LiteralPath $binary -Destination "$source\RustChrome.exe" -Force
+$null = New-Item -ItemType Directory -Force -Path "$source\fjord-theme"
+Copy-Item -LiteralPath "$PSScriptRoot\..\fjord-theme\manifest.json" -Destination "$source\fjord-theme" -Force
 Copy-Item -LiteralPath $binary -Destination "$source\engine\Chrome-bin\RustChrome.exe" -Force
 $null = New-Item -ItemType Directory -Force -Path "$source\engine\Fjord\Chrome-bin"
 Copy-Item -LiteralPath $binary -Destination "$source\engine\Fjord\Chrome-bin\RustChrome.exe" -Force
 Set-Content -LiteralPath "$source\extension\worker.js" -Value "const nativeHost='fr.rustchrome.fjord'" -Encoding ASCII
 Set-Content -LiteralPath "$source\extension\licenses\engine.txt" -Value 'fixture' -Encoding ASCII
-Set-Content -LiteralPath "$source\extension\manifest.json" -Value '{"manifest_version":3,"name":"RustChrome","version_name":"1.0.2"}' -Encoding ASCII
+Set-Content -LiteralPath "$source\extension\manifest.json" -Value '{"manifest_version":3,"name":"RustChrome","version_name":"1.0.3"}' -Encoding ASCII
 Set-Content -LiteralPath "$source\extension\google.js" -Value '// fixture' -Encoding ASCII
 Set-Content -LiteralPath "$source\Transfert-Chrome\manifest.json" -Value '{"manifest_version":3}' -Encoding ASCII
 Set-Content -LiteralPath "$source\extension\new tab.html" -Value 'test' -Encoding ASCII
@@ -46,7 +48,7 @@ Set-Content -LiteralPath "$source\extension\worker.js" -Value "const nativeHost=
 $result = & $build -SourceDir $source -OutputDir $root -Fast
 if ($result.SHA256 -ne (Get-FileHash -LiteralPath $result.Installer).Hash) { throw 'Incorrect hash' }
 $metadata = [Diagnostics.FileVersionInfo]::GetVersionInfo($result.Installer)
-if ($metadata.ProductName -ne 'RustChrome' -or $metadata.ProductVersion -ne '1.0.2') { throw 'Bad assembly identity' }
+if ($metadata.ProductName -ne 'RustChrome' -or $metadata.ProductVersion -ne '1.0.3') { throw 'Bad assembly identity' }
 $cleanup = Get-Content -LiteralPath (Join-Path $PSScriptRoot '.cache\uninstall-files.nsh') -Raw
 if (-not $cleanup.Contains('Delete "$INSTDIR\LICENCE-APPLICATION.txt"')) { throw 'License cleanup missing.' }
 if (-not $cleanup.Contains('Delete "$INSTDIR\extension\new tab.html"') -or $cleanup -match '[*?]|RMDir /r') {

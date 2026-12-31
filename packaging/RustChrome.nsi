@@ -274,6 +274,8 @@ Section "Uninstall"
   DeleteRegKey HKCU "${UNKEY}"
   Delete "$SMPROGRAMS\RustChrome.lnk"
   Delete "$DESKTOP\RustChrome.lnk"
+  ; Chromium creates this cache alongside the bundled color theme.
+  Delete "$INSTDIR\fjord-theme\Cached Theme.pak"
   !include ".cache\uninstall-files.nsh"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "RustChrome · Fjord",
+  "version": "1.0.3",
+  "theme": {
+    "colors": {
+      "frame": [9, 21, 38],
+      "frame_inactive": [16, 34, 55],
+      "toolbar": [25, 46, 69],
+      "toolbar_button_icon": [216, 236, 255],
+      "tab_text": [239, 246, 255],
+      "tab_background_text": [181, 204, 226],
+      "tab_background_text_inactive": [181, 204, 226],
+      "bookmark_text": [216, 236, 255],
+      "omnibox_text": [239, 246, 255],
+      "omnibox_background": [11, 27, 45],
+      "ntp_background": [9, 21, 38],
+      "ntp_text": [239, 246, 255],
+      "ntp_link": [118, 216, 255]
+    }
+  }
+}
