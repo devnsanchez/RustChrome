@@ -1,13 +1,12 @@
 'use strict';
-// Local, uninstalled build only. A vendor archive must still pass Build.ps1.
+// Validate the local GRIT map before staging a preview or pinning a release.
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const {brandNativeBuild} = require('../engine-logos.cjs');
 
-const [bundle, output] = process.argv.slice(2).map(p=>path.resolve(p));
-assert.equal(path.dirname(bundle), path.resolve(__dirname, '../../.cache'));
-assert.match(path.basename(bundle), /^bundle-[a-f0-9]{32}$/);
+const pin = process.argv[2] === '--pin';
+const output = path.resolve(process.argv[3]);
 assert.equal(path.basename(path.resolve(output, '../../..')), 'RustChromeFjord');
 
 function resources(file, expected) {
@@ -38,6 +37,26 @@ for (const language of ['fr','en-US']) {
     9213:'S_WEBUI_OMNIBOX_PLACEHOLDER_TEXT', 33399:'S_VERSION_UI_LICENSE'
   });
 }
+if (pin) {
+  const {createHash} = require('node:crypto');
+  const readArgs = f=>fs.readFileSync(path.join(f,'args.gn'),'utf8').replace(/\r/g,'').trim();
+  assert.equal(readArgs(output),readArgs(__dirname),'Unexpected native build arguments');
+  const packs = {};
+  for (const file of ['chrome_100_percent.pak','chrome_200_percent.pak','resources.pak']) {
+    packs[file] = createHash('sha256').update(fs.readFileSync(path.join(output,file))).digest('hex');
+  }
+  const hash = createHash('sha256');
+  const archive = fs.createReadStream(process.argv[4]);
+  archive.on('data',data=>hash.update(data));
+  archive.on('end',()=>console.log(JSON.stringify({
+    version:'159.0.8154.113', revision:'d5259508ce2741a8a95a777bc5322901f84ffbf2',
+    sha256:hash.digest('hex'), packs
+  },null,2)));
+  return;
+}
+const bundle = path.resolve(process.argv[2]);
+assert.equal(path.dirname(bundle), path.resolve(__dirname, '../../.cache'));
+assert.match(path.basename(bundle), /^bundle-[a-f0-9]{32}$/);
 const worker = path.join(bundle, 'extension/worker.js');
 const source = fs.readFileSync(worker, 'utf8');
 assert.equal(source.split('fr.sillage.browser').length, 2);
