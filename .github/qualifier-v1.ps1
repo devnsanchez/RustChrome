@@ -1,11 +1,11 @@
 #requires -Version 7.4
 # Appeler une fois par job GitHub hébergé windows-2025, sans jeton dans le step.
-# Un job neuf et un autre avec la précédente version publique pour chaque produit.
+# Installation neuve, mise à niveau standard et mise à niveau sous Programs\Sillage.
 # Les deux fichiers sont déjà téléchargés. Aucun client ni désinstalleur n'est lancé.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidateSet('sillage')][string]$App,
-    [Parameter(Mandatory)][ValidateSet('fresh','upgrade')][string]$Mode,
+    [Parameter(Mandatory)][ValidateSet('fresh','upgrade','legacy')][string]$Mode,
     [Parameter(Mandatory)][string]$Package,
     [Parameter(Mandatory)][string]$Sha256,
     [Parameter(Mandatory)][string]$Version,
@@ -30,21 +30,22 @@ if (!$IsWindows -or ![Environment]::Is64BitProcess -or
 # Ne jamais laisser un chemin ou un condensat de workflow choisir à lui seul un EXE.
 $case = @{
     Name='RustChrome'; Binary='RustChrome.exe'; Data='Sillage'; Arp='Sillage'
-    Old='1.0.0'; Baseline='b3590d1dfbb48c5219079cb500591e8d66e8e8aaae1826922e4d3f0e7641f650'
-    OldExe='39062caa34d548c7d3718fb82a89dfac3c8c69756823a948674ae97478bb681f'
-    Setup='2d223749d598c9c3be52c706a23120e97e39d3d9ebde5861ad6364031bb4b504'
-    Exe='aa8908755440b8e14c99bb3d15ced5bc51725733bfa74bec33177354e92bf4f0'
+    Old='1.0.1'; Baseline='2d223749d598c9c3be52c706a23120e97e39d3d9ebde5861ad6364031bb4b504'
+    OldExe='aa8908755440b8e14c99bb3d15ced5bc51725733bfa74bec33177354e92bf4f0'
+    OldEngine='cc2aacad787915236ddf0ee409cd5579b33790008244d926597948d5d54d673b'
+    Setup='5e29c6bacf97eb86e2ed0b8f0799bc24842d94e3b3bca6048338eaf7ca8efb92'
+    Exe='750e3b311efed3206893d49da14cddae071ea66fce1458436a34c4dcaff6835f'
 }
-$upgrade = $Mode -eq 'upgrade'
+$upgrade = $Mode -cin 'upgrade','legacy'
 $msi = $case.ContainsKey('Upgrade')
-if ($Version -cne '1.0.1' -or $Sha256 -cne $case.Setup -or
+if ($Version -cne '1.0.2' -or $Sha256 -cne $case.Setup -or
     $case.Setup -cnotmatch '^[0-9a-f]{64}\z' -or $case.Exe -cnotmatch '^[0-9a-f]{64}\z' -or
     $env:REVISION -cnotmatch '^[0-9a-f]{40}\z' -or
-    $Package -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.1-x64.exe')) {
+    $Package -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.2-x64.exe')) {
     throw 'Version ou empreinte hors du périmètre validé.'
 }
 if ($upgrade) {
-    if ($PreviousPackage -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.0-x64.exe') -or
+    if ($PreviousPackage -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.1-x64.exe') -or
         $PreviousVersion -cne $case.Old -or $PreviousSha256 -cne $case.Baseline) {
         throw 'Référence publique antérieure incorrecte.'
     }
@@ -80,17 +81,23 @@ function Open-PinnedPackage([string]$Path, [string]$Digest) {
 
 $local = [Environment]::GetFolderPath('LocalApplicationData')
 if (!$local -or $local -ne $env:LOCALAPPDATA) { throw 'Environnement de test incorrect.' }
-$directory = Join-Path $local "Programs\$($case.Name)"
+$standardDir = Join-Path $local "Programs\$($case.Name)"
+$legacyDir = Join-Path $local 'Programs\Sillage'
+$directory = if ($Mode -ceq 'legacy') { $legacyDir } else { $standardDir }
+$otherDir = if ($Mode -ceq 'legacy') { $standardDir } else { $legacyDir }
 $binary = Join-Path $directory $case.Binary
 $dataDir = Join-Path $local $case.Data
+$previewDir = Join-Path $local 'RustChromeFjordPreview'
+$manifestPath = Join-Path $directory 'extension\manifest.json'
+$enginePath = Join-Path $directory 'engine\Chrome-bin\159.0.8154.113\chrome.dll'
+$fjordPath = Join-Path $directory 'engine\Fjord\Chrome-bin\159.0.8154.113\chrome.dll'
 $uninstall = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
 $registry = Join-Path $uninstall $case.Arp
 $linkName = "$($case.Name).lnk"
 $links = @(Join-Path ([Environment]::GetFolderPath('Programs')) $linkName)
-$empty = @($directory, $dataDir, $registry)
+$empty = @($standardDir, $legacyDir, $dataDir, $previewDir, $registry)
 if ($App -eq 'sillage') {
     $links += Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'RustChrome.lnk'
-    $empty += Join-Path $local 'Programs\Sillage'
 }
 foreach ($path in ($empty + $links)) {
     if (Test-Path -LiteralPath $path) { throw 'État initial non vierge.' }
@@ -169,11 +176,35 @@ try {
     $null = Register-CimIndicationEvent -SourceIdentifier $watch -Query "SELECT * FROM Win32_ProcessStartTrace WHERE ProcessName='$($case.Binary)'"
     $subscribed = $true
     if ($upgrade) {
+        if ($Mode -ceq 'legacy') {
+            # La clé est absente sur cette machine vierge. Reproduire le chemin
+            # d'une ancienne installation pour les deux installateurs successifs.
+            $null = New-Item -Path $registry -Force
+            $null = New-ItemProperty -LiteralPath $registry -Name InstallLocation -Value $legacyDir -PropertyType String
+        }
         $previousKey = Install-CheckedPackage $old $PreviousVersion $case.OldExe
+        Assert-PlainPath $manifestPath
+        Assert-PlainPath $enginePath
+        $previousManifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8 | ConvertFrom-Json
+        if (!$previousManifest.key -or $previousManifest.version_name -cne $PreviousVersion -or
+            (Get-FileHash -LiteralPath $enginePath).Hash -ne $case.OldEngine) {
+            throw 'Moteur ou extension de référence incorrect.'
+        }
         [void][IO.Directory]::CreateDirectory($dataDir)
         Assert-PlainPath $dataDir
-        $profileFiles = @('profil-fictif.json', 'Navigation\Default\Preferences',
-                          'Navigation\Default\Bookmarks')
+        # Témoins inertes de conservation des fichiers. Les essais du moteur
+        # avec une vraie base de cookies fictifs sont dans identity-upgrade.cjs.
+        $id = [guid]::NewGuid().ToString()
+        $profileFiles = @('native.json', 'Navigation\Local State',
+                          "Espaces\$id.bin", "Coffre\$id-passwords.dpapi",
+                          "sillage-cloud\google-$id.dpapi", "sillage-cloud\microsoft-$id.dpapi")
+        foreach ($profileName in 'Default','Profile 1') {
+            foreach ($file in 'Preferences','Secure Preferences','Bookmarks','Network\Cookies',
+                      'Login Data','Web Data','Sessions\Session_123456789','Local Storage\leveldb\000003.log',
+                      'Local Extension Settings\gdgfboeebmbhjbnalhbmfbnalfjmmojl\000003.log') {
+                $profileFiles += "Navigation\$profileName\$file"
+            }
+        }
         $markers = @{}
         foreach ($name in $profileFiles) {
             $marker = Join-Path $dataDir $name
@@ -188,12 +219,43 @@ try {
         }
     }
     $currentKey = Install-CheckedPackage $next $Version $case.Exe
-    $manifestPath = Join-Path $directory 'extension\manifest.json'
+    if ((Test-Path -LiteralPath $otherDir) -or (Test-Path -LiteralPath $previewDir)) {
+        throw 'Dossier de programme ou de profil parallèle détecté.'
+    }
+    # Les deux moteurs sont obligatoires, y compris pour une installation neuve.
+    # Le chemin et la DLL Hibbiki de 1.0.1 restent inchangés pour les comptes
+    # Chromium. Le second moteur doit bien embarquer une autre DLL.
+    $launchers = @()
+    foreach ($engine in $enginePath, $fjordPath) {
+        Assert-PlainPath $engine
+        $launcher = Join-Path (Split-Path (Split-Path $engine -Parent) -Parent) 'RustChrome.exe'
+        Assert-PlainPath $launcher
+        $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($launcher)
+        if ($info.ProductName -cne $case.Name -or $info.ProductVersion -cne '159.0.8154.113') {
+            throw 'Identité du moteur incorrecte.'
+        }
+        $launchers += (Get-FileHash -LiteralPath $launcher).Hash
+    }
+    $engineDigest = (Get-FileHash -LiteralPath $enginePath).Hash
+    $fjordDigest = (Get-FileHash -LiteralPath $fjordPath).Hash
+    if ($engineDigest -ne $case.OldEngine -or $fjordDigest -eq $engineDigest -or $launchers[0] -eq $launchers[1]) {
+        throw 'Les moteurs Hibbiki et Fjord attendus ne sont pas tous les deux installés.'
+    }
+    Write-Host "Hibbiki chrome.dll SHA256 $engineDigest / Fjord chrome.dll SHA256 $fjordDigest"
     Assert-PlainPath $manifestPath
     $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8 | ConvertFrom-Json
     if ($manifest.name -cne $case.Name -or $manifest.version_name -cne $Version -or
+        !$manifest.key -or ($upgrade -and $manifest.key -cne $previousManifest.key) -or
+        $manifest.background.service_worker -cne "worker-$Version.0.js" -or
         $manifest.version -cne "$Version.0" -or $manifest.chrome_url_overrides.newtab -cne 'index.html') {
         throw 'Extension installée incorrecte.'
+    }
+    Assert-PlainPath (Join-Path $directory "extension\$($manifest.background.service_worker)")
+    $workerPath = Join-Path $directory 'extension\worker.js'
+    Assert-PlainPath $workerPath
+    $worker = Get-Content -LiteralPath $workerPath -Raw -Encoding utf8
+    if (!$worker.Contains("const nativeHost='fr.sillage.browser'") -or $worker.Contains('fr.rustchrome.fjord')) {
+        throw 'Hôte de messagerie stable incorrect.'
     }
     foreach ($size in 16,32,48,128) {
         $icon = "compass-$size.png"
@@ -212,7 +274,7 @@ try {
             Assert-PlainPath $marker
             if ((Get-FileHash -LiteralPath $marker).Hash -ne $markers[$marker]) { throw 'Profil fictif altéré.' }
         }
-        Write-Host "Mise à niveau depuis $PreviousVersion, témoins du profil conservés."
+        Write-Host "Mise à niveau depuis $PreviousVersion, $($markers.Count) témoins conservés sur deux profils."
     }
     Start-Sleep -Seconds 2
     Assert-Closed
