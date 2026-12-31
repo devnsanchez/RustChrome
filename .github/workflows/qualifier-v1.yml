@@ -1,14 +1,14 @@
-name: Qualification Windows de RustChrome 1.0.2
+name: Qualification Windows de RustChrome 1.0.3
 
 on:
   workflow_dispatch:
     inputs:
       source_revision:
-        description: Révision complète de la 1.0.2 avant le commit de qualification
+        description: Révision complète de la 1.0.3 avant le commit de qualification
         required: true
         type: string
       verified_sha256:
-        description: SHA-256 du paquet 1.0.2 contrôlé avant les essais
+        description: SHA-256 du paquet 1.0.3 contrôlé avant les essais
         required: true
         type: string
 
@@ -32,7 +32,7 @@ jobs:
     env:
       MODE: ${{ matrix.mode }}
       EXPECTED: ${{ inputs.verified_sha256 }}
-      CANDIDATE: 'RustChrome-Setup-1.0.2-x64.exe'
+      CANDIDATE: 'RustChrome-Setup-1.0.3-x64.exe'
       REVISION: ${{ inputs.source_revision }}
     steps:
       - name: Vérifier les sources et le banc sans identifiants
@@ -72,21 +72,21 @@ jobs:
           if ($LASTEXITCODE -or (Get-Item -LiteralPath $file).Length -ne $asset[0].size -or
               (Get-FileHash -LiteralPath $file).Hash -ne $env:EXPECTED) { throw 'Fichier altéré.' }
           Write-Host "Révision $env:REVISION / brouillon $($draft[0].id) / fichier $($asset[0].id) / SHA-256 $env:EXPECTED"
-      - name: Contrôler les profils, les raccourcis, le lanceur et les moteurs Hibbiki et Fjord
+      - name: Contrôler les profils, les raccourcis, le lanceur, les deux moteurs et le thème Fjord
         run: |
           $ErrorActionPreference = 'Stop'
           $params = @{
             App = 'sillage'
             Mode = $env:MODE
             Package = Join-Path $env:RUNNER_TEMP $env:CANDIDATE
-            Version = '1.0.2'
+            Version = '1.0.3'
             Sha256 = $env:EXPECTED
           }
           if ($env:MODE -cin 'upgrade','legacy') {
-            $params.PreviousPackage = Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.1-x64.exe'
-            $params.PreviousVersion = '1.0.1'
-            $params.PreviousSha256 = '2d223749d598c9c3be52c706a23120e97e39d3d9ebde5861ad6364031bb4b504'
+            $params.PreviousPackage = Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.2-x64.exe'
+            $params.PreviousVersion = '1.0.2'
+            $params.PreviousSha256 = '5e29c6bacf97eb86e2ed0b8f0799bc24842d94e3b3bca6048338eaf7ca8efb92'
             if (Test-Path -LiteralPath $params.PreviousPackage) { throw 'Destination occupée.' }
-            Invoke-WebRequest -Uri 'https://github.com/devnsanchez/RustChrome/releases/download/windows-27f43cab4821abfc2d0e88bb0d8696bf163befa2/RustChrome-Setup-1.0.1-x64.exe' -OutFile $params.PreviousPackage -MaximumRetryCount 2
+            Invoke-WebRequest -Uri 'https://github.com/devnsanchez/RustChrome/releases/download/windows-9f05ba99ff24807fda5a5fa94dc9bc570874e097/RustChrome-Setup-1.0.2-x64.exe' -OutFile $params.PreviousPackage -MaximumRetryCount 2
           }
           & ./.github/qualifier-v1.ps1 @params

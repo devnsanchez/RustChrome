@@ -30,22 +30,25 @@ if (!$IsWindows -or ![Environment]::Is64BitProcess -or
 # Ne jamais laisser un chemin ou un condensat de workflow choisir à lui seul un EXE.
 $case = @{
     Name='RustChrome'; Binary='RustChrome.exe'; Data='Sillage'; Arp='Sillage'
-    Old='1.0.1'; Baseline='2d223749d598c9c3be52c706a23120e97e39d3d9ebde5861ad6364031bb4b504'
-    OldExe='aa8908755440b8e14c99bb3d15ced5bc51725733bfa74bec33177354e92bf4f0'
+    Old='1.0.2'; Baseline='5e29c6bacf97eb86e2ed0b8f0799bc24842d94e3b3bca6048338eaf7ca8efb92'
+    OldExe='750e3b311efed3206893d49da14cddae071ea66fce1458436a34c4dcaff6835f'
     OldEngine='cc2aacad787915236ddf0ee409cd5579b33790008244d926597948d5d54d673b'
-    Setup='5e29c6bacf97eb86e2ed0b8f0799bc24842d94e3b3bca6048338eaf7ca8efb92'
-    Exe='750e3b311efed3206893d49da14cddae071ea66fce1458436a34c4dcaff6835f'
+    OldFjord='e3349d6e32ba938a08396407384a00263cc7baf98b9a6657bf523163e11836e3'
+    Setup='22ab9149c218627af2a6774c02b06adadbe814f44a79df57be4693d3aba75d47'
+    Exe='5ec9a1e5c81850574f18e192b78648e4cbc40783171863b3aad8967fdc31470d'
+    Toolbar='72964b0981f4b201af585017fb4b0a16a96b46481550c9b7e4a799079b5e9ce9'
+    Theme='39c7389e873b29ce701e3623979867ab2205b6ffc56945bff5a7fafd319fb49e'
 }
 $upgrade = $Mode -cin 'upgrade','legacy'
 $msi = $case.ContainsKey('Upgrade')
-if ($Version -cne '1.0.2' -or $Sha256 -cne $case.Setup -or
+if ($Version -cne '1.0.3' -or $Sha256 -cne $case.Setup -or
     $case.Setup -cnotmatch '^[0-9a-f]{64}\z' -or $case.Exe -cnotmatch '^[0-9a-f]{64}\z' -or
     $env:REVISION -cnotmatch '^[0-9a-f]{40}\z' -or
-    $Package -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.2-x64.exe')) {
+    $Package -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.3-x64.exe')) {
     throw 'Version ou empreinte hors du périmètre validé.'
 }
 if ($upgrade) {
-    if ($PreviousPackage -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.1-x64.exe') -or
+    if ($PreviousPackage -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.2-x64.exe') -or
         $PreviousVersion -cne $case.Old -or $PreviousSha256 -cne $case.Baseline) {
         throw 'Référence publique antérieure incorrecte.'
     }
@@ -185,8 +188,10 @@ try {
         $previousKey = Install-CheckedPackage $old $PreviousVersion $case.OldExe
         Assert-PlainPath $manifestPath
         Assert-PlainPath $enginePath
+        Assert-PlainPath $fjordPath
         $previousManifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8 | ConvertFrom-Json
         if (!$previousManifest.key -or $previousManifest.version_name -cne $PreviousVersion -or
+            (Get-FileHash -LiteralPath $fjordPath).Hash -ne $case.OldFjord -or
             (Get-FileHash -LiteralPath $enginePath).Hash -ne $case.OldEngine) {
             throw 'Moteur ou extension de référence incorrect.'
         }
@@ -223,7 +228,7 @@ try {
         throw 'Dossier de programme ou de profil parallèle détecté.'
     }
     # Les deux moteurs sont obligatoires, y compris pour une installation neuve.
-    # Le chemin et la DLL Hibbiki de 1.0.1 restent inchangés pour les comptes
+    # Le chemin et la DLL Hibbiki de 1.0.2 restent inchangés pour les comptes
     # Chromium. Le second moteur doit bien embarquer une autre DLL.
     $launchers = @()
     foreach ($engine in $enginePath, $fjordPath) {
@@ -238,10 +243,22 @@ try {
     }
     $engineDigest = (Get-FileHash -LiteralPath $enginePath).Hash
     $fjordDigest = (Get-FileHash -LiteralPath $fjordPath).Hash
-    if ($engineDigest -ne $case.OldEngine -or $fjordDigest -eq $engineDigest -or $launchers[0] -eq $launchers[1]) {
+    if ($engineDigest -ne $case.OldEngine -or $fjordDigest -ne $case.OldFjord -or $launchers[0] -eq $launchers[1]) {
         throw 'Les moteurs Hibbiki et Fjord attendus ne sont pas tous les deux installés.'
     }
     Write-Host "Hibbiki chrome.dll SHA256 $engineDigest / Fjord chrome.dll SHA256 $fjordDigest"
+    $themePath = Join-Path $directory 'fjord-theme\manifest.json'
+    Assert-PlainPath $themePath
+    $toolbarPath = Join-Path (Split-Path $enginePath -Parent) 'resources.pak'
+    Assert-PlainPath $toolbarPath
+    if ((Get-FileHash -LiteralPath $themePath).Hash -ne $case.Theme -or
+        (Get-FileHash -LiteralPath $toolbarPath).Hash -ne $case.Toolbar) {
+        throw "Empreinte du thème ou de la barre d’outils incorrecte."
+    }
+    $theme = Get-Content -LiteralPath $themePath -Raw -Encoding utf8 | ConvertFrom-Json
+    if (!$theme.theme -or !$theme.name -or !$theme.version) {
+        throw 'Thème Fjord du mode de compatibilité incorrect.'
+    }
     Assert-PlainPath $manifestPath
     $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8 | ConvertFrom-Json
     if ($manifest.name -cne $case.Name -or $manifest.version_name -cne $Version -or
