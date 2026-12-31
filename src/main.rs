@@ -9,7 +9,9 @@ mod rustpilot;
 mod sillage_channel;
 mod sync;
 mod tray;
+#[cfg(not(feature = "fjord-preview"))]
 mod updates;
+#[cfg(not(feature = "fjord-preview"))]
 mod window_theme;
 mod windows_options;
 
@@ -27,7 +29,19 @@ use winreg::{
 };
 
 const ORIGIN: &str = "chrome-extension://gdgfboeebmbhjbnalhbmfbnalfjmmojl/";
-const NATIVE_NAME: &str = "fr.sillage.browser";
+const STABLE_NATIVE_NAME: &str = "fr.sillage.browser";
+#[cfg(not(feature = "fjord-preview"))]
+const NATIVE_NAME: &str = STABLE_NATIVE_NAME;
+#[cfg(feature = "fjord-preview")]
+const NATIVE_NAME: &str = "fr.rustchrome.fjord";
+
+// Keep the installed browser's existing data, including its encrypted vault.
+// The preview has its own Chromium profiles, host manifest and Rust storage.
+const DATA_DIRECTORY: &str = if cfg!(feature = "fjord-preview") {
+    "RustChromeFjordPreview"
+} else {
+    "Sillage"
+};
 
 fn app_home() -> io::Result<PathBuf> {
     let exe = env::current_exe()?;
@@ -39,6 +53,7 @@ fn app_home() -> io::Result<PathBuf> {
     }
     // Find a local development checkout at runtime. Never embed the developer's
     // absolute project path in an executable distributed to other machines.
+    #[cfg(not(feature = "fjord-preview"))]
     if let Some(target) = here.parent()
         && target.ends_with("target")
         && let Some(dev) = target.parent()
@@ -52,7 +67,24 @@ fn app_home() -> io::Result<PathBuf> {
     ))
 }
 
+#[cfg(feature = "fjord-preview")]
+fn check_preview_worker(base: &Path) -> io::Result<()> {
+    // A copy of the stable extension would contact the user's installed host
+    // even with a separate --user-data-dir. Fail before registering or opening.
+    let worker = fs::read_to_string(base.join("extension/worker.js"))?;
+    if !worker.contains(&format!("const nativeHost='{NATIVE_NAME}'"))
+        || worker.contains(STABLE_NATIVE_NAME)
+    {
+        return Err(io::Error::other(
+            "L’extension de prévisualisation RustChrome Fjord est absente ou incompatible.",
+        ));
+    }
+    Ok(())
+}
+
 fn register(root: &Path) -> io::Result<()> {
+    #[cfg(feature = "fjord-preview")]
+    check_preview_worker(&app_home()?)?;
     let path = root.join("native.json");
     let manifest = serde_json::to_vec_pretty(
         &json!({"name":NATIVE_NAME, "description":"RustChrome", "type":"stdio","path":env::current_exe()?,"allowed_origins":[ORIGIN]}),
@@ -109,7 +141,7 @@ fn start_browser(root: &Path, arg: Option<&str>) -> io::Result<()> {
     }
     // Native messaging, registration, guest requests and URL handlers must
     // never start a second update check.
-    #[cfg(not(test))]
+    #[cfg(not(any(test, feature = "fjord-preview")))]
     if arg.is_none() {
         updates::check_on_startup();
     }
@@ -120,28 +152,51 @@ fn start_browser(root: &Path, arg: Option<&str>) -> io::Result<()> {
             tray::Action::Quit => break,
         }
     }
-    let updater = app_home()?.join("RustChromeUpdate.exe");
-    if updater.is_file() && arg.is_none() {
-        let _ = Command::new(updater).spawn();
+    #[cfg(not(feature = "fjord-preview"))]
+    {
+        let updater = app_home()?.join("RustChromeUpdate.exe");
+        if updater.is_file() && arg.is_none() {
+            let _ = Command::new(updater).spawn();
+        }
     }
     Ok(())
 }
 
 fn spawn_browser(root: &Path, arg: Option<&str>, restore: bool) -> io::Result<std::process::Child> {
     let base = app_home()?;
-    let bin = base.join("engine/Chrome-bin/RustChrome.exe");
-    if !bin.exists() {
+    let mut launch = browser_command(&base, root);
+    if !Path::new(launch.get_program()).exists() {
         return Err(io::Error::other(
             "Relancez le programme d’installation de RustChrome pour restaurer le moteur manquant.",
         ));
     }
     register(root)?;
-    let mut launch = Command::new(bin);
+    append_target(&mut launch, arg, restore)?;
+    #[cfg(feature = "fjord-preview")]
+    {
+        launch.spawn()
+    }
+    #[cfg(not(feature = "fjord-preview"))]
+    {
+        let theme = window_theme::initial_color(root, arg);
+        if let Some(color) = theme {
+            launch.arg(color);
+        }
+        let child = launch.spawn()?;
+        if theme.is_some() {
+            window_theme::mark_requested(root);
+        }
+        Ok(child)
+    }
+}
+
+fn browser_command(base: &Path, root: &Path) -> Command {
+    let mut launch = Command::new(base.join("engine/Chrome-bin/RustChrome.exe"));
     launch
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
-        .current_dir(&base)
+        .current_dir(base)
         .arg(format!(
             "--user-data-dir={}",
             root.join("Navigation").display()
@@ -150,23 +205,14 @@ fn spawn_browser(root: &Path, arg: Option<&str>, restore: bool) -> io::Result<st
             "--load-extension={}",
             base.join("extension").display()
         ))
-        .args([
-            "--no-first-run",
-            "--no-default-browser-check",
-            "--lang=fr",
-            "--class=RustChrome",
-        ]);
+        .args(["--no-first-run", "--no-default-browser-check", "--lang=fr"])
+        .arg(if cfg!(feature = "fjord-preview") {
+            "--class=RustChromeFjordPreview"
+        } else {
+            "--class=RustChrome"
+        });
     launch.args(performance::flags(root));
-    append_target(&mut launch, arg, restore)?;
-    let theme = window_theme::initial_color(root, arg);
-    if let Some(color) = theme {
-        launch.arg(color);
-    }
-    let child = launch.spawn()?;
-    if theme.is_some() {
-        window_theme::mark_requested(root);
-    }
-    Ok(child)
+    launch
 }
 
 fn append_target(launch: &mut Command, arg: Option<&str>, restore: bool) -> io::Result<()> {
@@ -199,6 +245,7 @@ fn append_target(launch: &mut Command, arg: Option<&str>, restore: bool) -> io::
     Ok(())
 }
 
+#[cfg(not(feature = "fjord-preview"))]
 fn default_apps() -> Result<serde_json::Value, String> {
     use windows_sys::Win32::UI::Shell::ShellExecuteW;
     use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
@@ -225,8 +272,7 @@ fn run(first: Option<&str>) -> io::Result<()> {
         env::var_os("LOCALAPPDATA")
             .ok_or_else(|| io::Error::other("Dossier Windows indisponible"))?,
     )
-    // Keep the existing data root, including the native host and encrypted vault.
-    .join("Sillage");
+    .join(DATA_DIRECTORY);
     fs::create_dir_all(&root)?;
     if first == Some(ORIGIN) {
         return host::serve(&root, io::stdin(), io::stdout().lock());
@@ -258,6 +304,54 @@ fn main() {
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn launcher_identity_and_profile_are_bound_to_the_build() {
+        let dir = tempfile::tempdir().unwrap();
+        let base = dir.path().join("Application");
+        let root = dir.path().join(super::DATA_DIRECTORY);
+        let command = super::browser_command(&base, &root);
+        let (directory, host, class) = if cfg!(feature = "fjord-preview") {
+            (
+                "RustChromeFjordPreview",
+                "fr.rustchrome.fjord",
+                "RustChromeFjordPreview",
+            )
+        } else {
+            ("Sillage", super::STABLE_NATIVE_NAME, "RustChrome")
+        };
+        assert_eq!(super::NATIVE_NAME, host);
+        let profile = dir.path().join(directory).join("Navigation");
+        let args: Vec<_> = command
+            .get_args()
+            .map(|arg| arg.to_string_lossy())
+            .collect();
+        assert_eq!(args[0], format!("--user-data-dir={}", profile.display()));
+        assert_eq!(
+            args[1],
+            format!("--load-extension={}", base.join("extension").display())
+        );
+        assert!(args.contains(&"--no-default-browser-check".into()));
+        assert!(args.iter().any(|arg| *arg == format!("--class={class}")));
+    }
+
+    #[cfg(feature = "fjord-preview")]
+    #[test]
+    fn fjord_rejects_an_unmodified_or_mixed_extension() {
+        let dir = tempfile::tempdir().unwrap();
+        let base = dir.path();
+        std::fs::create_dir(base.join("extension")).unwrap();
+        let target = base.join("extension/worker.js");
+        let worker = include_str!("../extension/worker.js");
+        assert!(super::check_preview_worker(base).is_err());
+        std::fs::write(&target, worker).unwrap();
+        assert!(super::check_preview_worker(base).is_err());
+        let preview = worker.replace(super::STABLE_NATIVE_NAME, super::NATIVE_NAME);
+        std::fs::write(&target, format!("{preview}\n{worker}")).unwrap();
+        assert!(super::check_preview_worker(base).is_err());
+        std::fs::write(target, preview).unwrap();
+        super::check_preview_worker(base).unwrap();
+    }
+
     #[test]
     fn restore_only_for_ordinary_tray_reopen() {
         for (arg, restore, expected) in [

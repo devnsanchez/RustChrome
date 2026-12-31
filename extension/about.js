@@ -22,6 +22,13 @@ export async function about(){
  const auto=checkbox(!!engineAutomatic,enabled=>local.set({engineAutomatic:enabled}));
  auto.ariaLabel='Comparaison quotidienne';
  const hello=await native('hello');
+ if(hello.preview){
+   box.append(heading('RustChrome · Aperçu Fjord'),
+     note('Version '+hello.version+' · '+hello.engine+' · Windows x64'),
+     note('Cette version d’essai utilise son propre profil. Les mises à jour automatiques et les associations Windows sont désactivées.'),
+     link('Informations techniques','circle-help','version/'),link('Licences du moteur','library','credits/'));
+   return;
+ }
  const status=note('RustPilot vous demandera confirmation avant toute installation.');
  status.setAttribute('role','status');
  const update=btn('Mettre à jour RustChrome','refresh-cw',async()=>{

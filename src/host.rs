@@ -62,6 +62,18 @@ fn dispatch(root: &Path, cmd: Value, out: &mut impl Write) -> Result<Value, Stri
         Some("hello") => {
             let pin: Value = serde_json::from_str(include_str!("../engine-release.json"))
                 .map_err(|_| "Version du moteur absente.")?;
+            if cfg!(feature = "fjord-preview") {
+                let (version, _) = pin["tag"]
+                    .as_str()
+                    .and_then(|tag| tag.strip_prefix('v'))
+                    .and_then(|tag| tag.split_once("-r"))
+                    .ok_or("Version du moteur absente.")?;
+                return Ok(json!({
+                    "version":env!("CARGO_PKG_VERSION"),"name":"RustChrome",
+                    "engine":format!("Chromium {version}"),"published":null,
+                    "channel":false,"preview":true
+                }));
+            }
             let channel =
                 crate::app_home().is_ok_and(|base| base.join("RustChromeUpdate.exe").is_file());
             Ok(
@@ -83,8 +95,15 @@ fn dispatch(root: &Path, cmd: Value, out: &mut impl Write) -> Result<Value, Stri
             }
             Ok(Value::Object(list))
         }
+        #[cfg(feature = "fjord-preview")]
+        Some("engineCheck" | "appUpdate" | "defaultApps") => {
+            Err("Cette commande est indisponible dans la prévisualisation RustChrome Fjord.".into())
+        }
+        #[cfg(not(feature = "fjord-preview"))]
         Some("engineCheck") => crate::updates::check(),
+        #[cfg(not(feature = "fjord-preview"))]
         Some("appUpdate") => crate::updates::open_assistant(),
+        #[cfg(not(feature = "fjord-preview"))]
         Some("defaultApps") => crate::default_apps(),
         Some("guest") => crate::start_browser(root, Some("--guest"))
             .map(|()| json!(true))
@@ -254,6 +273,37 @@ fn send(out: &mut impl Write, reply: &Value) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(feature = "fjord-preview")]
+    #[test]
+    fn fjord_has_no_stable_update_or_windows_registration_actions() {
+        let dir = tempfile::tempdir().unwrap();
+        let profile = Uuid::new_v4();
+        let request = |op| {
+            dispatch(
+                dir.path(),
+                json!({"op":op, "profile":profile}),
+                &mut io::sink(),
+            )
+        };
+        let info = request("hello").unwrap();
+        assert_eq!(info["preview"], true);
+        assert_eq!(info["channel"], false);
+        assert_eq!(info["published"], Value::Null);
+        assert!(info["engine"].as_str().unwrap().starts_with("Chromium "));
+        for op in ["appUpdate", "engineCheck", "defaultApps"] {
+            assert!(request(op).unwrap_err().contains("prévisualisation"));
+        }
+        let options = request("windowsOptions").unwrap();
+        assert_eq!(options["startup"], Value::Null);
+        assert_eq!(options["tray"], false);
+        assert!(
+            options["startupError"]
+                .as_str()
+                .unwrap()
+                .contains("prévisualisation")
+        );
+    }
+
     #[test]
     fn pilot_preserves_reply_shape_without_copying_lists() {
         let response = json!({"serial":1,"ok":true,"data":{"items":["été","automne"]}});

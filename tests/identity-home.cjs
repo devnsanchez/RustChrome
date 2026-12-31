@@ -1,5 +1,6 @@
 'use strict';
-// DOM-only check against an extracted test engine. No native messaging,
+// DOM-only check against an extracted vendor engine or the isolated Fjord
+// bundle. Never start the Rust launcher. No native messaging,
 // network, installation, desktop events, screenshots or existing profiles.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,21 +8,32 @@ const assert = require('node:assert/strict');
 const {chromium} = require('../.cache/node_modules/playwright-core');
 const cache = path.resolve(__dirname, '../.cache');
 const vendor = path.resolve(process.argv[2] || '');
-assert.equal(path.dirname(vendor),cache);
-assert.match(path.basename(vendor),/^bundle-[a-f0-9]{32}$/);
+const preview = path.dirname(vendor)===path.resolve(__dirname,'../dist');
+if(preview){
+  assert.match(path.basename(vendor),/^RustChrome-Fjord-[a-f0-9]{8}$/);
+  const worker=fs.readFileSync(path.join(vendor,'extension/worker.js'),'utf8');
+  assert.ok(worker.includes("const nativeHost='fr.rustchrome.fjord'"));
+  assert.ok(!worker.includes('fr.sillage.browser'));
+}else{
+  assert.equal(path.dirname(vendor),cache);
+  assert.match(path.basename(vendor),/^bundle-[a-f0-9]{32}$/);
+}
+const engine = path.join(vendor,'engine/Chrome-bin',preview?'RustChrome.exe':'chrome.exe');
+assert.equal(fs.realpathSync.native(engine), engine);
 const extId = 'gdgfboeebmbhjbnalhbmfbnalfjmmojl';
 
 async function check(){
   const root = fs.mkdtempSync(path.join(cache, 'test-fjord-'));
   const ext = path.join(root,'extension');
-  fs.cpSync(path.resolve(__dirname, '../extension'),ext,{recursive:true});
+  const source = preview?path.join(vendor,'extension'):path.resolve(__dirname,'../extension');
+  fs.cpSync(source,ext,{recursive:true});
   const manifest = JSON.parse(fs.readFileSync(path.join(ext,'manifest.json')));
   manifest.permissions = manifest.permissions.filter(x=>x!=='nativeMessaging');
   fs.writeFileSync(path.join(ext,'manifest.json'),JSON.stringify(manifest));
   fs.writeFileSync(path.join(ext,'worker.js'),
     'chrome.runtime.onMessage.addListener((m,s,reply)=>{reply({ok:true})});');
   const context = await chromium.launchPersistentContext(path.join(root,'profile'),{
-    executablePath:path.join(vendor,'engine/Chrome-bin/chrome.exe'),
+    executablePath:engine,
     headless:true, chromiumSandbox:true, offline:true,
     ignoreDefaultArgs:['--disable-extensions','--disable-default-apps',
       '--disable-component-extensions-with-background-pages','--no-sandbox'],
@@ -41,6 +53,15 @@ async function check(){
       await page.locator('#current-engine svg').first().waitFor({state:'attached'});
       assert.equal(await page.title(),'Nouvel onglet · RustChrome');
       assert.equal(await page.locator('#signin').isHidden(),true);
+      assert.deepEqual(await page.evaluate(async()=>{
+        const links=Array.from(document.querySelectorAll('link[rel="icon"]'));
+        return Promise.all(links.map(async link=>{
+          const img=new Image();
+          img.src=link.href;
+          await img.decode();
+          return [img.naturalWidth,img.naturalHeight];
+        }));
+      }),[[16,16],[32,32]]);
       assert.deepEqual(await page.locator('link[rel="icon"]').evaluateAll(
         links=>links.map(el=>el.getAttribute('href'))),['compass-16.png','compass-32.png']);
       for (const [hash,title] of Object.entries(routes)) {

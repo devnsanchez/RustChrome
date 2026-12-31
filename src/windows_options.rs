@@ -41,6 +41,10 @@ fn owned(existing: Option<&str>, expected: &str) -> io::Result<bool> {
 }
 
 fn startup(change: Option<bool>) -> io::Result<bool> {
+    if cfg!(feature = "fjord-preview") {
+        // Do not inspect or claim the stable browser's Run entry.
+        return Err(io::ErrorKind::Unsupported.into());
+    }
     let expected = command(&env::current_exe()?)?;
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
     let access = KEY_QUERY_VALUE | KEY_WOW64_64KEY;
@@ -82,6 +86,9 @@ fn startup(change: Option<bool>) -> io::Result<bool> {
 
 fn startup_error(err: io::Error) -> &'static str {
     match err.kind() {
+        io::ErrorKind::Unsupported if cfg!(feature = "fjord-preview") => {
+            "Le démarrage avec Windows est désactivé dans la prévisualisation RustChrome Fjord."
+        }
         io::ErrorKind::AlreadyExists => {
             "Une autre commande RustChrome est déjà inscrite au démarrage."
         }

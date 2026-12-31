@@ -16,6 +16,10 @@ RustChrome est un **navigateur basé sur Chromium pour Windows 10 et 11 x64**. E
 >
 > Les [essais sur Windows Server 2025 x64](https://github.com/devnsanchez/RustChrome/actions/runs/52773791048) ont validé l’installation neuve, la mise à niveau depuis la 1.0.0, les raccourcis et les quatre tailles de la boussole. La migration des profils réels et du coffre reste à confirmer. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
 
+## Aperçu de développement
+
+L’[aperçu Fjord](docs/Identite-Fjord.md) présente la barre d’adresse, le menu et les onglets personnalisés dans une compilation distincte du moteur. La version stable 1.0.1 conserve la disposition native de Chromium.
+
 ## Espaces et personnalisation
 
 1. Ouvrez les pages de votre projet, puis choisissez **Mes espaces → Enregistrer ces onglets**.
