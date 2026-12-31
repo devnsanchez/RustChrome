@@ -28,7 +28,7 @@ async function run(){
      await chrome.storage.local.set({sillageId:uuid,preferences:{engine:'Qwant',wallpaper:'nuit'},syncOptions:{automatic:false,selected:['tabs','bookmarks'],primary:'',paired:false}});
    },{uuid,sample});
  });
- await session(after,'1.0.1',async p=>{
+ await session(after,'1.0.2',async p=>{
    const state=await p.evaluate(async sample=>{
       const local=await chrome.storage.local.get(['sillageId','preferences','syncOptions']);
       const saved=await chrome.bookmarks.search({url:sample});
@@ -40,6 +40,6 @@ async function run(){
    assert.deepEqual(state.syncOptions.selected,['tabs','bookmarks']);assert.equal(state.syncOptions.automatic,false);
    await p.click('#library');await p.getByText('Hors ligne · 0').waitFor({timeout:4500});
  });
- console.log('Migration 0.4.2 vers 1.0.1 vérifiée sur un profil fictif. Identité, favoris, préférences, autorisations, sélection et nouvel outil OK.');
+ console.log('Migration 0.4.2 vers 1.0.2 vérifiée sur un profil fictif. Identité, favoris, préférences, autorisations, sélection et nouvel outil OK.');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

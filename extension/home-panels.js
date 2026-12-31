@@ -61,7 +61,9 @@ export function menu(settings){
  windows.append(btn('Nouvelle fenêtre','plus',()=>chrome.windows.create({}),'wide'),
    btn('Fenêtre privée','shield-check',()=>chrome.windows.create({incognito:true}),'wide'),
    btn('Fenêtre invité','user-round',()=>native('guest'),'wide'));
- content.append(start,windows,
+ content.append(start,
+ note('Tapez « fjord » puis Espace dans la barre d’adresse pour retrouver ces commandes. Alt + Maj + S ouvre le menu sur un site.'),
+ windows,
  heading('Bibliothèque'),
  link('Favoris','star','bookmarks/'),link('Historique','history','history/'),link('Téléchargements','download','downloads/'),
  link('Extensions','puzzle','extensions/'),link('Importer des favoris et paramètres','library','settings/importData'),

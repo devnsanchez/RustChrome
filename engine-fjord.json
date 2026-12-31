@@ -1,0 +1,10 @@
+{
+  "version": "159.0.8154.113",
+  "revision": "d5259508ce2741a8a95a777bc5322901f84ffbf2",
+  "sha256": "8b27f020c25ee303e76935af537cdbe42ff0480a98c1600ba74b04c49f3a2854",
+  "packs": {
+    "chrome_100_percent.pak": "b67248c7a60d4debbaab3557db858b5ecefd896c9800f6e364446bd88e6298a7",
+    "chrome_200_percent.pak": "63cb9af528bb2b8ba5dbc3f9839b1c2bdf5f02aae1d22cf3aed673f913c5b490",
+    "resources.pak": "8d940791782c87e851f1cd99c35987d4659782f13ec736a2e52baa71665500bf"
+  }
+}

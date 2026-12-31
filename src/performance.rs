@@ -105,7 +105,7 @@ fn image_path(path: &Path) -> Vec<u16> {
     name
 }
 
-fn measure(id: u32, exe: &[u16], buf: &mut [u16]) -> Option<Option<usize>> {
+fn measure(id: u32, images: &[Vec<u16>], buf: &mut [u16]) -> Option<Option<usize>> {
     // SAFETY: read-only identifier supplied by the process snapshot.
     let process = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, id) };
     if process.is_null() {
@@ -117,7 +117,10 @@ fn measure(id: u32, exe: &[u16], buf: &mut [u16]) -> Option<Option<usize>> {
     if unsafe { QueryFullProcessImageNameW(process.0, 0, buf.as_mut_ptr(), &mut len) } == 0 {
         return None;
     }
-    if !same_image(&buf[..len as usize], exe) {
+    if !images
+        .iter()
+        .any(|exe| same_image(&buf[..len as usize], exe))
+    {
         return None;
     }
     let mut counters = PROCESS_MEMORY_COUNTERS_EX {
@@ -133,8 +136,7 @@ fn measure(id: u32, exe: &[u16], buf: &mut [u16]) -> Option<Option<usize>> {
 
 pub fn report(root: &Path) -> Result<Value, String> {
     let home = crate::app_home().map_err(|e| e.to_string())?;
-    let image = home.join(r"engine\Chrome-bin\RustChrome.exe");
-    let exe = image_path(&image);
+    let images = [crate::engine::COMPAT, crate::engine::FJORD].map(|p| image_path(&home.join(p)));
     // SAFETY: valid snapshot flags and ignored optional PID.
     let snap = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) };
     if snap == INVALID_HANDLE_VALUE {
@@ -147,14 +149,14 @@ pub fn report(root: &Path) -> Result<Value, String> {
     };
     // Any longer path cannot be ours. Include the terminator and reuse one
     // scratch buffer for the entire snapshot, even for long installations.
-    let mut buf = vec![0u16; exe.len() + 1];
+    let mut buf = vec![0u16; images.iter().map(Vec::len).max().unwrap() + 1];
     let name = (*b"RustChrome.exe\0").map(u16::from);
     let (mut processes, mut bytes, mut measured) = (0, 0usize, 0);
     // SAFETY: initialized writable structure, valid live snapshot for both calls.
     let mut more = unsafe { Process32FirstW(snap.0, &mut entry) };
     while more != 0 {
         if same_image(&entry.szExeFile[..name.len()], &name)
-            && let Some(data) = measure(entry.th32ProcessID, &exe, &mut buf)
+            && let Some(data) = measure(entry.th32ProcessID, &images, &mut buf)
         {
             processes += 1;
             if let Some(value) = data {
@@ -259,7 +261,7 @@ mod tests {
         let pid = std::process::id();
         assert!(measure(pid, &[], &mut buf).is_none());
         assert!(
-            measure(pid, &exe, &mut buf)
+            measure(pid, &[vec![0], exe], &mut buf)
                 .flatten()
                 .is_some_and(|n| n > 0)
         );

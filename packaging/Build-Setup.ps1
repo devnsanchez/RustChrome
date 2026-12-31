@@ -4,7 +4,7 @@ param(
     [string] $SourceDir,
     [string] $OutputDir,
     [ValidatePattern('^(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){2}$')]
-    [string] $Version = '1.0.1',
+    [string] $Version = '1.0.2',
     [switch] $Fast
 )
 $ErrorActionPreference = 'Stop'
@@ -35,7 +35,7 @@ if (((Get-Item -LiteralPath $applicationLicense -Force).Attributes -band [IO.Fil
     (Get-FileHash -LiteralPath $applicationLicense).Hash -cne (Get-FileHash -LiteralPath $reference).Hash) {
     throw 'Application license mismatch.'
 }
-foreach ($exe in @('RustChrome.exe','engine\Chrome-bin\RustChrome.exe')) {
+foreach ($exe in @('RustChrome.exe','engine\Chrome-bin\RustChrome.exe','engine\Fjord\Chrome-bin\RustChrome.exe')) {
     $info = (Get-Item -LiteralPath (Join-Path $source $exe)).VersionInfo
     if ($info.ProductName -cne 'RustChrome' -or $info.OriginalFilename -cne 'RustChrome.exe' -or
         $info.FileDescription -cnotlike 'RustChrome*') {
@@ -53,6 +53,10 @@ foreach ($exe in @('RustChrome.exe','engine\Chrome-bin\RustChrome.exe')) {
 }
 $manifest = Get-Content -LiteralPath (Join-Path $source 'extension\manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($manifest.manifest_version -ne 3 -or $manifest.name -cne 'RustChrome') { throw 'The RustChrome Manifest V3 extension is required.' }
+$worker = Get-Content -LiteralPath (Join-Path $source 'extension\worker.js') -Raw -Encoding UTF8
+if (!$worker.Contains("const nativeHost='fr.sillage.browser'") -or $worker.Contains('fr.rustchrome.fjord')) {
+    throw 'Stable native host required.'
+}
 if ($manifest.version_name -ne $Version -or (Get-Item -LiteralPath (Join-Path $source 'RustChrome.exe')).VersionInfo.ProductVersion -ne $Version) { throw 'Inconsistent RustChrome version.' }
 & node.exe "$PSScriptRoot\..\tools\check-release-paths.cjs" "$source\RustChrome.exe"
 if ($LASTEXITCODE) { throw 'Launcher failed the release path check.' }

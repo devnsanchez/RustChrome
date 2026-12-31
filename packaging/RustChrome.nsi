@@ -74,6 +74,8 @@ VIAddVersionKey "LegalCopyright" "RustChrome"
 !macro CHECK_BINARIES
   !insertmacro CHECK_CLOSED "RustChrome.exe"
   !insertmacro CHECK_CLOSED "engine\Chrome-bin\RustChrome.exe"
+  !insertmacro CHECK_CLOSED "engine\Fjord\Chrome-bin\RustChrome.exe"
+  !insertmacro CHECK_CLOSED "engine\Fjord\Chrome-bin\chrome_proxy.exe"
   !insertmacro CHECK_CLOSED "RustChromeUpdate.exe"
   !insertmacro CHECK_CLOSED "engine\Chrome-bin\chrome_proxy.exe"
   ${If} $INSTDIR == "${LEGACYDIR}"

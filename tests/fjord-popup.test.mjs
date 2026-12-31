@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+
+const load=file=>readFile(new URL('../extension/'+file,import.meta.url),'utf8');
+const html=await load('popup.html');
+const manifest=JSON.parse(await load('manifest.json'));
+
+// Inspect the actual module's initial state. No browser, input events, network,
+// page captures or disk-based profile. Actions are never triggered.
+async function menu(t,{tab,preferences,unavailable=false}){
+  const node=tag=>({
+    tag,dataset:{},children:[],
+    setAttribute(name,value){this[name]=value},
+    append(...items){this.children.push(...items)},
+    querySelector(tag){return this.children.find(child=>child.tag===tag)}
+  });
+  const fields=new Map();
+  for(const [,tag,id,rest]of html.matchAll(/<(\w+)\b[^>]*?\bid="([^"]+)"([^>]*)>/g)){
+    fields.set(id,{...node(tag),hidden:/\bhidden\b/.test(rest),disabled:/\bdisabled\b/.test(rest)});
+  }
+  const get=id=>fields.get(id)??null;
+  const document={documentElement:node('html'),createElement:node,createElementNS:(_,tag)=>node(tag),
+    getElementById:get,querySelectorAll:()=>[]};
+  const reads=[];
+  const chrome={
+    storage:{local:{async get(key){
+      reads.push(key);
+      if(unavailable)throw Error('Storage unavailable');
+      return {preferences};
+    }}},
+    tabs:{async query(){return [tab]},async getZoom(){reads.push('zoom');return 1.25}},
+    readingList:{async query(){
+      reads.push('reading');
+      if(unavailable)throw Error('List unavailable');
+      return [{}];
+    }}
+  };
+  Object.assign(globalThis,{document,chrome,window:new EventTarget()});
+  t.after(()=>{for(const key of ['chrome','window','document'])delete globalThis[key]});
+  await import('../extension/popup.js?fixture='+encodeURIComponent(t.name));
+  const buttons=id=>get(id).children.filter(child=>child.tag==='button');
+  return {get,reads,tone:document.documentElement.dataset.tone,titles:id=>buttons(id).map(b=>b.title)};
+}
+
+test('Fjord garde la boussole, le raccourci et les destinations sur une page interne',async t=>{
+  assert.equal(manifest.action.default_popup,'popup.html');
+  assert.equal(manifest.commands._execute_action.suggested_key.default,'Alt+Shift+S');
+  assert.match(html,/src="mark\.svg"/);
+  assert.match(html,/>Tous les outils<\/button>/);
+  const {get,reads,tone,titles}=await menu(t,{tab:{url:'chrome://newtab/'},preferences:{theme:'dark',engine:'Qwant'}});
+  assert.equal(tone,'dark');
+  assert.equal(get('provider').textContent,'Recherche avec Qwant');
+  assert.equal(get('go').disabled,false);
+  assert.equal(typeof get('navigate').onsubmit,'function');
+  assert.equal(typeof get('menu').onclick,'function');
+  assert.deepEqual(titles('shortcuts'),['Mes espaces','Liste de lecture','Personnaliser l’accueil']);
+  assert.deepEqual(titles('browser'),['Nouvel onglet','Mon profil']);
+  assert.deepEqual(titles('tools'),[]);
+  assert.equal(get('zoom').hidden,true);
+  assert.deepEqual(reads,['preferences']);
+  const {glyphs}=await import('../extension/glyphs.js');
+  for(const [,name]of html.matchAll(/data-icon="([^"]+)"/g))assert.ok(glyphs[name],name);
+});
+
+test('Une page web expose les huit outils, le son et le zoom sans afficher son chemin',async t=>{
+  const {get,titles}=await menu(t,{tab:{id:5,url:'https://test.invalid/page?q=exemple',mutedInfo:{muted:true}}});
+  assert.equal(get('site').textContent,'test.invalid');
+  assert.deepEqual(titles('tools'),['Mode lecture','Retirer de la liste de lecture','Capturer la partie visible',
+    'Traduire la page','Créer un code QR','Copier le lien','Remplir depuis le coffre','Imprimer la page']);
+  assert.equal(get('zoom').hidden,false);
+  assert.deepEqual(titles('zoom'),['Réduire','Zoom par défaut','Agrandir','Réactiver le son']);
+  assert.equal(get('zoom').children.find(b=>b.id==='zoom-value').textContent,'125 %');
+});
+
+test('Une préférence ou une liste indisponible ne bloque pas les outils locaux',async t=>{
+  const {get,titles}=await menu(t,{tab:{id:7,url:'http://localhost:9000/'},unavailable:true});
+  assert.equal(get('provider').textContent,'Adresses web uniquement');
+  assert.deepEqual(titles('tools'),['Mode lecture','Liste indisponible','Capturer la partie visible',
+    'Créer un code QR','Copier le lien','Imprimer la page']);
+  assert.equal(get('tools').children[1].disabled,true);
+  assert.equal(get('zoom').hidden,false);
+});
+
+test('L’accueil et le menu partagent les six moteurs et refusent les adresses sensibles',async t=>{
+  await menu(t,{tab:{incognito:true,url:'https://test.invalid/'}});
+  const {destination,providers}=await import('../extension/search.js');
+  assert.equal(Object.keys(providers).length,6);
+  for(const [engine,base]of Object.entries(providers)){
+    assert.equal(destination('  météo & fjord  ',engine),base+'m%C3%A9t%C3%A9o%20%26%20fjord');
+  }
+  assert.equal(destination('test.invalid/route?x=1#test',null),'https://test.invalid/route?x=1#test');
+  assert.equal(destination('localhost:8080/a'),'http://localhost:8080/a');
+  assert.equal(destination('localhost.test.invalid'),'https://localhost.test.invalid/');
+  assert.equal(destination('127.0.0.1:8080'),'http://127.0.0.1:8080/');
+  for(const term of ['','javascript:void(0)','chrome://settings/','file:///test','data:text/plain,test',
+    '//test.invalid','../test','https://user:test@test.invalid','user@test.invalid','user:test@test.invalid','test.invalid:99999']){
+    assert.equal(destination(term,'Qwant'),null,term);
+  }
+  for(const engine of ['constructor','__proto__','Unknown',null])assert.equal(destination('un fjord',engine),null);
+});

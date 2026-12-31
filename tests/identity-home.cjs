@@ -8,8 +8,15 @@ const assert = require('node:assert/strict');
 const {chromium} = require('../.cache/node_modules/playwright-core');
 const cache = path.resolve(__dirname, '../.cache');
 const vendor = path.resolve(process.argv[2] || '');
-const preview = path.dirname(vendor)===path.resolve(__dirname,'../dist');
-if(preview){
+const stable = ['--fjord','--compat'].includes(process.argv[3]);
+const preview = !stable && path.dirname(vendor)===path.resolve(__dirname,'../dist');
+if(stable){
+  assert.ok(vendor===path.resolve(__dirname,'../dist/RustChrome') ||
+    (path.dirname(vendor)===cache && /^rc\d+-extracted$/.test(path.basename(vendor))));
+  const worker=fs.readFileSync(path.join(vendor,'extension/worker.js'),'utf8');
+  assert.ok(worker.includes("const nativeHost='fr.sillage.browser'"));
+  assert.ok(!worker.includes('fr.rustchrome.fjord'));
+}else if(preview){
   assert.match(path.basename(vendor),/^RustChrome-Fjord-[a-f0-9]{8}$/);
   const worker=fs.readFileSync(path.join(vendor,'extension/worker.js'),'utf8');
   assert.ok(worker.includes("const nativeHost='fr.rustchrome.fjord'"));
@@ -18,19 +25,20 @@ if(preview){
   assert.equal(path.dirname(vendor),cache);
   assert.match(path.basename(vendor),/^bundle-[a-f0-9]{32}$/);
 }
-const engine = path.join(vendor,'engine/Chrome-bin',preview?'RustChrome.exe':'chrome.exe');
+const engine = path.join(vendor,'engine',process.argv[3]==='--fjord'?'Fjord':'',
+  'Chrome-bin',preview||stable?'RustChrome.exe':'chrome.exe');
 assert.equal(fs.realpathSync.native(engine), engine);
 const extId = 'gdgfboeebmbhjbnalhbmfbnalfjmmojl';
 
 async function check(){
   const root = fs.mkdtempSync(path.join(cache, 'test-fjord-'));
   const ext = path.join(root,'extension');
-  const source = preview?path.join(vendor,'extension'):path.resolve(__dirname,'../extension');
+  const source = preview||stable?path.join(vendor,'extension'):path.resolve(__dirname,'../extension');
   fs.cpSync(source,ext,{recursive:true});
   const manifest = JSON.parse(fs.readFileSync(path.join(ext,'manifest.json')));
   manifest.permissions = manifest.permissions.filter(x=>x!=='nativeMessaging');
   fs.writeFileSync(path.join(ext,'manifest.json'),JSON.stringify(manifest));
-  fs.writeFileSync(path.join(ext,'worker.js'),
+  if(!stable)fs.writeFileSync(path.join(ext,'worker.js'),
     'chrome.runtime.onMessage.addListener((m,s,reply)=>{reply({ok:true})});');
   const context = await chromium.launchPersistentContext(path.join(root,'profile'),{
     executablePath:engine,
@@ -43,6 +51,12 @@ async function check(){
   });
   try{
     const page = context.pages()[0], errors = [];
+    if(stable){
+      for (const type of ['video/mp4; codecs="avc1.42E01E"','audio/mp4; codecs="mp4a.40.2"']) {
+        assert.ok(await page.evaluate(mime=>document.createElement('video').canPlayType(mime)
+          && MediaSource.isTypeSupported(mime),type), type);
+      }
+    }
     page.setDefaultTimeout(20000);
     page.on('pageerror',err=>errors.push(err.message));
     const home = 'chrome-extension://'+extId+'/index.html';
@@ -67,7 +81,7 @@ async function check(){
       for (const [hash,title] of Object.entries(routes)) {
         // Check a same-document hash change, then cold navigation for each other panel.
         if (hash!=='menu') await page.goto('about:blank');
-        await page.goto(home+'#'+hash);
+        await page.goto((stable?'chrome://newtab/':home)+'#'+hash);
         await page.locator('#panel[open]').waitFor({state:'attached'});
         assert.equal(await page.locator('#panelTitle').innerText(),title);
         if(hash==='menu')assert.deepEqual(await page.locator('.menu-start button').allInnerTexts(),
@@ -76,6 +90,21 @@ async function check(){
         assert.deepEqual(errors,[]);
       }
       console.log('Home and four RustChrome menu destinations verified at '+width+'px');
+    }
+    if(stable){
+      const predicate=w=>w.url()==='chrome-extension://'+extId+'/worker-'+manifest.version+'.js';
+      const worker=context.serviceWorkers().find(predicate)||
+        await context.waitForEvent('serviceworker',{predicate,timeout:20000});
+      assert.deepEqual(await worker.evaluate(()=>[
+        typeof chrome.runtime.connectNative,chrome.omnibox.onInputEntered.hasListeners()
+      ]),['undefined',true]);
+      await page.goto('chrome-extension://'+extId+'/popup.html');
+      await page.locator('#navigate button:enabled').waitFor({state:'attached'});
+      assert.equal(await page.locator('#shortcuts button').count(),3);
+      assert.equal(await page.locator('#browser button').count(),2);
+      assert.equal(await page.evaluate(()=>document.body.scrollWidth>document.body.clientWidth),false);
+      assert.deepEqual(errors,[]);
+      console.log('Fjord toolbar menu and omnibox listeners verified without native messaging');
     }
   }finally{
     await context.close();

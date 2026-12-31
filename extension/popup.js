@@ -1,11 +1,11 @@
 import {$,btn,icon,native,el} from './ui.js';
 import {web,readPage,home,capture} from './actions.js';
+import {defaultEngine,destination,providers} from './search.js';
 import QR from './vendor/qrcode.mjs';
 function failure(e){
  $('status').textContent=e?.message||'Cet outil est indisponible sur ce site.';
 }
 window.addEventListener('unhandledrejection',e=>failure(e.reason));
-const [tab]=await chrome.tabs.query({currentWindow:true,active:true});
 function action(group,label,name,run,compact=false){
  const b=btn(label,name,async()=>{
    $('status').textContent='';b.disabled=true;
@@ -13,20 +13,70 @@ function action(group,label,name,run,compact=false){
  },compact?'':'wide',compact);
  $(group).append(b);return b;
 }
+
+// Keep navigation available even on internal pages and without a reading list.
+$('menu').onclick=()=>home('menu');
+for(const [title,ico,route] of [
+ ['Mes espaces','panels-top-left','spaces'],
+ ['Liste de lecture','book-open','reading'],
+ ['Personnaliser l’accueil','pencil','customize']
+])action('shortcuts',title,ico,()=>home(route));
+// Let Chromium select the registered new-tab page, just like Ctrl+T.
+action('browser','Nouvel onglet','plus',()=>chrome.tabs.create({}));
+action('browser','Mon profil','circle-user-round',()=>home('profiles'));
+
+async function navigation(){
+ let engine=null;
+ try{
+   const {preferences={}}=await chrome.storage.local.get('preferences');
+   if(['light','dark'].includes(preferences.theme))document.documentElement.dataset.tone=preferences.theme;
+   const {engine:choice=defaultEngine}=preferences;
+   if(typeof choice==='string'&&Object.hasOwn(providers,choice))engine=choice;
+ }catch{
+   // A storage failure must not silently route searches to another provider.
+ }
+ $('provider').textContent=engine?'Recherche avec '+engine:'Adresses web uniquement';
+ $('navigate').onsubmit=async e=>{
+   e.preventDefault();
+   if($('go').disabled||!$('query').value.trim())return;
+   $('status').textContent='';
+   $('go').disabled=true;
+   try{
+     const url=destination($('query').value,engine);
+     if(!url)throw Error(engine?'Utilisez une adresse web sans identifiants ou saisissez une recherche.':
+       'Saisissez une adresse web ou choisissez un moteur dans Personnaliser l’accueil.');
+     await chrome.tabs.create({url});
+   }catch(error){failure(error)}
+   finally{$('go').disabled=false}
+ };
+ $('go').disabled=false;
+}
+
+const [[tab]]=await Promise.all([chrome.tabs.query({currentWindow:true,active:true}),navigation()]);
 if(web(tab)){
- $('site').textContent=new URL(tab.url).hostname;
+ const u=new URL(tab.url);
+ $('site').title=$('site').textContent=u.host;
  action('tools','Mode lecture','book-open',()=>readPage(tab));
- const [entry]=await chrome.readingList.query({url:tab.url});
  const add='Ajouter à la liste de lecture',remove='Retirer de la liste de lecture';
- let saved=!!entry;
- action('tools',saved?remove:add,'book-marked',async b=>{
+ let saved=false;
+ const save=action('tools',add,'book-marked',async b=>{
    if(saved)await chrome.readingList.removeEntry({url:tab.url});
    else await chrome.readingList.addEntry({url:tab.url,title:tab.title||tab.url,hasBeenRead:false});
    saved=!saved;
    b.title=b.ariaLabel=b.querySelector('span').textContent=saved?remove:add;
  });
+ save.disabled=true;
+ async function readingState(){
+   try{
+     const [entry]=await chrome.readingList.query({url:tab.url});
+     saved=!!entry;
+     if(saved)save.title=save.ariaLabel=save.querySelector('span').textContent=remove;
+     save.disabled=false;
+   }catch{
+     save.title=save.ariaLabel=save.querySelector('span').textContent='Liste indisponible';
+   }
+ }
  action('tools','Capturer la partie visible','camera',()=>capture(tab));
- const u=new URL(tab.url);
  if(u.protocol==='https:'&&u.hostname.includes('.')&&!u.port&&!/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname)&&!/(^|\.)(local|localhost|home|internal|lan|intranet)$/i.test(u.hostname)){
    action('tools','Traduire la page','languages',()=>{
      const options=$('options');
@@ -73,12 +123,6 @@ if(web(tab)){
    }
  });
  action('tools','Imprimer la page','printer',()=>chrome.scripting.executeScript({target:{tabId:tab.id},func:()=>window.print()}));
- let muted=tab.mutedInfo?.muted;
- const sound=()=>muted?'Réactiver le son':'Couper le son';
- action('zoom',sound(),muted?'volume-x':'volume-2',async b=>{
-   muted=(await chrome.tabs.update(tab.id,{muted:!muted})).mutedInfo.muted;
-   b.title=b.ariaLabel=sound();b.replaceChildren(icon(muted?'volume-x':'volume-2'));
- },true);
  const steps=[.25,.33,.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3,4,5];
  async function change(dir){
    const zoom=await chrome.tabs.getZoom(tab.id);
@@ -88,12 +132,19 @@ if(web(tab)){
  }
  action('zoom','Réduire','minus',()=>change(-1),true);
  const reset=action('zoom','Zoom par défaut',null,()=>change(0),true);
- async function showZoom(){reset.textContent=Math.round(100*await chrome.tabs.getZoom(tab.id))+' %'}
- action('zoom','Agrandir','plus',()=>change(1),true);await showZoom();
+ reset.id='zoom-value';
+ async function showZoom(){
+   reset.textContent=Math.round(100*await chrome.tabs.getZoom(tab.id))+' %';
+   reset.ariaLabel='Zoom actuel '+reset.textContent+' · Rétablir le zoom par défaut';
+ }
+ action('zoom','Agrandir','plus',()=>change(1),true);
+ let muted=tab.mutedInfo?.muted;
+ const sound=()=>muted?'Réactiver le son':'Couper le son';
+ action('zoom',sound(),muted?'volume-x':'volume-2',async b=>{
+   muted=(await chrome.tabs.update(tab.id,{muted:!muted})).mutedInfo.muted;
+   b.title=b.ariaLabel=sound();b.replaceChildren(icon(muted?'volume-x':'volume-2'));
+ },true);
+ await Promise.all([readingState(),showZoom().then(()=>{$('zoom').hidden=false}).catch(failure)]);
 }else{
- $('site').textContent='Ouvrez un site pour accéder aux outils de la page.';
- $('zoom').hidden=true;
-}
-for(const [title,ico,route] of [['Nouvel onglet','plus',''],['Liste de lecture','library','reading'],['Mes espaces','panels-top-left','spaces'],['Mon profil','circle-user-round','profiles']]){
- action('shortcuts',title,ico,()=>home(route));
+ $('tools').append(el('p','no-tools','Ouvrez un site pour accéder aux outils de la page.'));
 }

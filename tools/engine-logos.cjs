@@ -151,7 +151,7 @@ function applyTiles(dir, verifyOnly) {
   }
 }
 
-function apply(bundle, verifyOnly, nativeOutput) {
+function apply(bundle, verifyOnly, nativeOutput, nativePin) {
   const dir = path.join(bundle, 'engine/Chrome-bin/159.0.8154.113');
   const ico = fs.readFileSync(path.join(bundle, 'extension/RustChrome.ico'));
   const icons = new Map();
@@ -168,7 +168,8 @@ function apply(bundle, verifyOnly, nativeOutput) {
         assert.ok(original.equals(fs.readFileSync(path.join(nativeOutput, file))),
           'Archive and native build differ: ' + file);
       } else {
-        assert.equal(createHash('sha256').update(original).digest('hex'), hash, file);
+        const expected = nativePin ? nativePin.packs[file] : hash;
+        assert.equal(createHash('sha256').update(original).digest('hex'), expected, file);
       }
     }
     const {header, entries} = parse(original);
@@ -200,6 +201,8 @@ exports.brandNativeBuild = function(bundle, nativeOutput) {
 if (require.main === module) {
   const bundle = path.resolve(process.argv[2]);
   const verifyOnly = process.argv[3] === '--verify';
+  const pin = process.argv[3] === '--fjord' ? require('../engine-fjord.json') : null;
   if (!verifyOnly) assertStaging(bundle);
-  apply(bundle, verifyOnly);
+  apply(bundle, verifyOnly, null, pin);
+  if (!verifyOnly) apply(bundle, true);
 }

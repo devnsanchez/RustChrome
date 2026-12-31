@@ -1,5 +1,6 @@
 import {engineMonitor} from './engine-monitor.js';
 import {resolveFirstTab} from './new-tab.js';
+import {installFjordCommands} from './fjord-commands.js';
 import {authorize,cancelLogin} from './oauth-port.js';
 import {attachPilot} from './rustpilot.js';
 import {adBlockStatus,configureAdBlock} from './ads/control.js';
@@ -10,6 +11,7 @@ import {sleepInactive} from './sleep.js';
 import {fillRequest} from './fill.js';
 import {pairFor} from './bindings.js';
 installActions();
+installFjordCommands(chrome);
 // The launcher loads an unpacked extension. On an in-place upgrade Chromium
 // can start a new worker without dispatching onInstalled or onStartup to it.
 configureAdBlock().catch(e=>console.warn('Blocage des publicités indisponible',e.message));

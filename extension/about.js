@@ -42,13 +42,16 @@ export async function about(){
    }finally{update.disabled=false}
  },'primary');
  box.append(heading('RustChrome '+hello.version+' · Windows x64'),
-   note('Moteur '+hello.engine+' · Hibbiki'+(hello.published?' · publié le '+hello.published:'')),
-   note('La date du moteur est celle du fournisseur. Elle ne garantit pas la présence des correctifs ultérieurs.'),
+   note('Chromium '+hello.engine.replace(/^v/,'').split('-r')[0]+
+     (hello.interface==='fjord'?' · Fjord':hello.interface==='compat'?' · Mode compatible (Hibbiki)':'')),
+   note(hello.interface==='compat'
+     ? 'RustChrome conserve le moteur précédent pour protéger les connexions existantes. La barre d’adresse et le menu système restent ceux de ce moteur. Ouvrez le menu Fjord avec la boussole de l’extension ou Alt + Maj + S.'
+     : 'Le menu Fjord est aussi accessible avec Alt + Maj + S.'),
    update,status,
    btn('Versions de RustChrome sur GitHub','external-link',()=>chrome.tabs.create({url:'https://github.com/devnsanchez/RustChrome/releases'}),'wide'),
    ...(hello.channel?[note('Canal de mise à jour signé configuré.')]:[]),
    heading('Suivi du moteur'),
-   note('La comparaison interroge GitHub pour connaître la version du moteur. Elle ne télécharge aucun programme et ne vérifie pas les correctifs de RustChrome.'),
+   note('La comparaison consulte sur GitHub la version de Chromium publiée par Hibbiki. Elle ne télécharge aucun programme et ne vérifie pas les correctifs de RustChrome.'),
    check,info,row('Comparaison quotidienne',auto,'Pendant l’utilisation de RustChrome'),
    heading('Ressources'),
    link('Informations techniques','circle-help','version/'),link('Licences du moteur','library','credits/'),

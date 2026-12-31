@@ -18,19 +18,42 @@ try {
         if ($LASTEXITCODE) {throw 'Engine download failed.'}
     }
     if ((Get-FileHash -LiteralPath $archive).Hash -ne $expected) {throw 'Invalid engine SHA-256.'}
+    $fjord = Get-Content -LiteralPath 'engine-fjord.json' -Raw | ConvertFrom-Json
+    if ($fjord.version -cne $engineVersion -or $fjord.revision -cne 'd5259508ce2741a8a95a777bc5322901f84ffbf2' -or
+        $fjord.sha256 -cnotmatch '^[0-9a-f]{64}\z') { throw 'Invalid Fjord pin.' }
+    $tag = "fjord-$engineVersion-" + $fjord.sha256.Substring(0,12)
+    $native = Join-Path $PSScriptRoot ".cache\$tag.7z"
+    if (!(Test-Path -LiteralPath $native)) {
+        $asset = "https://github.com/devnsanchez/RustChrome/releases/download/$tag/fjord.7z"
+        $part = "$native.$([guid]::NewGuid().ToString('N')).part"
+        & curl.exe --proto '=https' --proto-redir '=https' -fLsS --retry 2 -o $part $asset
+        if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $part).Hash -ne $fjord.sha256) {throw 'Fjord download failed.'}
+        Move-Item -LiteralPath $part -Destination $native
+    }
+    if ((Get-FileHash -LiteralPath $native).Hash -ne $fjord.sha256) {throw 'Invalid Fjord SHA-256.'}
     . .\tools\ReleasePaths.ps1
     Invoke-RustChromeReleaseBuild
     & node.exe .\tools\check-release-paths.cjs "$targetDir\release\rustchrome.exe"
     if ($LASTEXITCODE) {throw 'Launcher failed the release path check.'}
     $temp=Join-Path $PSScriptRoot ('.cache\bundle-'+[guid]::NewGuid().ToString('N'))
     $null=New-Item -ItemType Directory -Path "$temp\engine" -Force
-    & tar.exe -xf $archive -C "$temp\engine"
-    if ($LASTEXITCODE -or !(Test-Path -LiteralPath "$temp\engine\Chrome-bin\$engineVersion\chrome.dll")) {throw 'Engine extraction failed.'}
     Copy-Item -LiteralPath "$targetDir\release\rustchrome.exe" -Destination "$temp\RustChrome.exe"
     Copy-Item -LiteralPath extension -Destination "$temp\extension" -Recurse
-    & .\tools\Set-EngineIcon.ps1 -Bundle $temp
-    & node.exe .\tools\engine-logos.cjs $temp
-    if ($LASTEXITCODE) {throw 'Engine logo verification failed.'}
+    # One stable launcher, extension and host. Never run the preview's
+    # host rewrite against a stable package. Keep the 1.0.1 path for accounts.
+    foreach ($engine in @($native, $archive)) {
+        & tar.exe -xf $engine -C "$temp\engine"
+        if ($LASTEXITCODE -or !(Test-Path -LiteralPath "$temp\engine\Chrome-bin\$engineVersion\chrome.dll")) {throw 'Engine extraction failed.'}
+        & .\tools\Set-EngineIcon.ps1 -Bundle $temp
+        $mode = if ($engine -eq $native) { '--fjord' } else { '--compat' }
+        & node.exe .\tools\engine-logos.cjs $temp $mode
+        if ($LASTEXITCODE) {throw 'Engine logo verification failed.'}
+        & .\tools\Set-EngineIcon.ps1 -Bundle $temp -VerifyOnly
+        if ($engine -eq $native) {
+            $null=New-Item -ItemType Directory -Path "$temp\engine\Fjord"
+            Move-Item -LiteralPath "$temp\engine\Chrome-bin" -Destination "$temp\engine\Fjord\Chrome-bin"
+        }
+    }
     Copy-Item -LiteralPath transfer -Destination "$temp\Transfert-Chrome" -Recurse
     Copy-Item -LiteralPath LIRE-MOI.txt -Destination $temp
     Copy-Item -LiteralPath LICENSE -Destination "$temp\LICENCE-APPLICATION.txt"

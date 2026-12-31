@@ -1,5 +1,5 @@
 // Called from a toolbar gesture or a page context menu. No persistent site grant.
-export const home=route=>chrome.tabs.create({url:chrome.runtime.getURL('index.html#'+route)});
+export const home=route=>chrome.tabs.create({url:'chrome://newtab/#'+route});
 export function web(tab){
  if(!tab||tab.incognito||!/^https?:\/\//i.test(tab.url))return false;
  try{const u=new URL(tab.url);return !u.username&&!u.password}catch{return false}

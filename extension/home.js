@@ -15,12 +15,12 @@ if(document.hidden&&!location.hash){
 if(chrome.runtime?.sendMessage && !chrome.extension?.inIncognitoContext){
  void chrome.runtime.sendMessage({op:'pilotWake'}).catch(()=>{});
 }
-const {$,el,icon,btn,panel,flash,safeUrl}=await import('./ui.js');
+const [{$,el,icon,btn,panel,flash,safeUrl},{defaultEngine,providers,destination}]=
+ await Promise.all([import('./ui.js'),import('./search.js')]);
 const panels=()=>import('./home-panels.js');
 
-const defaults={wallpaper:'fjord',theme:'auto',engine:'Google',showClock:true,showShortcuts:true,
+const defaults={wallpaper:'fjord',theme:'auto',engine:defaultEngine,showClock:true,showShortcuts:true,
   shortcuts:[['YouTube','www.youtube.com'],['Gmail','mail.google.com'],['Discord','discord.com'],['GitHub','github.com'],['Wikipédia','fr.wikipedia.org'],['Twitch','www.twitch.tv']].map(([title,host])=>({title,url:'https://'+host+'/'}))};
-const providers={Google:'https://www.google.com/search?q=',Bing:'https://www.bing.com/search?q=',DuckDuckGo:'https://duckduckgo.com/?q=',Qwant:'https://www.qwant.com/?q=',Ecosia:'https://www.ecosia.org/search?q=',Brave:'https://search.brave.com/search?q='};
 const brandMap={"youtube.com":['youtube','#ff0033'],"mail.google.com":['gmail','#e5483e'],"wikipedia.org":['wikipedia','#20262c'],"github.com":['github','#151920'],"discord.com":['discord','#5662ea'],"twitch.tv":['twitch','#8c44f5'],"spotify.com":['spotify','#15ae53'],"netflix.com":['netflix','#de1726'],"reddit.com":['reddit','#ff5411']};
 let prefs={...defaults};
 const settings={get prefs(){return prefs},set,defaults,providers};
@@ -124,20 +124,10 @@ $('current-engine').onclick=()=>{
    b.prepend(badge(name));if(name===prefs.engine)b.append(icon('check'));engines.append(b)
  }engines.hidden=false;$('current-engine').setAttribute('aria-expanded','true')}
 };
-function destination(raw){
- let term=raw.trim();const url=safeUrl(term);
- if(url)return url;
- if(!/\s/.test(term)&&/^(?:[^:\/]+\.[^:\/.]+|localhost|\[::1\])(?::\d+)?(?:[/?#]|$)/i.test(term)){
-   const path=safeUrl((/^(localhost|127\.|\[::1\])/.test(term)?'http':'https')+'://'+term);
-   if(path)return path
- }
- if(/^(?:[a-z][a-z\d+.-]*:|[\\/]|\.{1,2}[\\/])/i.test(term) || /^[^\s/]+:[^\s/]*@/.test(term))return null;
- return providers[prefs.engine]+encodeURIComponent(term)
-}
 let selected=-1,delay;
 $('search').onsubmit=e=>{e.preventDefault();if(!matches.hidden&&selected>=0){matches.children[selected]?.click();return}
  if(!query.value.trim())return;
- const url=destination(query.value);
+ const url=destination(query.value,prefs.engine);
  if(url)location.assign(url);else flash('Adresse refusée. Utilisez un lien web sans identifiants ou ouvrez le fichier avec Ctrl + O.')};
 query.oninput=()=>{
  hide();

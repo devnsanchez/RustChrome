@@ -1,8 +1,7 @@
-RustChrome 1.0.1   •   WINDOWS 10 ET 11 x64
+RustChrome 1.0.2   •   WINDOWS 10 ET 11 x64
 
 Installateur non signé. Vérifier son empreinte sur la page de téléchargement.
-L’installation neuve et la mise à niveau depuis la 1.0.0 ont été vérifiées sur
-Windows Server 2025 x64 avec des données de test.
+Les résultats des contrôles de mise à niveau figurent sur la page de la version.
 
 Démarrage
 
@@ -12,7 +11,8 @@ Le navigateur par défaut de Windows ne change pas à l’installation.
 
 Raccourcis
 
-Alt + Maj + S     Ouvrir les outils de la page web
+Alt + Maj + S     Ouvrir le menu Fjord, sa recherche et les outils de la page
+fjord puis Espace Dans la barre d’adresse, choisir une commande locale
 Ctrl + Maj + A     Rechercher un onglet
 Ctrl + F     Rechercher dans la page
 Ctrl + L     Aller à la barre d’adresse
@@ -152,13 +152,24 @@ Les profils sont conservés dans le dossier de données local. La désinstallati
 préserve ces données. La copie sans installateur enregistre aussi la liaison
 entre l’interface et le programme Rust dans la session Windows.
 
-Cette édition utilise le moteur 159.0.8154.113 x64, compilation Hibbiki.
+Cette édition intègre Fjord et le moteur de compatibilité Hibbiki. Les deux
+reposent sur Chromium 159.0.8154.113 x64 et utilisent le même dossier de données.
+La boussole « Menu Fjord » est accessible depuis l’accueil. Sur les sites,
+utiliser Alt + Maj + S ou épingler la boussole RustChrome dans Extensions.
+Dans la barre d’adresse, taper « fjord » puis Espace et « lecture », « espaces »,
+« profil », « personnaliser » ou « menu » pour ouvrir le panneau correspondant.
+
+Le compte du navigateur est distinct des connexions aux sites et à RustChrome.
+Si un profil comporte ce compte ou si son état est incertain, RustChrome garde
+le moteur précédent pour éviter une déconnexion. Dans ce cas, le bouton à trois
+points et la barre d’adresse gardent leur apparence habituelle. Sur les profils
+compatibles, Fjord personnalise aussi ces contrôles et les onglets.
+Les sites peuvent demander une nouvelle authentification à l’expiration de la
+session. Ne déplacez pas le profil et ne réimportez pas vos données.
+
 Le code original de devnsanchez est fourni sous licence MIT (LICENCE-APPLICATION.txt).
 Les composants et ressources de tiers gardent leurs propres conditions.
 Leurs notices sont dans extension\licenses, Licences-Rust.txt et chrome://credits/.
 Le menu « À propos et mises à jour » permet de comparer le moteur à la dernière
-version de son fournisseur sur GitHub. La comparaison quotidienne est facultative.
-Aucune mise à jour automatique n’est activée dans cette édition. Vérifier la signature
-de l’éditeur de l’installateur avant utilisation. Les versions de développement
-peuvent être non signées. Ne pas diffuser cette édition au grand public avant
-les contrôles de compatibilité et de sécurité.
+version de Chromium publiée par Hibbiki sur GitHub. La comparaison quotidienne
+est facultative. RustPilot demande confirmation avant toute installation.

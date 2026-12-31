@@ -18,7 +18,7 @@ RustChrome est un **navigateur basé sur Chromium pour Windows 10 et 11 x64**. E
 
 ## Aperçu de développement
 
-L’[aperçu Fjord](docs/Identite-Fjord.md) présente la barre d’adresse, le menu et les onglets personnalisés dans une compilation distincte du moteur. La version stable 1.0.1 conserve la disposition native de Chromium.
+[Fjord](docs/Identite-Fjord.md) est intégré aux sources de RustChrome 1.0.2. **Alt + Maj + S** ouvre la recherche et les outils. Tapez **fjord** puis **Espace** dans la barre d’adresse pour choisir un panneau. Les profils ayant un compte lié à Chromium conservent le moteur précédent, donc aussi la présentation habituelle de la barre d’adresse, des onglets et du menu système.
 
 ## Espaces et personnalisation
 
@@ -34,7 +34,11 @@ L’[aperçu Fjord](docs/Identite-Fjord.md) présente la barre d’adresse, le m
 
 Pour garder le texte d’un article sur ce PC, ouvrez la page et utilisez **Alt + Maj + S → Mode lecture → Conserver hors ligne**.
 
-## Nouveautés de la version 1.0.1
+## Nouveautés de la version 1.0.2
+
+La boussole **Menu Fjord** est accessible sur l’accueil. Épinglez RustChrome dans **Extensions** pour la retrouver sur les sites. La recherche du menu et celle de l’accueil utilisent le même fournisseur. Les choix explicites de moteur et de thème sont conservés. Une installation comprend les deux moteurs de même version. RustChrome choisit lequel utiliser avant d’ouvrir le dossier de navigation.
+
+## Version 1.0.1
 
 La boussole identifie le nouvel onglet et les pages internes de RustChrome. Dans le menu de l’accueil, **Mes espaces**, **Liste de lecture** et **Personnaliser** sont regroupés en haut. La loupe ouvre le choix du moteur de recherche. Le réglage **Mon profil → Raccourci de l’accueil** permet de masquer le bouton de connexion ou de choisir un fournisseur.
 
@@ -125,7 +129,7 @@ Le lanceur Rust démarre le moteur de navigation avec un répertoire de données
 - Le programme d’installation propose RustChrome à Windows pour HTTP, HTTPS, HTM, HTML, MHT, MHTML et PDF. Il ne modifie pas le choix du navigateur par défaut. La désinstallation préserve les profils.
 - Les recherches du champ central sont envoyées au moteur sélectionné lorsque l’utilisateur valide une recherche. Les suggestions locales se fondent sur ses favoris et son historique. Le moteur et les services web ont leur propre comportement réseau.
 - **Mon profil** permet de choisir un ou deux dossiers chiffrés, y compris dans un répertoire répliqué par Google Drive ou OneDrive. Une application OAuth de bureau peut aussi être configurée par profil dans les options avancées. Sauvegarder chaque clé à part et lire le [guide des comptes](cloud/README.md). La connexion web ne donne pas accès à la synchronisation Chrome.
-- Les comparaisons de version consultent l’API publique GitHub du moteur Hibbiki à la demande ou une fois par jour après activation. La comparaison se déclenche dès l’activation du suivi. La page À propos distingue la date de publication du moteur, le dernier contrôle réussi, une vérification trop ancienne et un échec réseau. Aucun paquet n’est installé par cette comparaison. La fabrication vérifie la version stable et l’empreinte du moteur avant la création du paquet.
+- Les comparaisons de version consultent l’API publique GitHub du moteur Hibbiki à la demande ou une fois par jour après activation. La comparaison se déclenche dès l’activation du suivi. La page À propos distingue le moteur actif, le dernier contrôle réussi, une vérification trop ancienne et un échec réseau. Aucun paquet n’est installé par cette comparaison. La fabrication vérifie la version stable et l’empreinte du moteur avant la création du paquet.
 - **Mon profil → Configurer un deuxième PC** guide le choix d’un dossier synchronisé sans identifiant développeur. La clé reste à transmettre séparément et la synchronisation automatique reste facultative.
 - La navigation est locale sans compte RustChrome. Aucune inscription OAuth de production, clé privée de signature ou autorisation cloud n’est incluse.
 
@@ -138,7 +142,7 @@ rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --compon
 pwsh.exe -NoProfile -File .\Build.ps1 -Gnu -Setup
 ```
 
-Avec les outils Visual Studio, le SDK Windows et Rust MSVC, omettre `-Gnu`. L’option GNU place les outils et résultats sous `.cache`. Le script obtient [le moteur x64 159.0.8154.113 construit par Hibbiki](https://github.com/Hibbiki/chromium-win64/releases/tag/v159.0.8154.113-r1739869), vérifie l’empreinte SHA-256 de l’archive, compile Rust et génère le dossier prêt à lancer. Le premier assemblage télécharge les outils de packaging. Une ancienne copie de travail de `dist/RustChrome` est conservée dans `.cache` à chaque nouvel assemblage. Les profils et secrets de l’utilisateur sont absents du programme d’installation.
+Avec les outils Visual Studio, le SDK Windows et Rust MSVC, omettre `-Gnu`. L’option GNU place les outils et résultats sous `.cache`. Le script obtient le [moteur de compatibilité Hibbiki](https://github.com/Hibbiki/chromium-win64/releases/tag/v159.0.8154.113-r1739869) et le [moteur Fjord](docs/Identite-Fjord.md), vérifie leurs empreintes SHA-256, compile le lanceur stable et génère le dossier prêt à lancer. Le premier assemblage télécharge les outils de packaging. Une ancienne copie de travail de `dist/RustChrome` est conservée dans `.cache` à chaque nouvel assemblage. Les profils et secrets de l’utilisateur sont absents du programme d’installation.
 
 Pour les tests d’interface et la régénération facultative du fond et des icônes, préparer les dépendances de développement dans le cache local.
 

@@ -19,12 +19,53 @@ header{padding:12px 20px;font-size:16px;line-height:22px;background:var(--panel)
 header b{margin-right:auto;letter-spacing:-.4px}
 header img{border-radius:6px}
 #status{padding:11px 14px;color:var(--accent);font-size:14px;overflow-wrap:anywhere;max-width:740px;margin:6px auto}
-.popup{width:314px;font-size:14px;padding:8px;background:var(--panel)}
-.popup header{padding:6px 10px 12px}
-.popup header span,#site{font-size:12px;color:var(--muted);font-weight:500;overflow-wrap:anywhere}
-#site{display:block;margin:10px 11px 5px}
 .wide{width:100%;justify-content:start}
-#zoom{display:flex;justify-content:space-between;margin:5px 0;border-radius:10px;background:var(--surface);padding:4px}
+/* Fjord uses the same surfaces as the native toolbar, in both color schemes. */
+.popup{
+  --surface:light-dark(#edf5fd,#192e45);--panel:light-dark(#fff,#102237);
+  --raised:light-dark(#e1effc,#173652);--field:light-dark(#f4f9ff,#0b1b2d);
+  --ink:light-dark(#102943,#eff6ff);--muted:light-dark(#45617d,#b5cce2);
+  --line:light-dark(#cee0ef,#2c485f);--border:light-dark(#6689a8,#527693);
+  --accent:light-dark(#0c5ea7,#76d8ff);--focus:light-dark(#114574,#92e0ff);
+  --hover:light-dark(#e5f2ff,#1d4264);
+  width:444px;padding:12px;background:linear-gradient(100deg,#438bff,#76d8ff) top/100% 3px no-repeat var(--panel)
+}
+.popup header{position:static;flex-wrap:nowrap;gap:10px;padding:6px 6px 6px 12px;background:var(--raised);border:0;border-radius:10px}
+.popup header b{font:650 17px/22px "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.45px}
+.popup button{font-weight:500;text-align:left;border-radius:7px;transition:background-color .15s,color .15s,transform .15s}
+.popup button:enabled:active{transform:translateY(1px)}
+.popup button:enabled:hover{color:var(--accent)}
+.popup button.primary:hover{color:var(--action)}
+.popup button:not(.primary) svg,.popup label svg{color:var(--accent)}
+.popup #menu{flex-direction:row-reverse;gap:6px;padding:7px 10px;font-size:14px;color:var(--muted)}
+.popup #menu:hover{background:var(--panel);color:var(--accent)}
+.popup #menu svg{width:16px;height:16px}
+.popup #navigate{display:flex;align-items:center;gap:10px;margin:10px 0 6px;padding:3px 4px 3px 12px;background:var(--field);border:1px solid var(--border);border-radius:11px}
+.popup #navigate:focus-within{border-color:var(--accent);outline:2px solid var(--focus);outline-offset:1px}
+.popup #navigate label{display:flex;cursor:text}
+.popup #query{flex:1;min-width:0;background:transparent;border:0;padding:5px 0;outline:none}
+.popup #query::placeholder{color:var(--muted)}
+.popup #go{padding:6px 8px}
+.popup #shortcuts .wide{gap:15px;padding:7px 14px;font-size:15px}
+.popup #browser,.popup #tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4px}
+.popup #browser{margin:5px 0 0;padding:5px 0;border-block:1px solid var(--line)}
+.popup #browser .wide{gap:12px;padding:7px 14px}
+.popup .page-heading,.popup footer{display:flex;gap:16px;justify-content:space-between;align-items:baseline;padding:10px 12px 4px}
+.popup h2{flex:none;margin:0;font:650 14px/20px "Segoe UI Variable Text","Segoe UI",sans-serif}
+.popup #site{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.popup #tools .wide{padding:7px 10px;font-size:13.5px;line-height:19px}
+.popup #tools svg{width:17px;height:17px}
+.popup .no-tools{grid-column:1/-1;margin:0 12px 6px;color:var(--muted);text-wrap:pretty}
+.popup #zoom{display:flex;align-items:center;gap:4px;margin-top:8px;border-radius:9px;background:var(--surface);padding:4px 6px 4px 14px}
+.popup #zoom span{margin-right:auto;font-weight:500}
+.popup #zoom button{padding:6px 12px;min-height:32px}
+.popup #zoom button:last-child{margin-left:12px}
+.popup #zoom-value{min-width:68px;font-weight:600}
+.popup footer{font-size:12px;color:var(--muted);padding-bottom:0}
+.popup kbd{font:inherit;font-weight:500}
+.popup #status{position:sticky;bottom:0;padding:8px 12px;margin:6px 0 0;border-radius:7px;background:var(--raised)}
+.popup #vault,.popup #share{margin-top:8px}
+@media(forced-colors:active){.popup #navigate:focus-within{outline-color:Highlight}.popup button:enabled:hover{outline:1px solid Highlight}}
 #vault{padding:0 10px 12px;overflow-wrap:anywhere;max-height:520px;overflow:auto}
 #vault select{margin-right:8px}#vault p{color:var(--muted)}
 #vault strong{display:block;color:var(--accent);margin-top:12px}

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Transfert vers RustChrome",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Exporte à votre demande les onglets ou les favoris de Chrome dans un fichier local pour RustChrome.",
   "permissions": ["tabs", "bookmarks"],
   "incognito": "not_allowed",

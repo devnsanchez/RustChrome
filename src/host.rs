@@ -76,9 +76,16 @@ fn dispatch(root: &Path, cmd: Value, out: &mut impl Write) -> Result<Value, Stri
             }
             let channel =
                 crate::app_home().is_ok_and(|base| base.join("RustChromeUpdate.exe").is_file());
-            Ok(
-                json!({"version":env!("CARGO_PKG_VERSION"),"name":"RustChrome","engine":pin["tag"],"published":pin["published"],"channel":channel}),
-            )
+            // Informational only. The launch decision never trusts the environment.
+            let interface = match std::env::var("RUSTCHROME_ENGINE").as_deref() {
+                Ok("fjord") => Some("fjord"),
+                Ok("compat") => Some("compat"),
+                _ => None,
+            };
+            Ok(json!({
+                "version":env!("CARGO_PKG_VERSION"),"name":"RustChrome",
+                "engine":pin["tag"],"interface":interface,"channel":channel
+            }))
         }
         Some("chromeBookmarks") => crate::bookmarks::choose(),
         Some("transferFolder") => crate::bookmarks::open_helper(),

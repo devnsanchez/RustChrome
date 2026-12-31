@@ -1,4 +1,4 @@
-# RustChrome 1 · Aperçu Fjord
+# Interface Fjord de RustChrome
 
 ![Illustration du nouvel onglet et du menu sous la boussole](apercus/identite-fjord.svg)
 
@@ -6,24 +6,25 @@
 
 ## Utilisation
 
-La boussole ouvre le menu du navigateur sur tous les sites. Une alerte ou une mise à jour prioritaire peut remplacer ce symbole. La première ligne **RustChrome** ouvre tous les outils. Les trois raccourcis suivants ouvrent les espaces, la liste de lecture et les réglages de l’accueil dans un nouvel onglet. Les commandes d’impression, de recherche visuelle et de traduction sont regroupées dans **Outils de la page**.
+Dans RustChrome 1.0.2, ouvrez **Menu Fjord** en haut de l’accueil. Sur les sites, **Alt + Maj + S** donne accès à la recherche, aux espaces, à la liste de lecture et aux outils de la page. Pour garder ce menu à portée de main, épinglez la boussole RustChrome dans **Extensions**. Tapez **fjord** puis **Espace** dans la barre d’adresse et choisissez **menu**, **espaces**, **lecture**, **personnaliser** ou **profil**.
+
+Avec le moteur Fjord, la boussole remplace aussi le bouton du menu système. Une alerte ou une mise à jour prioritaire peut remplacer ce symbole. La première ligne **RustChrome** ouvre tous les outils. Les trois raccourcis suivants ouvrent les espaces, la liste de lecture et les réglages de l’accueil dans un nouvel onglet. Les commandes d’impression, de recherche visuelle et de traduction sont regroupées dans **Outils de la page**.
 
 Le champ d’adresse du nouvel onglet est vide et prêt à recevoir une recherche ou une adresse. Seuls l’accueil local et ses panneaux connus bénéficient de cet affichage. Les sites, les autres extensions, les avertissements de sécurité et le mode d’affichage de la source conservent leur traitement d’origine.
 
 Le bouton à gauche de la recherche sur l’accueil ouvre le choix du moteur. La recherche de la barre d’adresse a son propre réglage dans **Personnaliser → Moteur de la barre d’adresse**. Le navigateur conserve les fournisseurs sélectionnés. **Mon profil → Raccourci de l’accueil** permet de choisir **Aucun**, **Google** ou **Microsoft**.
 
-## Deux constructions distinctes
+## Protection des profils de la version stable
 
-- La commande habituelle `Build.ps1` utilise le moteur précompilé épinglé par `engine-release.json`. Elle intègre la correction du démarrage, les nouvelles adresses des icônes, les ressources localisées et les panneaux de l’accueil. Les composants C++ du navigateur restent ceux du fournisseur.
-- `tools/Build-Fjord.ps1` compile les modifications de la barre, des onglets et du menu natif en plus de ces changements. Le lanceur de cet aperçu utilise le profil séparé `%LOCALAPPDATA%\RustChromeFjordPreview` et l’hôte `fr.rustchrome.fjord`. Le premier démarrage enregistre cet hôte dans le compte Windows. L’aperçu ne remplace ni le navigateur par défaut, ni les raccourcis, ni le canal de mise à jour de la version installée.
+Le raccourci et le lanceur restent les mêmes. Les deux moteurs utilisent Chromium 159.0.8154.113, le dossier `%LOCALAPPDATA%\Sillage\Navigation`, la même extension et l’hôte stable `fr.sillage.browser`. Le lanceur ne crée pas de copie du profil. Les favoris, le stockage des sites et le coffre restent à leur emplacement habituel. Le navigateur et chaque site conservent leurs règles de fin de session.
 
-L’aperçu est réservé au développement local. Il ne faut pas y importer de données personnelles pour les essais. L’accueil continue d’utiliser l’extension fournie avec RustChrome. Le moteur provient du projet Chromium. Les services tiers gardent leur nom lorsqu’on les choisit.
+Un compte connecté **au navigateur Chromium** dépend du client OAuth de la compilation qui a créé la connexion. Il est distinct d’un site ouvert, de Google Drive ou de OneDrive. [Chromium restreint cette connexion](https://www.chromium.org/developers/how-tos/api-keys/#signing-in-to-chromium-is-restricted). Une compilation sans ce client peut retirer le compte dès la première ouverture du profil.
 
-## État de l’aperçu du 31 décembre 2026
+Avant le démarrage, le lanceur vérifie les indicateurs de l’ensemble des profils. Un compte ou un doute sur l’état des préférences entraîne le maintien du moteur Hibbiki au même chemin que dans la 1.0.1. Dans ce cas, le menu Fjord et les commandes locales sont disponibles, mais les trois points, le cadre des onglets et la barre d’adresse conservent leur présentation antérieure. Le choix vaut pour tout le dossier de navigation, puisque plusieurs profils peuvent partager un même processus. Le réglage **À propos et mises à jour** indique le moteur. Il n’est pas nécessaire de se déconnecter ou de réimporter des données.
 
-Le moteur Chromium 159.0.8154.113 a été compilé pour Windows x64 avec les modifications de la barre d’adresse, des onglets et du menu. Les tests hors écran ont vérifié le titre, le décodage de la boussole en 16 et 32 pixels et les quatre panneaux de l’accueil à 390 et 1 440 pixels de large. Ils utilisent un profil temporaire et un service de messages fictif.
+## Construction de développement
 
-Le rendu des contrôles de la fenêtre, l’ouverture du menu depuis la boussole et les échanges avec l’hôte natif restent à valider en utilisation réelle. Le paquet local ne fait pas partie de l’installateur stable 1.0.1.
+Le script `tools/Build-Fjord.ps1` permet de recompiler le moteur et de créer un aperçu autonome sans installation. Cet aperçu utilise un dossier `RustChromeFjordPreview` et un hôte `fr.rustchrome.fjord` distincts. Il n’est pas destiné aux données personnelles. Le paquet stable construit par `Build.ps1` n’utilise ni ce lanceur ni cet hôte.
 
 ## Compilation et vérification
 
@@ -42,3 +43,19 @@ cargo test --locked --features fjord-preview
 Le répertoire de sortie se trouve sous `dist\RustChrome-Fjord-…`. Garder tous les fichiers ensemble. L’exécutable à la racine est le lanceur Rust. La préparation du moteur et le test des sources ne suffisent pas à valider le rendu.
 
 Le contrôle complémentaire `node tests/identity-home.cjs <dossier-de-test>` accepte une extraction du fournisseur dans `.cache\bundle-<identifiant>` ou le dossier de l’aperçu final dans `dist\RustChrome-Fjord-<identifiant>`. Il vérifie le nouvel onglet, le décodage des deux favicons et les quatre destinations dans un profil temporaire hors ligne. La copie de test de l’extension utilise un service de messages fictif, sans accès à l’hôte natif. Le test ne lance pas le lanceur Rust et ne vérifie pas le rendu des contrôles de la fenêtre.
+
+## Assemblage de la stable
+
+Pour reproduire le moteur natif, synchroniser [Chromium et ses dépendances](https://chromium.googlesource.com/chromium/src/+/d5259508ce2741a8a95a777bc5322901f84ffbf2/DEPS), dont [FFmpeg](https://chromium.googlesource.com/chromium/third_party/ffmpeg/+/69fcec9338cdd9f1c48ee80851c2edbb337328b7/) et [OpenH264](https://github.com/cisco/openh264/tree/1bca62311e447fd9c39fc93de2c4b96cd5ce971c). Les notices sont disponibles dans `chrome://credits/`. Les options multimédias de `tools/identity/args.gn` incluent la lecture H.264 et AAC. Aucune clé OAuth tierce ne fait partie des options de Fjord.
+
+La dépendance technique `fjord.7z` reprend le dossier `Chrome-bin` de l’archive `chrome.7z` générée par Chromium, avant personnalisation des ressources Windows. Extraire cette archive dans un dossier vide et recompresser uniquement `Chrome-bin` avec 7-Zip. La commande `node tools/identity/stage.cjs --pin <sortie-GN> <archive-fjord.7z>` vérifie les identifiants GRIT et les options GN et fournit le contenu de `engine-fjord.json`. Vérifier les sources, les licences, la confidentialité et l’archive extraite avant sa diffusion. Le nom de la préversion technique associe la version de Chromium et les douze premiers caractères de l’empreinte. La construction stable exige les 64 caractères et contrôle les ressources des deux moteurs.
+
+Sur les lots extraits de test, utiliser les commandes suivantes sans installation ni accès au profil de l’utilisateur.
+
+~~~powershell
+node tests/identity-home.cjs .cache/rc102-extracted --compat
+node tests/identity-home.cjs .cache/rc102-extracted --fjord
+node tests/identity-upgrade.cjs .cache/rc101-extracted .cache/rc102-extracted
+~~~
+
+Ces essais utilisent des données fictives et un hôte de test. Ils ne valident pas la durée de vie des sessions réelles, la synchronisation en ligne ou le rendu des contrôles natifs de Windows.
