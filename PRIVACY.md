@@ -6,6 +6,8 @@ Les onglets, l’historique, les espaces et les données de navigation sont cons
 
 Au démarrage, le lanceur vérifie localement si un compte est lié à Chromium. Il consulte les indicateurs du dossier de navigation dans `Local State`, `Preferences` et `Secure Preferences`. Il ne journalise pas les identifiants, ne lit pas les bases de cookies ou de mots de passe et ne transmet pas ces informations au réseau. Une connexion existante ou un état incertain déclenche le mode compatible pour tout le dossier de navigation.
 
+En mode compatible, le thème Fjord s’applique à la fenêtre. Quand un seul profil ordinaire est présent et fermé normalement, le lanceur essaie d’épingler la boussole RustChrome une fois. Il ajoute son identifiant à la préférence de barre d’outils dans `Preferences`, y compris dans sa liste de compte si elle existe. Chromium peut synchroniser ce réglage. Le repère local `.fjord-pin-v1` empêche de rétablir automatiquement une épingle que vous retirez ensuite. Le menu **Extensions** permet de modifier ce choix.
+
 Le mot-clé **fjord** de la barre d’adresse propose uniquement des commandes locales. Dans le menu, la recherche web utilise le moteur choisi sur l’accueil lorsque vous validez votre requête.
 
 ## Vos choix
