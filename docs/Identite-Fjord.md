@@ -48,7 +48,7 @@ Le contrôle complémentaire `node tests/identity-home.cjs <dossier-de-test>` ac
 
 Pour reproduire le moteur natif, synchroniser [Chromium et ses dépendances](https://chromium.googlesource.com/chromium/src/+/d5259508ce2741a8a95a777bc5322901f84ffbf2/DEPS), dont [FFmpeg](https://chromium.googlesource.com/chromium/third_party/ffmpeg/+/69fcec9338cdd9f1c48ee80851c2edbb337328b7/) et [OpenH264](https://github.com/cisco/openh264/tree/1bca62311e447fd9c39fc93de2c4b96cd5ce971c). Les notices sont disponibles dans `chrome://credits/`. Les options multimédias de `tools/identity/args.gn` incluent la lecture H.264 et AAC. Aucune clé OAuth tierce ne fait partie des options de Fjord.
 
-La dépendance technique `fjord.7z` reprend le dossier `Chrome-bin` de l’archive `chrome.7z` générée par Chromium, avant personnalisation des ressources Windows. Extraire cette archive dans un dossier vide et recompresser uniquement `Chrome-bin` avec 7-Zip. La commande `node tools/identity/stage.cjs --pin <sortie-GN> <archive-fjord.7z>` vérifie les identifiants GRIT et les options GN et fournit le contenu de `engine-fjord.json`. Vérifier les sources, les licences, la confidentialité et l’archive extraite avant sa diffusion. Le nom de la préversion technique associe la version de Chromium et les douze premiers caractères de l’empreinte. La construction stable exige les 64 caractères et contrôle les ressources des deux moteurs.
+La dépendance technique [`fjord.7z`](https://github.com/devnsanchez/RustChrome/releases/tag/fjord-159.0.8154.113-8b27f020c25e) reprend le dossier `Chrome-bin` de l’archive `chrome.7z` générée par Chromium, avant personnalisation des ressources Windows. Extraire cette archive dans un dossier vide et recompresser uniquement `Chrome-bin` avec 7-Zip. La commande `node tools/identity/stage.cjs --pin <sortie-GN> <archive-fjord.7z>` vérifie les identifiants GRIT et les options GN et fournit le contenu de `engine-fjord.json`. Vérifier les sources, les licences, la confidentialité et l’archive extraite avant sa diffusion. Le nom de la préversion technique associe la version de Chromium et les douze premiers caractères de l’empreinte. La construction stable exige les 64 caractères et contrôle les ressources des deux moteurs.
 
 Sur les lots extraits de test, utiliser les commandes suivantes sans installation ni accès au profil de l’utilisateur.
 
@@ -56,6 +56,8 @@ Sur les lots extraits de test, utiliser les commandes suivantes sans installatio
 node tests/identity-home.cjs .cache/rc102-extracted --compat
 node tests/identity-home.cjs .cache/rc102-extracted --fjord
 node tests/identity-upgrade.cjs .cache/rc101-extracted .cache/rc102-extracted
+# Facultatif avec FFmpeg disponible dans le PATH
+node tests/identity-media.cjs .cache/rc102-extracted
 ~~~
 
-Ces essais utilisent des données fictives et un hôte de test. Ils ne valident pas la durée de vie des sessions réelles, la synchronisation en ligne ou le rendu des contrôles natifs de Windows.
+Ces essais utilisent des données fictives sans permission de messagerie native. Le dernier test décode une vidéo H.264 et une piste AAC silencieuse en mémoire. Ils ne valident pas la durée de vie des sessions réelles, la synchronisation en ligne ou le rendu des contrôles natifs de Windows.

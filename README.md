@@ -12,13 +12,13 @@ RustChrome est un **navigateur basé sur Chromium pour Windows 10 et 11 x64**. E
 
 *Nouvel onglet de démonstration avec le fond Fjord. **Mes espaces** se trouve en haut à gauche. **Personnaliser**, en bas à droite, permet de modifier le fond, les raccourcis et le moteur de recherche.*
 
-> **[Version stable 1.0.1 pour Windows x64](https://github.com/devnsanchez/RustChrome/releases/tag/windows-27f43cab4821abfc2d0e88bb0d8696bf163befa2)** · Installateur non signé. Vérifiez le SHA-256 indiqué sur la page de téléchargement. En cas d’alerte, arrêtez l’installation et gardez les protections Windows actives. RustApps 1.2.15 connaît l’installateur 1.0.0. Pour la 1.0.1, utilisez le téléchargement direct ou un pilote RustApps qui reconnaît ce fichier.
+> **[Version stable 1.0.2 pour Windows x64](https://github.com/devnsanchez/RustChrome/releases/tag/windows-9f05ba99ff24807fda5a5fa94dc9bc570874e097)** · Installateur non signé. Vérifiez le SHA-256 indiqué sur la page de téléchargement. En cas d’alerte, arrêtez l’installation et gardez les protections Windows actives. Pour passer par RustApps, utilisez une version de l’assistant qui reconnaît ce fichier.
 >
-> Les [essais sur Windows Server 2025 x64](https://github.com/devnsanchez/RustChrome/actions/runs/52773791048) ont validé l’installation neuve, la mise à niveau depuis la 1.0.0, les raccourcis et les quatre tailles de la boussole. La migration des profils réels et du coffre reste à confirmer. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
+> Les [essais sur Windows Server 2025 x64](https://github.com/devnsanchez/RustChrome/actions/runs/52901999751) ont validé l’installation neuve et les deux chemins de mise à niveau depuis la 1.0.1. Les 24 fichiers témoins de deux profils fictifs ont été conservés à chaque mise à niveau. La durée des connexions réelles dépend des sites. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
 
-## Aperçu de développement
+## Interface Fjord
 
-[Fjord](docs/Identite-Fjord.md) est intégré aux sources de RustChrome 1.0.2. **Alt + Maj + S** ouvre la recherche et les outils. Tapez **fjord** puis **Espace** dans la barre d’adresse pour choisir un panneau. Les profils ayant un compte lié à Chromium conservent le moteur précédent, donc aussi la présentation habituelle de la barre d’adresse, des onglets et du menu système.
+[Fjord](docs/Identite-Fjord.md) est intégré à RustChrome 1.0.2. **Alt + Maj + S** ouvre la recherche et les outils. Tapez **fjord** puis **Espace** dans la barre d’adresse pour choisir un panneau. Les profils ayant un compte lié à Chromium conservent le moteur précédent, donc aussi la présentation habituelle de la barre d’adresse, des onglets et du menu système.
 
 ## Espaces et personnalisation
 
@@ -79,7 +79,7 @@ Ces essais du 27 décembre 2026 portent sur des pages locales. Le tableau donne 
 
 ## Installation et mises à jour
 
-Sauvegardez vos profils avant la mise à niveau. Quittez le navigateur, y compris depuis la zone de notification, puis ouvrez `RustChrome-Setup-1.0.1-x64.exe`. Le moteur et l’extension sont inclus. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
+Sauvegardez vos profils avant la mise à niveau. Quittez le navigateur, y compris depuis la zone de notification, puis ouvrez `RustChrome-Setup-1.0.2-x64.exe`. Les deux moteurs et l’extension sont inclus. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
 
 **Processus Windows**. Le lanceur, l’hôte de l’extension et les processus de navigation portent le nom `RustChrome.exe`. Le compteur de mémoire identifie le moteur par son chemin complet pour éviter de compter le lanceur.
 

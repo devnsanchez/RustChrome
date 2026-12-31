@@ -10,6 +10,10 @@ RustChrome is a Chromium-based browser for Windows 10 and 11 x64. Keep the windo
 
 ![Sample new tab with the workspace selector at the top left and shortcuts below the search field.](docs/apercus/nouvel-onglet.png)
 
+## Fjord in RustChrome 1.0.2
+
+Open the Fjord menu with **Alt + Shift + S**. Type **fjord** followed by a space in the address bar to open local commands. The installer includes the Fjord engine and the previous Chromium build. RustChrome retains the previous engine and its native address bar, tab strip and system menu if a browser account is present or if its status is uncertain. This protects the existing browser sign-in. Both builds use the same local profile. Website sessions can still expire.
+
 ## Return to a project
 
 1. Open a few public pages in two windows.
