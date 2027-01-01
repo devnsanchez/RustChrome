@@ -422,7 +422,9 @@ async function merge(data, categories, provider, paired) {
 let pending = Promise.resolve();
 function serial(action) {
   const run = pending.then(action);
-  pending = run.catch(() => {});
+  // Ne garder que la fin du travail, jamais le contenu du dernier envoi
+  // dans le worker si le transfert échoue avant l'import correspondant.
+  pending = run.then(() => {}, () => {});
   return run;
 }
 

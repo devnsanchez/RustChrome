@@ -1,5 +1,5 @@
 // Isolated native port. No content script, DOM automation or page-supplied commands.
-import {candidate, park} from './sleep.js';
+import {candidate, park, sleepEnabled} from './sleep.js';
 import {adBlockStatus,configureAdBlock} from './ads/control.js';
 
 function demand(ok, why = 'Paramètre incorrect.') {
@@ -52,10 +52,11 @@ async function tabs(ids) {
   return items.map(t=>t.id);
 }
 const ordinary = async()=> (await chrome.tabs.query({windowType:'normal'})).filter(t=>!t.incognito);
-function page(items, p) {
+function page(items, p, project) {
   const offset = number(p.offset ?? 0), limit = number(p.limit ?? 100);
   demand(limit > 0 && limit <= 500);
-  return {total:items.length,offset,items:items.slice(offset,offset+limit)};
+  const rows=items.slice(offset,offset+limit);
+  return {total:items.length,offset,items:project?rows.map(project):rows};
 }
 function pick(p,keys) {
   return Object.fromEntries(keys.filter(k=>p[k]!==undefined).map(k=>[k,p[k]]));
@@ -128,7 +129,11 @@ export async function pilot(action,p,{native,identity,options,checkEngine,synchr
     case 'state':return {version:chrome.runtime.getManifest().version_name,profile:await identity(),tabs:(await ordinary()).length};
     case 'tabs.list':{
       const q=(p.query||'').toLowerCase();
-      return page((await ordinary()).map(tabInfo).filter(t=>[t.title,t.url].some(v=>v?.toLowerCase().includes(q))||!q),p);
+      const tabs=await ordinary();
+      // Only a search requires inspecting URLs outside the requested page.
+      // Filter on the same redacted fields as those returned to the caller.
+      if(!q)return page(tabs,p,tabInfo);
+      return page(tabs.map(tabInfo).filter(t=>[t.title,t.url].some(v=>v?.toLowerCase().includes(q))),p);
     }
     case 'tabs.open':return tabInfo(await chrome.tabs.create({url:address(p.url),active:p.active??false,
       ...(p.window===undefined?{}:{windowId:await normal(p.window)})}));
@@ -185,7 +190,7 @@ export async function pilot(action,p,{native,identity,options,checkEngine,synchr
     }
     case 'sessions.list':return (await recent()).map(v=>({id:v.sessionId,pages:v.tabs?.length??1,title:v.title,url:visible(v.url)}));
     case 'sessions.restore':demand((await recent()).some(v=>v.sessionId===id));await chrome.sessions.restore(id);return done;
-    case 'bookmarks.list':return page((p.query?await chrome.bookmarks.search(p.query):await chrome.bookmarks.getChildren(p.folder??'0')).map(bookmark),p);
+    case 'bookmarks.list':return page(p.query?await chrome.bookmarks.search(p.query):await chrome.bookmarks.getChildren(p.folder??'0'),p,bookmark);
     case 'bookmarks.create':return bookmark(await chrome.bookmarks.create({title:p.title,...(p.parent?{parentId:p.parent}:{}),...(p.url!==undefined?{url:address(p.url)}:{})}));
     case 'bookmarks.update':return bookmark(await chrome.bookmarks.update(id,{...pick(p,['title']),...(p.url!==undefined?{url:address(p.url)}:{})}));
     case 'bookmarks.move':return bookmark(await chrome.bookmarks.move(id,{parentId:p.parent,...pick(p,['index'])}));
@@ -196,7 +201,7 @@ export async function pilot(action,p,{native,identity,options,checkEngine,synchr
         .map(t=>({title:t.title,url:visible(t.url),lastVisitTime:t.lastVisitTime,visitCount:t.visitCount}));
     }
     case 'history.remove':confirmed(p);await chrome.history.deleteUrl({url:address(p.url)});return done;
-    case 'reading.list':return page((await chrome.readingList.query(p.read===undefined?{}:{hasBeenRead:p.read})).map(t=>({...t,url:visible(t.url)})),p);
+    case 'reading.list':return page(await chrome.readingList.query(p.read===undefined?{}:{hasBeenRead:p.read}),p,t=>({...t,url:visible(t.url)}));
     case 'reading.add':await chrome.readingList.addEntry({url:address(p.url),title:p.title,hasBeenRead:p.read??false});return done;
     case 'reading.update':await chrome.readingList.updateEntry({url:address(p.url),...pick(p,['title']),...(p.read===undefined?{}:{hasBeenRead:p.read})});return done;
     case 'reading.remove':confirmed(p);await chrome.readingList.removeEntry({url:address(p.url)});return done;
@@ -216,7 +221,7 @@ export async function pilot(action,p,{native,identity,options,checkEngine,synchr
     case 'performance.set':return native({op:'setPerformance',mode:p.mode});
     case 'settings.get':return {...await chrome.storage.local.get(['sleepMinutes','engineAutomatic']),...await adBlockStatus()};
     case 'settings.set':
-      demand(p.sleepMinutes===undefined||[0,15,30,60,120].includes(p.sleepMinutes));
+      demand(p.sleepMinutes===undefined||p.sleepMinutes===0||sleepEnabled(p.sleepMinutes));
       if(p.adBlock!==undefined)await configureAdBlock(p.adBlock);
       await chrome.storage.local.set(pick(p,['sleepMinutes','engineAutomatic']));return done;
     case 'extensions.list':return (await chrome.management.getAll()).map(v=>pick(v,['id','name','version','enabled']));

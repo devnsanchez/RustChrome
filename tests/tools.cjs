@@ -130,7 +130,7 @@ async function run(){
    await reader.waitForFunction(()=>!/Préparation|Traduction ·/.test(document.querySelector('#status').textContent),null,{timeout:35000});
    console.log('Traduction intégrée finale',await reader.locator('#status').textContent());
    await b.close();server.close();b=await start();b.setDefaultTimeout(4800);
-   const home=b.pages()[0];await home.goto('chrome://newtab/');await home.click('#library');
+   const home=b.pages()[0];await home.goto('chrome://newtab/#reading');
    await home.getByText('Hors ligne · 1').waitFor();
    await home.getByText('À lire dans RustChrome · 1').waitFor();
    const loaded=b.waitForEvent('page');await home.locator('.box .wide').first().click();const offline=await loaded;

@@ -60,13 +60,13 @@ async function check(){
     page.setDefaultTimeout(20000);
     page.on('pageerror',err=>errors.push(err.message));
     const home = 'chrome-extension://'+extId+'/index.html';
-    const routes = {menu:'RustChrome',customize:'Personnaliser',reading:'Liste de lecture',spaces:'Mes espaces'};
+    const routes = {menu:'Menu Fjord',customize:'Personnaliser RustChrome',reading:'Liste de lecture',spaces:'Mes espaces'};
     for (const width of [1440,390]) {
       await page.setViewportSize({width,height:800});
       await page.goto('chrome://newtab/');
       await page.locator('#current-engine svg').first().waitFor({state:'attached'});
       assert.equal(await page.title(),'Nouvel onglet · RustChrome');
-      assert.equal(await page.locator('#signin').isHidden(),true);
+      assert.equal(await page.locator('header, #signin, #profiles, #menu, #customize').count(),0);
       assert.deepEqual(await page.evaluate(async()=>{
         const links=Array.from(document.querySelectorAll('link[rel="icon"]'));
         return Promise.all(links.map(async link=>{
@@ -85,7 +85,7 @@ async function check(){
         await page.locator('#panel[open]').waitFor({state:'attached'});
         assert.equal(await page.locator('#panelTitle').innerText(),title);
         if(hash==='menu')assert.deepEqual(await page.locator('.menu-start button').allInnerTexts(),
-          ['Mes espaces','Liste de lecture','Personnaliser']);
+          ['Mes espaces','Performances','Personnaliser RustChrome']);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
         assert.deepEqual(errors,[]);
       }
@@ -104,7 +104,8 @@ async function check(){
       assert.equal(await page.locator('#profile #initial').isHidden(),true);
       assert.deepEqual(await page.locator('#quick button').evaluateAll(buttons=>buttons.map(b=>b.title)),
         ['Favoris','Liste de lecture','Historique','Téléchargements','Extensions']);
-      assert.equal(await page.locator('#shortcuts button').count(),3);
+      assert.deepEqual(await page.locator('#shortcuts button').allInnerTexts(),
+        ['Mes espaces','Personnaliser RustChrome']);
       assert.equal(await page.locator('#browser button').count(),2);
       assert.equal(await page.locator('#windows button').count(),2);
       assert.deepEqual(await page.locator('#groups button').evaluateAll(buttons=>

@@ -16,7 +16,7 @@ powershell.exe -NoProfile -File .\packaging\Verify-Setup.ps1
 
 Le premier test utilise un petit jeu de fichiers distinct. L’option `-Fast` utilise Deflate. L’omettre pour compresser davantage avec LZMA. Les scripts récupèrent [NSIS 3.13](https://sourceforge.net/projects/nsis/files/NSIS%203/3.13/) et [7-Zip 26.06](https://github.com/ip7z/7zip/releases/tag/26.06) sous `packaging\.cache` et vérifient les empreintes SHA-256 publiées. Ils n’installent aucun de ces outils. La génération et les tests partagent ce cache, donc exécuter un seul assemblage à la fois.
 
-Le résultat se trouve dans `dist\RustChrome-Setup-1.0.6-x64.exe` et son empreinte dans le fichier voisin `.sha256`. Pour une autre version, utiliser `-Version x.y.z` à la construction puis `-Installer chemin` pour la vérification. La vérification décompresse le programme sans l’exécuter et compare le SHA-256 de chaque fichier à celui du dossier source. Le fichier d’empreinte seul ne prouve pas l’identité de l’éditeur.
+Le résultat se trouve dans `dist\RustChrome-Setup-1.0.7-x64.exe` et son empreinte dans le fichier voisin `.sha256`. Pour une autre version, utiliser `-Version x.y.z` à la construction puis `-Installer chemin` pour la vérification. La vérification décompresse le programme sans l’exécuter et compare le SHA-256 de chaque fichier à celui du dossier source. Le fichier d’empreinte seul ne prouve pas l’identité de l’éditeur.
 
 ## Comportement prévu
 
@@ -45,7 +45,7 @@ Le distributeur signe les exécutables et le programme d’installation final av
 Pour générer le manifeste localement, renseigner l’URL réelle de diffusion et le chemin hors dépôt d’une clé de signature Ed25519 au format PEM. `New-UpdateManifest.ps1` requiert OpenSSL 3 et vérifie que la clé privée correspond à `SILLAGE_UPDATE_KEY`. Le script crée `stable.json` près du programme d’installation et recalcule son empreinte sans publier de fichier.
 
 ```powershell
-.\packaging\New-UpdateManifest.ps1 -Installer .\dist\RustChrome-Setup-1.0.6-x64.exe -InstallerUrl $urlDeDiffusion -SigningKey $cleDeSignature -OpenSSL $cheminOpenSSL
+.\packaging\New-UpdateManifest.ps1 -Installer .\dist\RustChrome-Setup-1.0.7-x64.exe -InstallerUrl $urlDeDiffusion -SigningKey $cleDeSignature -OpenSSL $cheminOpenSSL
 cargo test --locked --manifest-path .\packaging\update\Cargo.toml --target-dir .\packaging\.cache\target
 cargo clippy --locked --manifest-path .\packaging\update\Cargo.toml --target-dir .\packaging\.cache\target --all-targets -- -D warnings
 ```

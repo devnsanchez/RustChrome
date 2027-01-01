@@ -279,11 +279,13 @@ fn browser_command_with_toolbar(base: &Path, root: &Path, styled: bool) -> Comma
     // eligibility service. Leave the user's synced preference untouched.
     #[cfg(not(feature = "fjord-preview"))]
     append_features(&mut flags, "--disable-features=", "AimEnabled");
+    // The History shortcut uses Chromium's by-date panel, including profiles
+    // where history clusters are not available.
     if fjord_ui {
         append_features(
             &mut flags,
             "--enable-features=",
-            "InitialWebUI,WebUIToolbar",
+            "InitialWebUI,WebUIToolbar,ByDateHistoryInSidePanel",
         );
     }
     launch.args(flags);
@@ -482,7 +484,7 @@ mod tests {
                 .filter(|a| a.starts_with("--enable-features="))
                 .collect::<Vec<_>>();
             assert_eq!(enabled.len(), 1);
-            assert!(enabled[0].ends_with(",InitialWebUI,WebUIToolbar"));
+            assert!(enabled[0].ends_with(",InitialWebUI,WebUIToolbar,ByDateHistoryInSidePanel"));
             assert!(enabled[0].contains("BackForwardCacheSize"));
             assert!(!enabled[0].contains("Webium"));
             assert!(
@@ -573,7 +575,8 @@ mod tests {
             assert_eq!(cmd.get_program(), root.join(super::engine::COMPAT));
             assert_eq!(
                 cmd.get_args()
-                    .any(|a| a == "--enable-features=InitialWebUI,WebUIToolbar"),
+                    .any(|a| a
+                        == "--enable-features=InitialWebUI,WebUIToolbar,ByDateHistoryInSidePanel"),
                 styled
             );
             assert_eq!(

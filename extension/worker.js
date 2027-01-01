@@ -8,7 +8,7 @@ import {adBlockStatus,configureAdBlock} from './ads/control.js';
 import {collect,apply,available} from './categories.js';
 
 import {installActions} from './actions.js';
-import {sleepInactive} from './sleep.js';
+import {sleepEnabled,sleepInactive} from './sleep.js';
 import {fillRequest} from './fill.js';
 import {pairFor} from './bindings.js';
 installActions();
@@ -79,21 +79,33 @@ async function runAutomatic(){
   catch(e){await local.set({syncError:e.message})}
 }
 const checkEngine=engineMonitor(local,()=>native({op:'engineCheck'}));
-async function schedule(){
- const {syncOptions,engineAutomatic,sleepMinutes}=await local.get(['syncOptions','engineAutomatic','sleepMinutes']);
- for(const [name,period]of [['sillage-sync',syncOptions?.automatic?30:engineAutomatic?1440:0],['sillage-idle',sleepMinutes?5:0]]){
-   const current=await chrome.alarms.get(name);
+async function updateAlarms(){
+ const [{syncOptions,engineAutomatic,sleepMinutes},alarms]=await Promise.all([
+   local.get(['syncOptions','engineAutomatic','sleepMinutes']),chrome.alarms.getAll()
+ ]);
+ for(const [name,period]of [['sillage-sync',syncOptions?.automatic?30:engineAutomatic?1440:0],['sillage-idle',sleepEnabled(sleepMinutes)?5:0]]){
+   const current=alarms.find(alarm=>alarm.name===name);
    if(period&&current?.periodInMinutes!==period)await chrome.alarms.create(name,{periodInMinutes:period});
    if(!period&&current)await chrome.alarms.clear(name);
  }
+}
+// A newer preference change must compare with the completed alarm writes,
+// never a stale snapshot taken while the preceding change was in flight.
+let scheduled=Promise.resolve();
+function schedule(){
+ const task=scheduled.then(updateAlarms);
+ scheduled=task.catch(()=>{});
+ return task;
 }
 chrome.storage.onChanged.addListener((changes,area)=>{
  if(area==='local'&&(changes.syncOptions||changes.engineAutomatic||changes.sleepMinutes))schedule();
  if(area==='local'&&changes.engineAutomatic?.newValue===true)checkEngine().catch(()=>{});
 });
-async function install(){
-  await schedule();
-  await resolveFirstTab(chrome);
+// On an upgrade the two lifecycle events can overlap. Only one of them
+// should inspect the first tab and potentially restore its new-tab route.
+let installing;
+function install(){
+  return installing??=schedule().then(()=>resolveFirstTab(chrome)).finally(()=>{installing=undefined});
 }
 chrome.runtime.onInstalled.addListener(install);
 chrome.runtime.onStartup.addListener(async()=>{

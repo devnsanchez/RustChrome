@@ -1,4 +1,4 @@
-RustChrome 1.0.6   •   WINDOWS 10 ET 11 x64
+RustChrome 1.0.7   •   WINDOWS 10 ET 11 x64
 
 Installateur non signé. Vérifier son empreinte sur la page de téléchargement.
 Les résultats des contrôles de mise à niveau figurent sur la page de la version.
@@ -34,15 +34,15 @@ F12          Ouvrir les outils de développement
 Accueil
 
 Changer le moteur du champ de recherche avec la flèche à gauche. Le moteur de la
-barre d’adresse se règle séparément dans Personnaliser. Utiliser les trois points
-d’un raccourci pour le modifier. Ouvrir des sites, puis un nouvel onglet et
-« Mes espaces » pour enregistrer les pages d’une ou plusieurs fenêtres.
+barre d’adresse se règle dans Menu Fjord → Personnaliser RustChrome.
+Utiliser les trois points d’un raccourci pour le modifier. Ouvrir des sites,
+puis choisir Menu Fjord → Mes espaces pour enregistrer les pages des fenêtres.
 Utiliser « Organiser » pour changer les groupes, les couleurs et les onglets
 épinglés avant de restaurer un espace.
 
 Bloqueur de publicités
 
-Dans le menu du nouvel onglet, ouvrir « Bloqueur de publicités » pour voir
+Dans Menu Fjord → Profil et confidentialité, ouvrir le bloqueur pour voir
 l’état des filtres réseau et YouTube. Le blocage est actif par défaut dans
 chaque profil. Si un site fonctionne mal, le désactiver et recharger la page.
 Ce réglage ne modifie pas AdGuard ni les autres applications Windows.
@@ -64,7 +64,7 @@ localement. Vérifier les informations visibles avant de partager une image.
 Comptes Google et Microsoft
 
 L’accueil fonctionne sans compte. Dans « Mon profil », choisir « Aucun »,
-« Google » ou « Microsoft » pour le raccourci de l’accueil. Les deux services
+« Google » ou « Microsoft » pour le raccourci du menu Fjord. Les deux services
 restent accessibles dans « Mon profil » même si le raccourci est masqué.
 
 Pour relier le profil RustChrome à un compte Google vérifié sur un PC
@@ -159,8 +159,11 @@ entre l’interface et le programme Rust dans la session Windows.
 
 Cette édition intègre Fjord et le moteur de compatibilité Hibbiki. Les deux
 reposent sur Chromium 159.0.8154.113 x64 et utilisent le même dossier de données.
-La boussole « Menu Fjord » est accessible depuis l’accueil. Sur les sites,
-utiliser Alt + Maj + S ou épingler la boussole RustChrome dans Extensions.
+La boussole à droite de la barre d’adresse ouvre Menu Fjord. Le profil et
+« Personnaliser RustChrome » s’y trouvent. Quand la fenêtre rétrécit, les
+raccourcis de la bibliothèque restent accessibles dans ce menu.
+Sans épinglage, le bouton ouvre le panneau dans l’onglet courant. Pour le
+volet sur le site en cours, utiliser Alt + Maj + S ou épingler RustChrome.
 Dans la barre d’adresse, taper « fjord » puis Espace et « lecture », « espaces »,
 « profil », « personnaliser » ou « menu » pour ouvrir le panneau correspondant.
 
@@ -169,10 +172,8 @@ Si un profil comporte ce compte ou si son état est incertain, RustChrome garde
 le moteur précédent pour éviter une déconnexion. Fjord habille alors les onglets
 et la barre d’adresse sur ce même moteur. La boussole ouvre le menu Fjord.
 Le bouton à trois points et le bouton « Mode IA » ont été retirés de la barre
-d’adresse. Le moteur de recherche reste celui que vous avez choisi. Ouvrir Menu Fjord
-depuis l’accueil ou utiliser Alt + Maj + S sur un site. Un indicateur signale
-les alertes du navigateur. Alt + F permet de consulter le menu système.
-Si nécessaire, épingler RustChrome dans Extensions pour retrouver la boussole.
+d’adresse. Le moteur de recherche reste celui que vous avez choisi. Un indicateur
+signale les alertes du navigateur. Alt + F donne accès aux commandes système.
 Les sites peuvent demander une nouvelle authentification à l’expiration de la
 session. Ne déplacez pas le profil et ne réimportez pas vos données.
 

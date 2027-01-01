@@ -1,9 +1,11 @@
-"""Verify RustChrome's generated Views palette without launching a browser.
+"""Verify RustChrome's shipped theme and generated Views palette offline.
 
 Set RUSTCHROME_CHROMIUM_SRC to the pinned source checkout to include the Git
 integration test. It reads committed blobs, even in a modified checkout.
 """
+import json
 import os
+from pathlib import Path
 import re
 import subprocess
 import unittest
@@ -26,6 +28,29 @@ def _contrast(a, b):
 
 
 class ToolbarTest(unittest.TestCase):
+    def test_shipped_theme_contrast(self):
+        manifest = Path(__file__).resolve().parents[1] / "fjord-theme/manifest.json"
+        colors = json.loads(manifest.read_text(encoding="utf-8"))["theme"]["colors"]
+        palette = {role: bytes(rgb).hex() for role, rgb in colors.items()}
+        # Chromium uses the toolbar color for both the current tab and bookmarks.
+        # Keep background titles legible even as hover blends towards that bar.
+        for surface, roles in {
+            "toolbar": ("tab_text", "bookmark_text", "toolbar_button_icon",
+                        "toolbar_text", "tab_background_text", "tab_background_text_inactive"),
+            "background_tab": ("tab_background_text",),
+            "background_tab_inactive": ("tab_background_text_inactive",),
+            "omnibox_background": ("omnibox_text",),
+            "ntp_background": ("ntp_text", "ntp_link"),
+        }.items():
+            for role in roles:
+                with self.subTest(role=role, surface=surface):
+                    self.assertGreaterEqual(_contrast(palette[role], palette[surface]), 4.5)
+
+        # The selected title must remain distinct without depending on hue.
+        self.assertGreaterEqual(
+            _contrast(palette["tab_text"], palette["tab_background_text"]), 2.0
+        )
+
     def test_text_selection_and_field_contrast(self):
         colors = re.findall(
             r"const SkColor (\w+) = dark \? 0xff([0-9a-f]{6})u : 0xff([0-9a-f]{6})u;",

@@ -1,7 +1,6 @@
 import {$,btn,icon,native,el,openBrowser} from './ui.js';
 import {web,readPage,home,capture} from './actions.js';
 import {defaultEngine,destination,providers} from './search.js';
-import QR from './vendor/qrcode.mjs';
 function failure(e){
  $('status').textContent=e?.message||'Cet outil est indisponible sur ce site.';
 }
@@ -34,27 +33,21 @@ function confirmation(recipient,consent){
 // The menu itself needs no native host or site access. Page actions keep the
 // original tab and its activeTab grant until the toolbar popup is dismissed.
 $('profile').onclick=()=>home('profiles');
-$('menu').onclick=()=>home('menu');
 for(const [title,ico,path] of [
  ['Favoris','star','bookmarks/'],['Liste de lecture','book-open',null],
  ['Historique','history','history/'],['Téléchargements','download','downloads/'],
  ['Extensions','puzzle','extensions/']
 ])action('quick',title,ico,()=>path?openBrowser(path):home('reading'),true);
 
-for(const [title,ico,route] of [
- ['Mes espaces','panels-top-left','spaces'],
- ['Liste de lecture','book-open','reading'],
- ['Personnaliser l’accueil','palette','customize']
-]){
- const button=action('shortcuts',title,ico,()=>home(route));
- if(route==='customize')button.querySelector('span').textContent='Personnaliser';
-}
+action('shortcuts','Mes espaces','panels-top-left',()=>home('spaces'));
+action('shortcuts','Personnaliser RustChrome','palette',()=>home('customize'));
 // Let Chromium select the registered new-tab page, just like Ctrl+T.
 action('browser','Nouvel onglet','plus',()=>chrome.tabs.create({})).dataset.key='Ctrl + T';
 action('browser','Nouvelle fenêtre','monitor',()=>chrome.windows.create({})).dataset.key='Ctrl + N';
 action('windows','Fenêtre privée','shield-check',()=>chrome.windows.create({incognito:true})).dataset.key='Ctrl + Maj + N';
 action('windows','Fenêtre invité','user-round',()=>native('guest'));
 
+let settingsButton;
 for(const [section,back,title,ico] of [
  ['page-actions','page-back','Outils de la page','panel-right-open'],
  ['privacy','privacy-back','Profil et confidentialité','lock'],
@@ -66,6 +59,7 @@ for(const [section,back,title,ico] of [
    $(section).hidden=!show;
  };
  const button=action('groups',title,ico,()=>toggle(true));
+ if(section==='settings')settingsButton=button;
  button.setAttribute('aria-controls',section);
  button.append(icon('chevron-down'));
  $(back).onclick=()=>toggle(false);
@@ -74,7 +68,6 @@ for(const [section,back,title,ico] of [
 // Keep internal browser destinations separate from RustChrome panels.
 for(const [section,items] of [
  ['privacy-items',[
-   ['Mon profil et synchronisation','cloud',()=>home('profiles')],
    ['Coffre RustChrome','key-round',()=>home('vault')],
    ['Bloqueur de publicités','shield-check',()=>home('adblock')],
    ['Mots de passe','lock','password-manager/passwords'],
@@ -90,19 +83,27 @@ for(const [section,items] of [
    ['Importer des favoris et paramètres','library','settings/importData'],
    ['Raccourcis des extensions','puzzle','extensions/shortcuts'],
    ['Langues','languages','settings/languages'],
-   ['Accessibilité','user-round','settings/accessibility'],
-   ['À propos et mises à jour','circle-help',()=>home('about')]
+   ['Accessibilité','user-round','settings/accessibility']
  ]]
 ]){
  for(const [label,ico,run] of items)action(section,label,ico,
    typeof run==='string'?()=>openBrowser(run):run);
 }
+const aboutButton=action('settings-items','À propos et mises à jour','circle-help',()=>home('about'));
 
-async function showProfile(tab){
- if(!tab||tab.incognito||chrome.extension?.inIncognitoContext)return;
+async function showProfile(preferredAccount){
+ if(!['google','microsoft'].includes(preferredAccount))return;
+ const login=$('signin'),google=preferredAccount==='google';
+ const name=google?'Google':'Microsoft';
+ login.textContent=name;
+ login.title=login.ariaLabel='Se connecter à '+name;
+ login.onclick=async()=>{
+   if(google)return home('google');
+   return (await import('./accounts.js')).signIn('microsoft');
+ };
+ login.hidden=false;
+ if(!google)return;
  try{
-   const {preferredAccount}=await chrome.storage.local.get('preferredAccount');
-   if(preferredAccount!=='google')return;
    // The worker only puts a verified, connected account in session storage.
    // No display name is supplied. Render one initial, never the address.
    const {googleEmail}=await chrome.storage.session.get('googleEmail');
@@ -113,15 +114,27 @@ async function showProfile(tab){
    $('initial').hidden=false;
    $('compass').hidden=true;
    $('profile-detail').textContent='Compte Google';
+   login.title=login.ariaLabel='Gérer mon compte Google';
  }catch{
    // Keep the compass and the local profile entry available without an account.
  }
 }
 
-async function navigation(){
+async function navigation(tab){
  let engine=null;
+ let profileReady;
  try{
-   const {preferences={}}=await chrome.storage.local.get('preferences');
+   const withAccount=tab&&!tab.incognito&&!chrome.extension?.inIncognitoContext;
+   const keys=['preferences','engineCheck'];
+   if(withAccount)keys.push('preferredAccount');
+   const {preferences={},preferredAccount,engineCheck}=await chrome.storage.local.get(keys);
+   if(withAccount)profileReady=showProfile(preferredAccount);
+   if(engineCheck?.newer){
+     for(const button of [settingsButton,aboutButton]){
+       button.dataset.update='';
+       button.title=button.ariaLabel=button.title+' · Mise à jour disponible';
+     }
+   }
    if(['light','dark'].includes(preferences.theme))document.documentElement.dataset.tone=preferences.theme;
    const {engine:choice=defaultEngine}=preferences;
    if(typeof choice==='string'&&Object.hasOwn(providers,choice))engine=choice;
@@ -137,16 +150,17 @@ async function navigation(){
    try{
      const url=destination($('query').value,engine);
      if(!url)throw Error(engine?'Utilisez une adresse web sans identifiants ou saisissez une recherche.':
-       'Saisissez une adresse web ou choisissez un moteur dans Personnaliser l’accueil.');
+       'Saisissez une adresse web ou choisissez un moteur dans Personnaliser RustChrome.');
      await chrome.tabs.create({url});
    }catch(error){failure(error)}
    finally{$('go').disabled=false}
  };
  $('go').disabled=false;
+ return profileReady;
 }
 
-const [[tab]]=await Promise.all([chrome.tabs.query({currentWindow:true,active:true}).catch(()=>[]),navigation()]);
-const profileReady=showProfile(tab);
+const [tab]=await chrome.tabs.query({currentWindow:true,active:true}).catch(()=>[]);
+const profileReady=navigation(tab);
 if(web(tab)){
  const u=new URL(tab.url);
  $('site').title=$('site').textContent=u.host;
@@ -181,8 +195,9 @@ if(web(tab)){
        btn('Traduire','external-link',()=>chrome.tabs.create({url:'https://translate.google.com/translate?'+new URLSearchParams({sl:'auto',tl:destination.value,u:url})}),'primary'));
    });
  }
- action('tools','Créer un code QR','qr-code',()=>{
+ action('tools','Créer un code QR','qr-code',async()=>{
    if(tab.url.length>2200)throw Error('Adresse trop longue pour un code QR.');
+   const {default:QR}=await import('./vendor/qrcode.mjs');
    const qr=QR(0,'M');qr.addData(tab.url);qr.make();
    const n=qr.getModuleCount(),canvas=$('qr'),scale=8;
    canvas.width=canvas.height=(n+8)*scale;

@@ -45,7 +45,7 @@ export async function about(){
    note('Chromium '+hello.engine.replace(/^v/,'').split('-r')[0]+
      (hello.interface==='fjord'?' · Fjord':hello.interface==='compat'?' · Mode compatible (Hibbiki)':'')),
    note(hello.interface==='compat'
-     ? 'RustChrome conserve le moteur précédent pour protéger les connexions existantes. Ouvrez le menu Fjord depuis l’accueil, avec la boussole ou avec Alt + Maj + S.'
+     ? 'RustChrome conserve le moteur précédent pour protéger les connexions existantes. Ouvrez le menu Fjord à droite de la barre d’adresse ou avec Alt + Maj + S.'
      : 'Le menu Fjord est aussi accessible avec Alt + Maj + S.'),
    update,status,
    btn('Versions de RustChrome sur GitHub','external-link',()=>chrome.tabs.create({url:'https://github.com/devnsanchez/RustChrome/releases'}),'wide'),

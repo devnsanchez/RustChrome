@@ -22,9 +22,9 @@ test('The home photo waits for preferences and visibility, then survives tab swi
       createElement:node,createElementNS:node,querySelectorAll:()=>[]}),
     window:new EventTarget(),location:{hash:''},matchMedia:()=>new EventTarget(),
     chrome:{storage:{
-      local:{get(){reads++;return local.promise}},
-      session:{async get(){sessionReads++;return {}}},
-      onChanged:{addListener(fn){changed=fn}}
+      local:{get(key){assert.equal(key,'preferences');reads++;return local.promise},
+        onChanged:{addListener(fn){changed=fn}}},
+      session:{async get(){sessionReads++;return {}}}
     }}
   };
   Object.assign(globalThis,globals);
@@ -53,18 +53,11 @@ test('The home photo waits for preferences and visibility, then survives tab swi
   assert.equal(body.dataset.wall,'aube');
   assert.ok('photo' in body.dataset);
   changed({engineCheck:{newValue:{newer:true}}},'local');
-  assert.equal(get('signin').hidden,true);
-  changed({googleEmail:{newValue:'test@example.invalid'}},'session');
-  assert.equal(get('signin').hidden,true);
   changed({preferredAccount:{newValue:'google'}},'local');
-  changed({googleEmail:{newValue:'test@example.invalid'}},'session');
-  assert.equal(get('signin').hidden,false);
-  assert.equal(get('signin').title,'Compte Google · test@example.invalid');
   changed({preferredAccount:{newValue:'microsoft'}},'local');
-  assert.equal(get('signin').title,'Se connecter à Microsoft');
   changed({preferredAccount:{newValue:'none'}},'local');
-  assert.equal(get('signin').hidden,true);
-  assert.equal(get('signin').onclick,null);
+  assert.equal(elements.has('signin'),false);
+  assert.equal(elements.has('menu'),false);
   assert.equal(get('shortcuts').draws,1);
   assert.equal(get('current-engine').draws,1);
   changed({preferences:{newValue:{engine:'Bing',showClock:false}}},'local');
@@ -73,5 +66,5 @@ test('The home photo waits for preferences and visibility, then survives tab swi
   changed({preferences:{newValue:{engine:'Bing',showClock:false,shortcuts:[]}}},'local');
   assert.equal(get('shortcuts').draws,2);
   assert.equal(reads,1);
-  assert.equal(sessionReads,1);
+  assert.equal(sessionReads,0);
 });

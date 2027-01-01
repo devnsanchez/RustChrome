@@ -17,12 +17,12 @@ async function run(){
  try{
  b=await launch();p=await getPage(b);
  await snap(p,"Accueil");console.log("Accueil",p.url());
- await p.click('#menu');await p.getByText('À propos et mises à jour').click();
- await p.getByText('RustChrome 1.0.6 · Windows x64').waitFor();
+ await p.goto('chrome://newtab/#about');
+ await p.getByText('RustChrome 1.0.7 · Windows x64').waitFor();
  await p.getByText('Vérifier la version du moteur').click();
  await p.getByText(/Dernière version publiée/).waitFor({timeout:15000});
  console.log('Version du moteur vérifiée par Rust');await p.click('#close');
- await p.click("#profiles");await p.locator("input[type=checkbox]").first().waitFor();
+ await p.goto('chrome://newtab/#profiles');await p.locator("input[type=checkbox]").first().waitFor();
  assert.equal(await p.locator('#panel input[type=checkbox]').count(),8);
  assert.equal(await p.locator('#panel .box input[type=checkbox]:enabled').count(),7);
  await p.locator('#panel input[type=checkbox]').first().check();await snap(p,"Synchronisation");await p.locator('#content').evaluate(e=>e.scrollTop=0);await snap(p,"Profils");
@@ -41,7 +41,7 @@ async function run(){
  await p.locator('.vault .danger').click();await p.click('#ok');
  await p.getByText('Aucun identifiant enregistré.').waitFor();
  console.log("Coffre Rust, écriture/lecture protégée Windows et suppression vérifiées");
- await p.click('#close');await p.click('#customize');await p.click('[data-value=nuit]');await snap(p,"Thème");
+ await p.goto('chrome://newtab/#customize');await p.click('[data-value=nuit]');await snap(p,"Thème");
  await p.click('[data-value=fjord]');await p.click('#close');
  await p.click('#current-engine');await p.getByRole('button',{name:'Qwant'}).click();
  await p.click('button.add');await p.locator('#fields input').first().fill('Mon site');
@@ -49,7 +49,7 @@ async function run(){
  await p.locator('#fields input').last().fill(address);await p.click('#ok');await p.getByText('Mon site').waitFor();
  console.log("Raccourcis, moteurs, personnalisation et compte vérifiés");
  let target=await b.newPage();await target.goto(address);await p.bringToFront();
- await p.click('#resources');await p.locator('#memory-card').waitFor();
+ await p.goto('chrome://newtab/#resources');await p.locator('#memory-card').waitFor();
  const counters=await p.locator('#memory-card b').allTextContents();
  console.log('Mesure Rust du profil de test (processus/Mio privés/veille)',counters);
  assert.ok(Number(counters[0])>=2&&Number(counters[1])>1);
@@ -73,18 +73,17 @@ async function run(){
  await target.getByText('RustChrome fonctionne sous Windows.').waitFor({timeout:6000});
  await p.bringToFront();console.log('Veille demandée, rechargement et planification optionnelle validés.');
 
- await p.click('#spaces');await p.getByText('Enregistrer ces onglets').click();await p.locator('#fields input').fill("Recherche");await p.click('#ok');
+ await p.goto('chrome://newtab/#spaces');await p.getByText('Enregistrer ces onglets').click();await p.locator('#fields input').fill("Recherche");await p.click('#ok');
  await p.getByText('Ouvrir dans une fenêtre').first().waitFor();await snap(p,'Espaces');await p.click('#close');
  await target.close();await b.close();b=await launch();p=await getPage(b);
  await p.getByText('Mon site').waitFor();assert.match(await p.locator('#current-engine').getAttribute('title'),/Qwant/);
- await p.click('#spaces');await p.getByText('Recherche',{exact:false}).first().waitFor();
+ await p.goto('chrome://newtab/#spaces');await p.getByText('Recherche',{exact:false}).first().waitFor();
  const promise=b.waitForEvent('page',{timeout:5000});await p.getByText('Ouvrir dans une fenêtre').first().click();const restored=await promise;
  await restored.waitForURL(address,{timeout:5000});assert.equal(await restored.title(),'Page de test');await restored.close();
  await p.click('[title="Modifier cet espace"]');await p.click('#fields .danger');await p.click('#ok');await p.locator('.box').waitFor({state:'detached'});
  await p.click('#close');
  console.log("Redémarrage persistant, chargement, restauration et suppression d’un espace Rust réussis");
- await p.click('#profiles');await p.locator('#panel input[type=checkbox]').first().waitFor();assert.equal(await p.locator('#panel input[type=checkbox]').first().isChecked(),true);await p.click('#close');
- await p.click('#profiles');
+ await p.goto('chrome://newtab/#profiles');await p.locator('#panel input[type=checkbox]').first().waitFor();assert.equal(await p.locator('#panel input[type=checkbox]').first().isChecked(),true);
  await p.locator('.oauth-settings summary').click();await p.getByText('Configurer Google',{exact:true}).click();
  await p.locator('#fields input').first().fill('123456789-test.apps.googleusercontent.com');
  await p.click('#ok');
@@ -107,11 +106,12 @@ async function run(){
      return create({...arg,url:back.href});
    };
  });
- await p.click('#signin');
+ await p.goto('chrome://newtab/#google');
+ await p.getByRole('button',{name:'Se connecter avec Google',exact:true}).click();
  await p.getByText(/Connexion refusée/).waitFor();
- assert.equal(await p.locator('#signin').textContent(),'Connexion Google');
+ assert.equal(await p.locator('#signin').count(),0);
  console.log('Connexion dans le profil via le vrai service Rust et réponse de refus locale validées.');
- await p.click('#close');await p.click('#profiles');
+ await p.goto('chrome://newtab/#profiles');
  await p.locator('.oauth-settings button[title="Supprimer la configuration Google"]').waitFor({state:'attached'});
  await p.locator('.oauth-settings summary').click();
  await p.getByText('Supprimer la configuration Google').click();await p.click('#ok');

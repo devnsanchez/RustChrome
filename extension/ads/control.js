@@ -43,6 +43,7 @@ export function configureAdBlock(value){
     const before=await state();
     const enabled=value===undefined?before.adBlock:value;
     if(typeof enabled!=='boolean')throw Error('Choix du bloqueur invalide.');
+    if(before.adBlock===enabled&&before.adBlockNetwork===enabled&&before.adBlockYouTube===enabled)return before;
     try{
       await apply(before,enabled);
       const actual=await state();

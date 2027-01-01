@@ -1,10 +1,10 @@
 // The native omnibox enters this mode only on explicit keyword activation.
 // No network suggestions, history reads or user input in the destination URL.
 const commands=[
- ['menu','Tous les outils','menu'],
+ ['menu','Menu Fjord','menu'],
  ['espaces','Mes espaces','spaces'],
  ['lecture','Liste de lecture','reading'],
- ['personnaliser','Personnaliser l’accueil','customize'],
+ ['personnaliser','Personnaliser RustChrome','customize'],
  ['profil','Mon profil','profiles']
 ];
 

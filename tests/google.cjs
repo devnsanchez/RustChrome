@@ -63,7 +63,7 @@ function fixture(){
   await p.evaluate(()=>chrome.storage.local.set({preferredAccount:'google'}));
   const btn=name=>p.getByRole('button',{name,exact:true});
   const read=k=>p.evaluate(async k=>(await chrome.storage.local.get(k))[k],k);
-  await p.click('#signin');
+  await p.goto('chrome://newtab/#google');
   await btn('Importer le fichier JSON Google').waitFor();
   await p.waitForTimeout(300);await p.screenshot({path:'.cache/Google.png'});
   await btn('Importer le fichier JSON Google').click();
@@ -77,7 +77,8 @@ function fixture(){
   await btn('Se connecter avec Google').click();
   await p.locator('.verified-email').waitFor();
   assert.equal(await p.locator('.verified-email').textContent(),'camille@example.invalid');
-  assert.equal(await p.locator('#signin').textContent(),'camille@example.invalid');
+  assert.equal(await p.locator('#signin').count(),0);
+  assert.equal(await p.evaluate(async()=>(await chrome.storage.session.get('googleEmail')).googleEmail),'camille@example.invalid');
   assert.ok(await sw.evaluate(()=>fixture.launch.active&&fixture.launch.windowId>0&&fixture.launch.openerTabId>0));
   assert.deepEqual(await read('syncOptions'),{primary:'google',paired:false,automatic:false,selected:[],bindings:{google:'subject-1'}});
   assert.equal((await p.evaluate(async()=>JSON.stringify(await chrome.storage.local.get(null)))).includes('camille@'),false);
@@ -95,10 +96,10 @@ function fixture(){
   await sw.evaluate(()=>fixture.state.google.binding='other');
   const stale=await p.evaluate(()=>chrome.runtime.sendMessage({op:'synchronize'}));assert.match(stale.error,/compte Google a changé/);
   await sw.evaluate(()=>fixture.state.google.binding='subject-1');
-  await p.click('#close');await p.click('#signin');await btn('Déconnecter Google').click();await p.click('#ok');
+  await p.goto('chrome://newtab/');await p.goto('chrome://newtab/#google');await btn('Déconnecter Google').click();await p.click('#ok');
   await btn('Se connecter avec Google').waitFor();
   assert.equal(await read('remoteTabs'),undefined);assert.equal((await read('syncOptions')).primary,'');
-  assert.equal(await p.locator('#signin').textContent(),'Connexion Google');
+  assert.equal(await p.evaluate(async()=>(await chrome.storage.session.get('googleEmail')).googleEmail),'');
   assert.deepEqual(errors,[]);
   console.log('Google simulé · configuration, refus de domaine, annulation, identité, 3 catégories, changement de compte, déconnexion validés.');
  }finally{await ctx.close()}

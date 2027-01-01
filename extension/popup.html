@@ -6,7 +6,7 @@
 <body class="fjord">
 <main id="actions">
   <section id="start" aria-label="Menu Fjord de RustChrome">
-    <button type="button" id="profile" title="Mon profil et synchronisation">
+    <div class="profile-strip">
       <svg class="fjord-scene" viewBox="0 0 274 76" aria-hidden="true">
         <defs>
           <linearGradient id="sky" x2="0" y2="1">
@@ -31,10 +31,13 @@
         <path fill="#163a5a" d="M0 14l70 17 14-5 47 17 9 10 18 2-38 4H0zm198 43 23-15 22-4 31-20v40z"/>
         <path fill="#0d273f" d="M0 20l58 9 53 24 11 9 29 5-64 9H0zm274-2-28 25-13 4-6 7-19 5 31 5-56 12h91z"/>
       </svg>
-      <span class="avatar" aria-hidden="true"><img src="mark.svg" width="29" height="29" alt="" id="compass"><span id="initial" hidden></span></span>
-      <span class="identity"><b>Mon profil</b><small id="profile-detail">RustChrome</small></span>
-      <span class="profile-arrow" data-icon="arrow-up-right" aria-hidden="true"></span>
-    </button>
+      <button type="button" id="profile" title="Mon profil et synchronisation">
+        <span class="avatar" aria-hidden="true"><img src="mark.svg" width="29" height="29" alt="" id="compass"><span id="initial" hidden></span></span>
+        <span class="identity"><b>Mon profil</b><small id="profile-detail">Synchronisation</small></span>
+        <span class="profile-arrow" data-icon="arrow-up-right" aria-hidden="true"></span>
+      </button>
+      <button type="button" id="signin" hidden></button>
+    </div>
     <nav id="quick" aria-label="Bibliothèque"></nav>
     <form id="navigate" role="search" autocomplete="off">
       <label for="query" data-icon="search" aria-label="Recherche"></label>
@@ -43,7 +46,7 @@
              autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="4000" required>
       <button id="go" type="submit" data-icon="arrow-right" title="Ouvrir dans un nouvel onglet" disabled></button>
     </form>
-    <nav id="shortcuts" aria-label="Accueil"></nav>
+    <nav id="shortcuts" aria-label="Espaces et apparence"></nav>
     <nav aria-label="Navigation" class="rows">
       <div id="browser"></div>
       <div id="windows"></div>
@@ -51,8 +54,7 @@
     <nav id="groups" aria-label="Outils et réglages" class="rows"></nav>
     <div id="zoom" role="group" aria-label="Zoom et son" hidden><span>Zoom</span></div>
     <footer>
-      <button type="button" id="menu" data-icon="arrow-up-right">Tous les outils</button>
-      <span id="provider"></span><kbd>Alt + Maj + S</kbd>
+      <span id="provider"></span><kbd title="Ouvrir le menu Fjord">Alt + Maj + S</kbd>
     </footer>
   </section>
   <section id="page-actions" class="subview" aria-labelledby="page-title" hidden>

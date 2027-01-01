@@ -13,14 +13,14 @@ const builds = [
     '3223f87a0aa90e9d6f9dd228f557e3325ca3da9b7eae22c4b6e7ede6110b5ebb',
     '94081d7686a6fbac3138756b59da4880d13fed5e709ceb61b5ff7261a46346a7',
     '25d4c5c2d059c835952b07f45c251ab1c676a1de103288a15e9ae882af4f0460',
-    '480b3eb14fad9529adabc352827232dc41ce65544627abf5e8e689b189c8e715', 'da7d60166e6d73d73b7f33ca72038909a7ba650291a1619d7d81c00b5f773b42'
+    '4aaf96543e119647bdac21a6b3b2e96ba975141a15ce4f6c0445e9a8f6b8e175', '61f5d279a9e311e15ce0322ad1990969f1a121adbb2f1489b459016d08ae4f94'
   ],
   [
     '57c186eb92cd62654caebdde3d5af4c12b71bd599731124510e49a8b864c732f',
     '05433dd351d6f2beaeacbb85796c9e83833a5483243a1c4a53a98f9d3e2e5212',
     '47f013868af0d6e94b071d3b27d0b3037d257ba0cf29bd66ceeb4a12cdfd9e17',
     '704bbbbe13882b722a4b2dd45f58c07a40e4db20e569cb1546b98007f4768a88',
-    '3d3cd80df68759a3dda8b52b85b05cf4da61c611976ce2b6be53938121af75a7', '2df9ffe9c11e7bc429de0106091fac328e02d5fda0a481aa6aeb1ff106326989'
+    '9e4c7ea26d7708562b9d0669e3cf36dfedbb81fccab15cdf48e225e61d142b3e', '2b64c4e95f24dadddb067a149b51934873b5be2e0b959e16f44b775a34c65c6b'
   ]
 ];
 const compass = 'gdgfboeebmbhjbnalhbmfbnalfjmmojl';
@@ -31,39 +31,163 @@ function once(source, match, replacement) {
 }
 
 function style(source) {
-  // Keep the native radius variable for calculating the icon and text insets.
+  // Retain Chromium's text insets, security indicators and focus/IME geometry.
   const bar = ':host{--border-radius:calc(var(--location-bar-height) / 2);';
-  const rim = `@media (forced-colors:none) and (prefers-contrast:no-preference){
-:host(#location-bar){
-  border-radius:11px;
-  --fjord-edge:color-mix(in srgb,var(--color-omnibox-text) 32%,#438bff 35%);
-}
-:host(#location-bar:not(.input-in-progress):not(:focus-within)){
-  outline-color:var(--fjord-edge);
-  box-shadow:inset 3px 0 #53baf8;
-}
-:host(#location-bar:dir(rtl):not(.input-in-progress):not(:focus-within)){
-  box-shadow:inset -3px 0 #53baf8;
-}
-}`;
-  source = once(source, bar, rim + bar);
-  const action = ':host(webui-toolbar-extensions) webui-toolbar-extension[extension-action]{position:relative}';
-  source = once(source, action, action + `
-@media (forced-colors:none) and (prefers-contrast:no-preference){
-  :host(webui-toolbar-extensions) webui-toolbar-extension[data-key="${compass}"]{
-    border-radius:10px;
-    background:linear-gradient(145deg,#76d8ff29,#438bff19);
-    box-shadow:inset 0 0 0 1px #76d8ff66;
+  source = once(source, bar, `@media (forced-colors:none) and (prefers-contrast:no-preference){
+  :host(#location-bar){border-radius:13px}
+  :host(#location-bar:not(.input-in-progress):not(:focus-within)){
+    outline-color:color-mix(in srgb,var(--color-omnibox-text) 18%,transparent);
+    box-shadow:inset 0 1px 3px #01091522;
   }
-}`);
-  return source;
+  :host(#location-bar:hover:not(.input-in-progress):not(:focus-within)){
+    outline-color:color-mix(in srgb,var(--color-omnibox-text) 32%,#399eb840);
+  }
+  :host(#location-bar:focus-within:not(.input-in-progress)){
+    box-shadow:0 0 0 2px color-mix(in srgb,var(--color-omnibox-text) 24%,#35cee980);
+  }
 }
+@media (prefers-reduced-motion:reduce){:host(#location-bar){transition:none}}
+` + bar);
+
+  // The actual extension action supplies the icon, popup anchor, native
+  // permissions and keyboard semantics. It is fixed outside the draggable row.
+  const chip = 'toolbar-chip-button:focus-within{position:relative;z-index:1}toolbar-chip-button[flat-edge]';
+  source = once(source, chip, `
+:host(#fjord-action){flex:none}
+:host(#fjord-action) #button{
+  --toolbar-chip-font-family:"Segoe UI Variable Text","Segoe UI",sans-serif;
+  --toolbar-chip-font-size:13px;
+  --toolbar-chip-font-weight:600;
+  --toolbar-chip-icon-label-gap:7px;
+  --toolbar-chip-padding-start:9px;
+  --toolbar-chip-padding-end:11px;
+  --toolbar-chip-label-side-spacing:0px;
+  --toolbar-chip-border-radius:11px;
+  --toolbar-chip-bg-color:transparent;
+}
+@media(max-width:759px){
+  :host(#fjord-action) #text{display:none}
+  :host(#fjord-action) #button{--toolbar-chip-padding-start:0;--toolbar-chip-padding-end:0;--toolbar-chip-icon-label-gap:0}
+}
+` + chip);
+  return once(source, 'isDraggable(){return isExtensionAction(this.state.id)}',
+    'isDraggable(){return this.id!=="fjord-action"&&isExtensionAction(this.state.id)}');
+}
+
+// Pinned and temporarily popped out actions keep native badges, progress,
+// keyboard and drag behavior, replacing the equivalent quick access button.
+const quick = [
+  ['kSidePanelShowBookmarks', 'Favoris', 'M12 3 14.8 8.8 21.3 9.7 16.6 14.3 17.7 20.7 12 17.65 6.3 20.7 7.4 14.3 2.7 9.7 9.2 8.8Z'],
+  ['kSidePanelShowReadingList', 'Liste de lecture', 'M12 6Q8 3 2.5 5V19Q8 17 12 20Q16 17 21.5 19V5Q16 3 12 6V20'],
+  ['kSidePanelShowHistory', 'Historique', 'M3.3 10A9 9 0 1 1 4.2 16M3 4.5V10H8.5M12 7V12L15.5 14'],
+  ['kShowDownloads', 'Téléchargements', 'M12 3V15M7 10L12 15 17 10M3.5 15V19Q3.5 21 5.5 21H18.5Q20.5 21 20.5 19V15']
+];
+
+const toolbarCss = `:host{padding-inline-end:var(--toolbar-interior-margin-end,6px)}
+#fjord-tools{display:flex;align-items:center;gap:var(--toolbar-icon-default-margin)}
+#fjord-tools:empty{display:none}
+#fjord-tools button,#fjord-fallback{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  height:var(--toolbar-button-height);min-width:var(--toolbar-button-height);
+  border:0;padding:0;background:transparent;color:var(--color-toolbar-button-icon);
+  border-radius:10px;cursor:default;
+}
+#fjord-tools button:hover{background:var(--color-toolbar-ink-drop-hover)}
+#fjord-tools button:active{background:var(--color-toolbar-ink-drop-ripple)}
+#fjord-tools button:focus-visible,#fjord-fallback:focus-visible{
+  outline:2px solid currentColor;outline-offset:-2px;
+}
+#fjord-action,#fjord-fallback{
+  flex:none;margin-inline-start:3px;border-radius:11px;
+  color:var(--color-toolbar-button-icon);
+}
+#fjord-fallback{gap:7px;padding-inline:9px 11px;font:600 13px "Segoe UI Variable Text","Segoe UI",sans-serif}
+@media (forced-colors:none) and (prefers-contrast:no-preference){
+  #fjord-action,#fjord-fallback{
+    --toolbar-chip-fg-color:color-mix(in srgb,var(--color-toolbar-button-icon) 77%,#40c9df);
+    color:var(--toolbar-chip-fg-color);
+    background:linear-gradient(115deg,#55d6e622,#4b96ee17);
+    box-shadow:inset 0 0 0 1px #5acdff60;
+  }
+  #fjord-action:is(:hover,:focus-within),#fjord-fallback:hover{
+    background-color:#5accec22;box-shadow:inset 0 0 0 1px #72dbfba1;
+  }
+}
+@media (prefers-reduced-motion:no-preference){
+  #fjord-tools button,#fjord-action,#fjord-fallback{transition:background-color .13s,box-shadow .13s}
+}
+@media(max-width:979px){#fjord-tools{display:none}}
+@media(max-width:759px){#fjord-fallback span{display:none}#fjord-fallback{padding:0}}
+#fjord-status{
+  color:var(--color-toolbar-button-icon);font:600 12px "Segoe UI",sans-serif;
+  max-width:15vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+@media(max-width:660px){#fjord-alert span{display:none}}
+`;
+
+function fjordTemplate(source) {
+  const avatar = `\${this.isAvatarButtonEnabled_?html\`
+  <avatar-button id="avatar" .state="\${this.toolbarState_.avatarControlState}">
+  </avatar-button>
+\`:""}`;
+  const actions = quick.map(([name, label, path]) => `
+    \${pinned.some(item=>item.action===FjordAction.${name})?nothing:html\`
+      <button title="${label}" aria-label="${label}" data-command="${name}"
+          @click="\${()=>this.browserProxy_.toolbarUIHandler.invokePinnedToolbarAction(FjordAction.${name})}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="${path}"/>
+        </svg>
+      </button>\`}`).join('');
+  source = once(source, 'export{D as ContentSettingImageType,',
+    'import{X as FjordAction}from"./shared.rollup.js";export{D as ContentSettingImageType,');
+  source = once(source, 'function getHtml(){const alert=this.toolbarState_.appMenuControlState;return html`',
+    `function getHtml(){
+  const {appMenuControlState:alert,avatarControlState:profile,extensionsState:extensions,
+         pinnedToolbarActionsState:pinned}=this.toolbarState_;
+  const action=extensions.find(item=>item.id.extensionId==="${compass}");
+  const restricted=profile.state===AvatarToolbarButtonState.kGuestSession||
+    profile.state===AvatarToolbarButtonState.kIncognitoProfile||
+    profile.state===AvatarToolbarButtonState.kEnterpriseIsolatedProfile;
+  return html\``);
+  source = once(source, '<webui-toolbar-extensions id="extensions"',
+    `\${!restricted&&this.isPinnedToolbarActionsEnabled_?html\`
+    <div id="fjord-tools" role="group" aria-label="Bibliothèque">${actions}
+    </div>
+  \`:nothing}
+  <webui-toolbar-extensions id="extensions"`);
+  source = once(source, '.states="${this.toolbarState_.extensionsState}"',
+    '.states="${action?extensions.filter(item=>item!==action):extensions}"');
+  // Never send an extension ID to the browser unless it came from this
+  // window's action list. An unpinned action has no Mojo model in the UI.
+  // Route the fixed local address through Chromium's text navigation service
+  // for that explicit request. No synthetic event or permission grant.
+  return once(source, avatar, `\${this.isAvatarButtonEnabled_&&(restricted||profile.state===AvatarToolbarButtonState.kManagement||
+    (profile.state>=AvatarToolbarButtonState.kSigninPending&&profile.state<=AvatarToolbarButtonState.kPasskeysLockedError))
+    ?html\`<span id="fjord-status" role="status" title="\${profile.tooltip}">\${profile.text||profile.accessibilityName}</span>\`:nothing}
+\${this.isExtensionsContainerEnabled_&&action?html\`
+  <webui-toolbar-extension id="fjord-action" data-key="${compass}"
+      .state="\${{...action,text:'Menu Fjord',accessibleName:'Menu Fjord',tooltip:'Menu Fjord · Alt + Maj + S'}}">
+  </webui-toolbar-extension>
+\`:this.isExtensionsContainerEnabled_&&!restricted&&extensions.length?html\`
+  <button id="fjord-fallback" aria-label="Menu Fjord dans cet onglet"
+      title="Menu Fjord dans cet onglet · Alt + Maj + S pour le volet"
+      @click="\${()=>this.browserProxy_.toolbarUIHandler.onToolbarDropText('chrome://newtab/#menu')}">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 64 64" fill="currentColor">
+      <path d="M53 15A28 28 0 1 1 40 5L34 16A16 16 0 1 0 48 30Z"/>
+      <path fill-rule="evenodd" d="M58 4Q62 2 60 7L42 39 22 43 27 23ZM34 30 29 37 37 34Z"/>
+    </svg>
+    <span>Menu Fjord</span>
+  </button>
+\`:nothing}`);
+}
+
 
 function removeMenu(source) {
   // Remove the control from the template, including its hit target, keyboard
   // stop and reserved width. Keep the toolbar's end inset even in RTL.
   const margin = "avatar-button:not([label-mode='no-text']):not(.overflow-display-none)~app-menu-button[has-label]{margin-inline-start:0}";
-  source = once(source, margin, `:host{padding-inline-end:var(--toolbar-interior-margin-end,6px)}
+  source = once(source, margin, toolbarCss + `
 #fjord-alert{
   display:flex;
   align-items:center;
@@ -97,7 +221,7 @@ function removeMenu(source) {
   \`:nothing}`;
   source = once(source, 'function getHtml(){return html`',
     'function getHtml(){const alert=this.toolbarState_.appMenuControlState;return html`');
-  return once(source, menu, status);
+  return fjordTemplate(once(source, menu, status));
 }
 
 module.exports = function applyToolbar(entries, verifyOnly) {

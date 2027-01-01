@@ -64,7 +64,7 @@ export function accounts(){
    manage.querySelector('span').textContent='Gérer';manage.title='Gérer mon compte '+name+' ou me déconnecter';
    links.append(manage);card.append(action,links);section.append(card);
  }
- const label='Raccourci de l’accueil';
+ const label='Raccourci du menu Fjord';
  const select=choice({none:'Aucun',google:'Google',microsoft:'Microsoft'},'none',async id=>{
    select.disabled=true;
    try{await chrome.storage.local.set({preferredAccount:id});show(id)}

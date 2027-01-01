@@ -1,22 +1,25 @@
 {
   "manifest_version": 3,
   "name": "RustChrome · Fjord",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "theme": {
     "colors": {
-      "frame": [9, 21, 38],
-      "frame_inactive": [16, 34, 55],
-      "toolbar": [25, 46, 69],
-      "toolbar_button_icon": [216, 236, 255],
-      "tab_text": [239, 246, 255],
-      "tab_background_text": [181, 204, 226],
-      "tab_background_text_inactive": [181, 204, 226],
-      "bookmark_text": [216, 236, 255],
-      "omnibox_text": [239, 246, 255],
-      "omnibox_background": [11, 27, 45],
-      "ntp_background": [9, 21, 38],
-      "ntp_text": [239, 246, 255],
-      "ntp_link": [118, 216, 255]
+      "frame": [8, 15, 28],
+      "frame_inactive": [14, 23, 38],
+      "background_tab": [8, 15, 28],
+      "background_tab_inactive": [14, 23, 38],
+      "toolbar": [23, 36, 54],
+      "toolbar_text": [231, 242, 255],
+      "toolbar_button_icon": [210, 231, 250],
+      "tab_text": [167, 244, 255],
+      "tab_background_text": [139, 161, 187],
+      "tab_background_text_inactive": [131, 151, 172],
+      "bookmark_text": [198, 217, 235],
+      "omnibox_text": [237, 246, 255],
+      "omnibox_background": [13, 24, 40],
+      "ntp_background": [8, 15, 28],
+      "ntp_text": [237, 246, 255],
+      "ntp_link": [86, 221, 199]
     }
   }
 }

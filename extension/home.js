@@ -157,7 +157,11 @@ query.oninput=()=>{
        const b=btn(entry.title||url,entries===saved?'star':'history',()=>location.assign(url));
        b.id='match-'+shown.size;b.tabIndex=-1;
        b.setAttribute('role','option');b.setAttribute('aria-selected','false');
-       b.title=url;matches.append(b);shown.add(url);if(shown.size===5)break sources;
+       const host=new URL(url).host;
+       b.title=url;
+       b.setAttribute('aria-label',(entry.title||url)+' · '+host);
+       b.append(el('bdi','match-host',host));
+       matches.append(b);shown.add(url);if(shown.size===5)break sources;
      }
    }
    matches.hidden=!shown.size;
@@ -175,53 +179,24 @@ query.onkeydown=e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();if(e.key==='/'&&!panel.open&&!$('ask').open&&document.activeElement!==query){e.preventDefault();query.focus()}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.searchzone'))hide()});
 
-$('customize').onclick=customize;$('spaces').onclick=spaces;$('profiles').onclick=profiles;$('menu').onclick=menu;
-let loginRevision=0;
-async function showLogin(preferredAccount,knownEmail){
- const revision=++loginRevision;
- const login=$('signin');
- if(!['microsoft','google'].includes(preferredAccount)){
-   login.hidden=true;
-   login.replaceChildren();
-   login.onclick=null;
-   login.title=login.ariaLabel='';
-   return;
- }
- const name=preferredAccount==='microsoft'?'Microsoft':'Google';
- const mark=name==='Google'?badge('Google'):el('span','ms-symbol');
- const email=name==='Google'?(knownEmail??(await chrome.storage.session.get('googleEmail')).googleEmail):'';
- if(revision!==loginRevision)return;
- login.replaceChildren(mark,el('span','',email||'Connexion '+name));
- login.title=login.ariaLabel=email?'Compte Google · '+email:'Se connecter à '+name;
- login.onclick=async()=>(await panels()).signIn(name.toLowerCase());
- login.hidden=false;
-}
 async function load(){
- const keys=['preferences','engineCheck','preferredAccount'];
- let account,pending={};
- chrome.storage.onChanged.addListener((changes,area)=>{
+ // Account state and update alerts belong to the toolbar menu. In particular,
+ // don't subscribe every open new tab to private session storage changes.
+ const {local}=chrome.storage;
+ let pending={};
+ local.onChanged.addListener(({preferences})=>{
+   if(!preferences)return;
    // A concurrent edit in another tab can arrive before the first read returns.
-   if(pending){
-     if(area==='local')for(const key of keys)if(changes[key])pending[key]=changes[key].newValue;
-     return;
-   }
-   if(area==='local'){
-     if(changes.preferences){prefs={...defaults,...changes.preferences.newValue};draw()}
-     if(changes.engineCheck)$('menu').classList.toggle('notification',!!changes.engineCheck.newValue?.newer);
-     if(changes.preferredAccount){account=changes.preferredAccount.newValue;showLogin(account)}
-   }else if(area==='session'&&changes.googleEmail&&account!=='microsoft')showLogin(account,changes.googleEmail.newValue??'');
+   if(pending){pending.preferences=preferences.newValue;return}
+   prefs={...defaults,...preferences.newValue};draw();
  });
- const {preferences,engineCheck,preferredAccount}={...await chrome.storage.local.get(keys),...pending};
+ const {preferences}={...await local.get('preferences'),...pending};
  pending=null;
- account=preferredAccount;
  document.addEventListener('visibilitychange',refreshVisibility);
  dark.addEventListener('change',tone);
- $('menu').classList.toggle('notification',!!engineCheck?.newer);
  prefs={...defaults,...preferences};draw();
- await showLogin(account);
 }
 const ready=load();
-$('library').onclick=library;$('resources').onclick=resources;
 const routes={'#google':async()=>(await panels()).google(),'#import':async()=>(await panels()).migrate(),'#reading':library,'#spaces':spaces,'#profiles':profiles,'#menu':menu,'#customize':customize,
  '#windows':async()=>(await panels()).windowsOptions(),
  '#vault':async()=>(await panels()).vault(),

@@ -130,7 +130,7 @@ async function run() {
       assert.equal(await read('remoteTabs'), undefined);
     };
 
-    await page.click('#profiles');
+    await page.goto(origin+'index.html#profiles');
     await button('Choisir',folder(1)).click();
     await folder(1).getByText('Actif').waitFor();
     await reset('folder');
@@ -194,7 +194,7 @@ async function run() {
     // Une clé manquante bloque le transfert sans empêcher de dissocier.
     await worker.evaluate(() => {fixture.states.folder.needsKey = true});
     await page.click('#close');
-    await page.click('#profiles');
+    await page.reload();
     await folder(1).getByText('Clé requise').waitFor();
     assert.ok(await sync.isDisabled() && await auto.isDisabled());
     await confirm(unpair,'Dissocier');

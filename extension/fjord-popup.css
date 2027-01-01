@@ -2,17 +2,17 @@
 :root{color-scheme:dark}
 :root[data-tone=light]{color-scheme:light}
 .fjord{
-  --surface:light-dark(#edf4fa,#0c1929);
-  --raised:light-dark(#ffffff,#172c43);
-  --panel:light-dark(#f7fbff,#102238);
-  --ink:light-dark(#102943,#edf6ff);
-  --muted:light-dark(#405e79,#a8c0d7);
-  --line:light-dark(#c2d6e8,#2d4760);
-  --border:light-dark(#6689a8,#547997);
-  --accent:light-dark(#095f9e,#77dcfa);
-  --action:light-dark(#fff,#092139);
-  --focus:light-dark(#105886,#a6edff);
-  --hover:light-dark(#daeafa,#214264);
+  --surface:light-dark(#eff5fa,#0d1828);
+  --raised:light-dark(#ffffff,#203249);
+  --panel:light-dark(#f8fbff,#172436);
+  --ink:light-dark(#11273e,#edf6ff);
+  --muted:light-dark(#465e77,#acc3d9);
+  --line:light-dark(#cbdbe8,#304760);
+  --border:light-dark(#607891,#7b96b1);
+  --accent:light-dark(#006962,#56ddc7);
+  --action:light-dark(#fff,#0d2032);
+  --focus:light-dark(#0c598d,#a7f4ff);
+  --hover:light-dark(#dfedf6,#233c55);
   --bevel:inset 0 1px 0 light-dark(#fff,#ffffff10),0 2px 3px #01112414;
   width:clamp(320px,100vw,436px);max-height:600px;display:flex;flex-direction:column;
   margin:0;padding:10px;container-type:inline-size;
@@ -30,26 +30,28 @@ button:not(.primary) svg,label svg{color:var(--accent)}
 button.primary:hover,#download:hover{background:var(--accent);color:var(--action);filter:brightness(1.1)}
 
 /* A continuous, hand-drawn waterline behind the profile. */
-#profile{
+.profile-strip{
   position:relative;isolation:isolate;overflow:hidden;
-  width:100%;height:68px;padding:0 12px;gap:12px;justify-content:start;
-  color:#f4faff;background:#112940;border-radius:12px;
+  display:flex;align-items:center;width:100%;height:70px;
+  color:#f4faff;background:#112940;border:1px solid #98cdf432;border-radius:14px;
 }
-.fjord-scene{position:absolute;z-index:-2;top:0;right:0;height:100%;width:auto;mask-image:linear-gradient(90deg,transparent,#000 25%)}
-#profile::before,#profile::after{content:"";position:absolute;inset:0;border-radius:inherit}
-#profile::before{z-index:-1;background:linear-gradient(90deg,#112940 26%,#112940eb 36%,#11294000 70%)}
-#profile::after{box-shadow:inset 0 0 0 1px #98cdf432,inset 0 1px 0 #ffffff17}
-#profile:hover::after,#profile:focus-visible::after{box-shadow:inset 0 0 0 2px #84ddff}
-#profile:focus-visible{outline-color:#a6edff}
+.fjord-scene{position:absolute;z-index:-2;top:0;right:0;height:100%;width:auto}
+.profile-strip::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#112940 26%,#112940eb 36%,#11294000 70%)}
+#profile{flex:1;height:100%;padding:0 12px;gap:12px;justify-content:start;border-radius:12px}
+#profile:hover{background:#a7f4ff0d;color:#fff}
+#signin{flex:none;padding:7px 10px;margin-right:10px;background:#0d1828ed;border:1px solid #a7f4ff85;color:#e5faff;font-size:13px;font-weight:600}
+#signin:hover{background:#a7f4ff;color:#0d1828}
+.profile-strip button:focus-visible{outline-color:#a7f4ff}
+#profile:has(+ #signin:not([hidden])) .profile-arrow{display:none}
 .avatar,.profile-arrow{display:grid;place-items:center;flex:none;border-radius:50%}
 .avatar{
   position:relative;width:43px;height:43px;background:linear-gradient(140deg,#205278,#0b223d);
   box-shadow:inset 0 0 0 1px #87dbff77,0 2px 8px #030e184a;
-  font-size:21px;font-weight:650;
+  font-size:21px;font-weight:650;line-height:28px;
 }
 .avatar:has(#initial:not([hidden]))::after{
-  content:"";position:absolute;right:-4px;bottom:-2px;width:19px;height:19px;
-  background:#112940 url(mark.svg) center/15px no-repeat;border-radius:50%;
+  content:"";position:absolute;right:0;bottom:0;width:16px;height:16px;
+  background:#112940 url(mark.svg) center/13px no-repeat;border-radius:50%;
 }
 .identity{display:grid;min-width:0;text-align:left;gap:1px;text-shadow:0 1px 4px #071b31}
 .identity b,.bar-title h2{font:650 17px/22px "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.3px}
@@ -58,28 +60,29 @@ button.primary:hover,#download:hover{background:var(--accent);color:var(--action
 #profile .profile-arrow svg{width:16px;height:16px;color:#ecfbff}
 
 #quick,#shortcuts{display:grid;align-items:stretch}
-#quick{grid-template-columns:repeat(5,1fr);padding:3px 0;gap:3px}
-#quick button{height:36px;padding:6px}
+#quick{grid-template-columns:repeat(5,1fr);padding:5px 0;gap:3px}
+#quick button{height:38px;padding:6px}
 #quick button svg{width:19px;height:19px;color:var(--ink)}
 #quick button:hover svg{color:var(--accent)}
 #navigate{
   display:flex;align-items:center;gap:9px;padding:3px 4px 3px 12px;
-  background:light-dark(#fff,#081728);border:1px solid var(--border);border-radius:9px;
+  background:light-dark(#fff,#0a1422);border:1px solid var(--line);border-radius:12px;
 }
 #navigate:focus-within{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
 #navigate label{display:flex;cursor:text}
 #query{flex:1;min-width:0;padding:4px 0;background:transparent;border:0;outline:none}
 #query::placeholder{color:var(--muted)}
 #go{padding:5px 8px}
-#shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 7px}
+#shortcuts{grid-template-columns:2fr 3fr;gap:7px;margin:9px 0 7px}
 #shortcuts button{
-  flex-direction:column;justify-content:center;gap:5px;padding:7px 2px 8px;
+  justify-content:center;gap:8px;min-height:44px;padding:6px;
   background:var(--raised);border:1px solid var(--line);border-radius:10px;
-  box-shadow:var(--bevel);font-size:13px;font-weight:600;line-height:17px;text-align:center;
+  box-shadow:var(--bevel);font-size:13px;font-weight:600;line-height:17px;text-align:center;text-wrap:balance;
 }
+#shortcuts button:last-child{background:light-dark(#ddf4ef,#123936);border-color:light-dark(#9acfc6,#29615c);color:var(--accent)}
 #shortcuts button:hover{background:var(--hover);border-color:var(--border)}
-#shortcuts svg{width:21px;height:21px}
-.rows button,.subview .wide,#options .wide{padding:6px 12px;gap:13px;text-align:left}
+#shortcuts svg{width:18px;height:18px}
+.rows button,.subview .wide,#options .wide{padding:7px 12px;gap:13px;text-align:left}
 .rows button span,.subview .wide span,#options .wide span{min-width:0;overflow-wrap:anywhere}
 .rows [data-key]::after{content:attr(data-key);margin-left:auto;color:var(--muted);font:400 12.5px/18px "Segoe UI",sans-serif}
 #groups{border-top:1px solid var(--line);margin-top:5px;padding-top:5px}
@@ -89,10 +92,9 @@ button.primary:hover,#download:hover{background:var(--accent);color:var(--action
 #zoom button{min-height:30px;padding:5px 11px}
 #zoom button:last-child{margin-left:10px}
 #zoom-value{min-width:66px;font-weight:600}
-footer{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:5px 5px 0 0;color:var(--muted);font-size:12px}
-#menu{padding:5px 7px;gap:5px;flex-direction:row-reverse;color:var(--accent);font-weight:600}
-#menu svg{width:15px;height:15px}
-kbd{font:inherit}
+footer{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:10px 10px 2px;color:var(--muted);font-size:12px}
+kbd{font:inherit;white-space:nowrap;letter-spacing:.01em}
+[data-update] span::after{content:"";display:inline-block;background:var(--accent);width:8px;height:8px;border-radius:50%;margin:0 0 1px 9px}
 
 .bar-title{display:flex;align-items:center;gap:10px;background:var(--raised);border-radius:10px;padding:6px;margin-bottom:8px}
 .bar-title h2{margin:0}
@@ -110,17 +112,17 @@ kbd{font:inherit}
 
 @container (max-width:365px){
   #shortcuts{gap:4px}
-  #shortcuts button{font-size:12px}
+  #shortcuts button{font-size:12.5px;gap:6px}
   #query{font-size:13px}
   #go{padding-inline:5px}
   footer{flex-wrap:wrap;row-gap:0}
-  #provider{order:1;width:100%;padding-left:7px}
   #profile{gap:8px}
-  #profile::before{background:linear-gradient(90deg,#112940 25%,#112940ed 44%,#11294000 71%)}
+  .profile-strip::before{background:linear-gradient(90deg,#112940 25%,#112940ed 44%,#11294000 71%)}
 }
 @media(forced-colors:active){
-  .fjord-scene,#profile::before,#profile::after{display:none}
+  .fjord-scene,.profile-strip::before{display:none}
   .identity{text-shadow:none}
+  [data-update] span::after{forced-color-adjust:none;background:Highlight}
   #navigate:focus-within,button:enabled:hover{outline:2px solid Highlight;outline-offset:-2px}
 }
 @media(prefers-reduced-motion:reduce){button:enabled:active{transform:none}}

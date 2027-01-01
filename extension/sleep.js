@@ -23,9 +23,14 @@ export async function park(tabs,minutes=0){
  }
  return total;
 }
+export const sleepEnabled=minutes=>[15,30,60,120].includes(minutes);
 export async function sleepInactive(){
  const {sleepMinutes}=await chrome.storage.local.get('sleepMinutes');
- if(![15,30,60,120].includes(sleepMinutes))return;
- const tabs=(await chrome.tabs.query({windowType:'normal'})).filter(t=>candidate(t,sleepMinutes));
- await park(tabs,sleepMinutes);
+ if(!sleepEnabled(sleepMinutes))return;
+ // Let Chromium exclude protected and already sleeping tabs before copying
+ // them into the worker. Still recheck each candidate immediately before park.
+ const tabs=await chrome.tabs.query({windowType:'normal',active:false,highlighted:false,
+   discarded:false,autoDiscardable:true,audible:false,pinned:false,status:'complete'});
+ const now=Date.now();
+ await park(tabs.filter(t=>candidate(t,sleepMinutes,now)),sleepMinutes);
 }

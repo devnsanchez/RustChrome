@@ -23,7 +23,6 @@ export const adBlock=async()=> (await import('./ads/panel.js')).adBlockPanel();
 
 export const google=async()=> (await import('./google.js')).googleProfile(false);
 export const migrate=async()=> (await import('./migrate.js')).migrate();
-export const signIn=async name=> (await import('./accounts.js')).signIn(name);
 
 export async function edit({prefs,set},i){
  const list=prefs.shortcuts.slice(),item=list[i];
@@ -39,7 +38,7 @@ export async function edit({prefs,set},i){
 }
 export function customize(settings){
  const {prefs,set,providers,defaults}=settings;
- sheet('Personnaliser');
+ sheet('Personnaliser RustChrome');
  const walls=el('div','wallpapers');
  for(const [key,name]of Object.entries({fjord:'Fjord',aube:'Aurore',nuit:'Nuit',minimal:'Uni'})){
    const b=btn(name,null,()=>{set({wallpaper:key});customize(settings)});b.dataset.value=key;b.setAttribute('aria-pressed',String(prefs.wallpaper===key));walls.append(b)
@@ -55,18 +54,19 @@ export function customize(settings){
  link('Moteur de la barre d’adresse','search','settings/search'))
 }
 export function menu(settings){
- sheet('RustChrome');
+ sheet('Menu Fjord');
  const start=el('div','menu-start'),windows=el('div','menu-windows');
- start.append(btn('Mes espaces','panels-top-left',spaces),btn('Liste de lecture','book-open',library),
-   btn('Personnaliser','palette',()=>customize(settings)));
- windows.append(btn('Nouvelle fenêtre','plus',()=>chrome.windows.create({}),'wide'),
+ start.append(btn('Mes espaces','panels-top-left',spaces),btn('Performances','leaf',resources),
+   btn('Personnaliser RustChrome','palette',()=>customize(settings)));
+ windows.append(btn('Nouvel onglet','plus',()=>chrome.tabs.create({}),'wide'),
+   btn('Nouvelle fenêtre','monitor',()=>chrome.windows.create({}),'wide'),
    btn('Fenêtre privée','shield-check',()=>chrome.windows.create({incognito:true}),'wide'),
    btn('Fenêtre invité','user-round',()=>native('guest'),'wide'));
  content.append(start,
- note('Tapez « fjord » puis Espace dans la barre d’adresse pour retrouver ces commandes. Alt + Maj + S ouvre le menu sur un site.'),
  windows,
  heading('Bibliothèque'),
- link('Favoris','star','bookmarks/'),link('Historique','history','history/'),link('Téléchargements','download','downloads/'),
+ link('Favoris','star','bookmarks/'),btn('Liste de lecture','book-open',library,'wide'),
+ link('Historique','history','history/'),link('Téléchargements','download','downloads/'),
  link('Extensions','puzzle','extensions/'),link('Importer des favoris et paramètres','library','settings/importData'),
  heading('Profil et confidentialité'),
  btn('Mon profil et synchronisation','cloud',profiles,'wide'),
@@ -77,7 +77,7 @@ export function menu(settings){
  heading('Réglages'),
  btn('Démarrage et fermeture','monitor',windowsOptions,'wide'),link('Tous les paramètres','settings','settings/'),
  heading('Outils de la page'),note('Sur un site, appuyez sur Alt + Maj + S pour lire un article, le conserver hors ligne, capturer une image ou partager un lien.'),
- link('Raccourcis des extensions','settings','extensions/shortcuts'),link('Au démarrage','rotate-ccw','settings/onStartup'),btn('Mémoire et performances','leaf',resources,'wide'),
+ link('Raccourcis des extensions','puzzle','extensions/shortcuts'),link('Au démarrage','rotate-ccw','settings/onStartup'),
  link('Droits des sites','shield-check','settings/content'),link('Langues','globe','settings/languages'),link('Accessibilité','user-round','settings/accessibility'),
  btn('À propos et mises à jour','circle-help',about,'wide'))
 }

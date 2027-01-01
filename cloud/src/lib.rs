@@ -78,7 +78,9 @@ fn status(
 /// The function never extracts, reads or migrates Chromium credentials.
 pub fn handle(dir: &Path, command: &Value) -> std::result::Result<Value, String> {
     handle_with_browser(dir, command, |_| {
-        Err(error("Autorisez la connexion depuis une fenêtre RustChrome."))
+        Err(error(
+            "Autorisez la connexion depuis une fenêtre RustChrome.",
+        ))
     })
 }
 

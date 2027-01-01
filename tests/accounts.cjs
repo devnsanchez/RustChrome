@@ -49,11 +49,16 @@ async function testProfile(index){
      chrome.runtime.sendMessage=async msg=>msg.op==='status'?{data:{configured:false,connected:false}}:{error:'Liaison native désactivée pour ce test'};
      return (await chrome.tabs.getCurrent()).windowId;
    });
-   const home=page.locator('#signin');
-   assert.equal(await home.isHidden(),true);
-   await page.click('#profiles');
+   assert.equal(await page.locator('#signin').count(),0);
+   // Keep the mock transport in this document when following a Fjord route.
+   const openProfiles=async()=>{
+     await page.evaluate(()=>{location.hash=''});
+     await page.evaluate(()=>{location.hash='#profiles'});
+     await page.waitForFunction(()=>document.querySelector('.web-accounts select:enabled'));
+   };
+   await openProfiles();
    const accounts=page.getByRole('region',{name:'Comptes web'});
-   const preference=accounts.getByRole('combobox',{name:'Raccourci de l’accueil'});
+   const preference=accounts.getByRole('combobox',{name:'Raccourci du menu Fjord'});
    const button=name=>accounts.getByRole('button',{name,exact:true});
    const provider=()=>page.evaluate(async()=>(await import(chrome.runtime.getURL('accounts.js'))).preferredAccount());
    await page.waitForFunction(()=>document.querySelector('.web-accounts select:enabled')&&document.querySelector('#accounts-style')?.sheet);
@@ -70,10 +75,8 @@ async function testProfile(index){
    await page.waitForFunction(()=>document.querySelector('.web-accounts select:enabled'));
    assert.equal(await provider(),'microsoft');
    await page.click('#close');
-   await home.locator('.ms-symbol').waitFor();
-   assert.equal(await home.getAttribute('aria-label'),'Se connecter à Microsoft');
-   await page.click('#profiles');
-   await page.waitForFunction(()=>document.querySelector('.web-accounts select:enabled'));
+   assert.equal(await page.locator('#signin').count(),0);
+   await openProfiles();
    assert.equal(await preference.inputValue(),'microsoft');
    assert.equal(await accounts.locator('.account-login.primary').innerText(),'Se connecter à Microsoft');
    assert.equal(await page.evaluate(async()=>{
@@ -101,8 +104,8 @@ async function testProfile(index){
     assert.equal(context.pages().length,1);
    }else await checkButton(button(label),url);
    await page.click('#close');
-   await checkButton(home,signIns[1][1]);
-   await page.click('#profiles');
+   await openProfiles();
+   await checkButton(button('Se connecter à Microsoft'),signIns[1][1]);
    if(!offline&&index){
      loginOrigin=new URL(url).origin;
      await page.evaluate(()=>window.restoreTabs());
@@ -122,7 +125,7 @@ async function testProfile(index){
 
 (async()=>{
  for(let i=0;i<signIns.length;i++)await testProfile(i);
- console.log('Deux profils vides, bouton d’accueil, choix local, consentement et mise en page validés.'+(offline?' Ouverture des sites simulée hors ligne.':''));
+ console.log('Deux profils vides, préférence du menu Fjord, consentement et mise en page validés.'+(offline?' Ouverture des sites simulée hors ligne.':''));
 })().catch(error=>{
  // Do not log session-bearing query strings or provider response bodies.
  console.error(error.name,String(error.message).split('\n')[0].replace(/\?\S+/g,' [paramètres omis]'));

@@ -1,5 +1,5 @@
 'use strict';
-// node tests/identity-toolbar.cjs .cache/rc106-extracted
+// node tests/identity-toolbar.cjs .cache/rc107-extracted
 // Only the two extracted engines, disposable offline profiles and DOM reads.
 // No launcher, desktop input, screen captures or native messaging.
 const assert = require('node:assert/strict');
@@ -9,7 +9,7 @@ const {setTimeout: delay} = require('node:timers/promises');
 const {chromium} = require('../.cache/node_modules/playwright-core');
 const cache = path.resolve(__dirname, '../.cache');
 const extensionId = 'gdgfboeebmbhjbnalhbmfbnalfjmmojl';
-const colors = ['#192e45ff', '#091526ff'];
+const colors = ['#172436ff', '#080f1cff', '#a7f4ffff', '#8ba1bbff', '#c6d9ebff', '#172436ff'];
 
 function staged(file) {
   assert.equal(fs.realpathSync.native(file), file);
@@ -62,9 +62,15 @@ function snapshot(id) {
   if (!app?.isPageInitialized_ || !app.hasReceivedToolbarState_) return null;
   const root = app.shadowRoot;
   const bar = root.querySelector('#location-bar');
-  const action = root.querySelector('#extensions')?.shadowRoot?.querySelector('[data-key="' + id + '"]');
+  const action = root.querySelector('#fjord-action');
+  const menu = action || root.querySelector('#fjord-fallback');
+  const quick = root.querySelector('#fjord-tools');
+  const chip = action?.shadowRoot?.querySelector('#button');
+  const hit = chip?.shadowRoot?.querySelector('button') || menu;
+  const extension = root.querySelector('#extensions');
+  const label = action?.shadowRoot?.querySelector('#text') || menu?.querySelector('span');
   function hasMenu(tree) {
-    return !!tree.querySelector('#app-menu, app-menu-button, #fjord-menu') ||
+    return !!tree.querySelector('#app-menu, app-menu-button, #fjord-menu, #avatar, avatar-button') ||
       Array.from(tree.querySelectorAll('*')).some(el => el.shadowRoot && hasMenu(el.shadowRoot));
   }
   const style = getComputedStyle(app);
@@ -73,10 +79,19 @@ function snapshot(id) {
     aiMode:!!bar.$.pageActions.aiModePageAction() || bar.classList.contains('aim-last-page-action') ||
       bar.locationBarState.locationBarFlags.forceAimButtonFocusRing,
     bar:bar?.offsetWidth, height:bar?.offsetHeight, radius:bar && getComputedStyle(bar).borderRadius,
-    compass:action?.offsetWidth || 0,
+    compass:action?.offsetWidth || 0, fallback:!!root.querySelector('#fjord-fallback'),
+    duplicate:!!extension?.shadowRoot?.querySelector('[data-key="' + id + '"]'),
+    name:hit?.getAttribute('aria-label'), label:label?.offsetWidth ? label.textContent.trim() : '',
+    native:!!action && action.state?.id.extensionId===id && !action.isDraggable(),
+    right:menu?.offsetLeft+menu?.offsetWidth, left:menu?.offsetLeft,
+    end:bar.offsetLeft+bar.offsetWidth,
+    shortcuts:Array.from(quick?.querySelectorAll('button')||[],el=>el.title),
+    quickWidth:quick?.offsetWidth || 0,
     alert:!!root.querySelector('#fjord-alert'),
-    colors:['active', 'inactive'].map(state =>
-      style.getPropertyValue('--color-tab-background-' + state + '-frame-active').trim())
+    colors:['tab-background-active-frame-active','tab-background-inactive-frame-active',
+      'tab-foreground-active-frame-active','tab-foreground-inactive-frame-active',
+      'bookmark-bar-foreground','bookmark-bar-background'].map(key =>
+        style.getPropertyValue('--color-' + key).trim())
   };
 }
 
@@ -142,11 +157,12 @@ async function check(engine, mode, root, extension, theme, defaults = []) {
   switches.push('AimServerEligibilityEnabled');
   if (!control) switches.push('AimEnabled');
   const disabled = '--disable-features=' + switches.join(',');
-  const pinned = mode === 'pinned';
+  const pinned = mode.startsWith('pinned');
   const enabled = mode !== 'missing';
   const paths = enabled ? [extension, theme] : [theme];
   assert.ok(paths.every(item => !item.includes(',')));
   const diagnostic = control || mode === 'unpinned';
+  const width = mode==='pinned-small' ? 510 : mode==='pinned-medium' ? 880 : 1440;
   if (diagnostic) {
     // Enable chrome://omnibox-internals/ only inside these two fresh fixtures.
     fs.mkdirSync(profile, {recursive:true});
@@ -159,13 +175,13 @@ async function check(engine, mode, root, extension, theme, defaults = []) {
       JSON.stringify({extensions, account_values:{extensions}}));
   }
   const context = await chromium.launchPersistentContext(profile, {
-    executablePath:engine, headless:true, chromiumSandbox:true, offline:true,
+    executablePath:engine, headless:true, viewport:null, chromiumSandbox:true, offline:true,
     ignoreDefaultArgs:[...defaults, '--disable-extensions','--disable-default-apps',
       '--disable-component-extensions-with-background-pages','--no-sandbox'],
-    args:['--enable-automation','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND',
+    args:['--window-size='+width+',810','--enable-automation','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND',
       '--lang=fr','--no-first-run','--disable-background-mode',
       '--disable-extensions-except=' + paths.join(','), '--load-extension=' + paths.join(','),
-      '--enable-features=InitialWebUI,WebUIToolbar', ...(defaults.length ? [disabled] : [])]
+      '--enable-features=InitialWebUI,WebUIToolbar,ByDateHistoryInSidePanel', ...(defaults.length ? [disabled] : [])]
   });
   try {
     const page = context.pages()[0];
@@ -190,7 +206,7 @@ async function check(engine, mode, root, extension, theme, defaults = []) {
     let state;
     for (let n = 0; n < 80; n++) {
       state = await evaluate(expression);
-      if (state?.bar > 0 && state.colors[0] === colors[0] && !!state.compass === pinned &&
+      if (state?.bar > 0 && state.colors[0] === colors[0] && !!state.compass === pinned && (state.compass>0 || state.fallback) === enabled &&
           Math.abs(state.width - state.toolbar) <= 1) break;
       await delay(100);
     }
@@ -199,10 +215,22 @@ async function check(engine, mode, root, extension, theme, defaults = []) {
     assert.equal(state.menu, false);
     assert.equal(state.aiMode, false);
     assert.deepEqual(state.colors, colors);
-    assert.equal(state.radius, '11px');
+    assert.equal(state.radius, '13px');
     assert.ok(state.bar > state.width / 2 && state.height > 0);
     assert.ok(Math.abs(state.width - state.toolbar) <= 1, 'Toolbar must fill the available width');
     assert.equal(!!state.compass, pinned);
+    assert.equal(state.native,pinned);
+    assert.equal(state.duplicate,false);
+    assert.equal(state.fallback,enabled&&!pinned);
+    assert.deepEqual(state.shortcuts,['Favoris','Liste de lecture','Historique','Téléchargements']);
+    assert.equal(state.quickWidth>0,state.width>=980);
+    if(enabled){
+      assert.ok(state.left>=state.end && state.right<=state.width && state.right>=state.width-12);
+      assert.equal(state.name,pinned?'Menu Fjord':'Menu Fjord dans cet onglet');
+      assert.equal(state.label,state.width>=760?'Menu Fjord':'');
+    }
+    if(mode==='pinned-small')assert.ok(state.width<760);
+    if(mode==='pinned-medium')assert.ok(state.width>=760&&state.width<980);
     const alert = await evaluate('(' + notification + ')(' + snapshot + ',' + id + ')');
     assert.ok(alert && alert.width > 0, 'Missing status indicator');
     assert.equal(alert.tag, 'span');
@@ -239,10 +267,10 @@ async function run() {
     const engine = staged(path.join(bundle, 'engine', build, 'RustChrome.exe'));
     const defaults = await check(engine, 'pinned', path.join(root, build), extension, theme);
     assert.ok(defaults.length, 'Expected Playwright feature flags');
-    for (const mode of ['control', 'unpinned', 'missing']) {
+    for (const mode of ['control', 'unpinned', 'missing', 'pinned-small', 'pinned-medium']) {
       await check(engine, mode, path.join(root, build), extension, theme, defaults);
     }
   }
 }
 
-run().catch(error => { console.error(error.message.slice(0, 500)); process.exitCode = 1; });
+run().catch(error => { console.error(error.stack.slice(0, 700)); process.exitCode = 1; });

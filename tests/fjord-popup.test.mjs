@@ -8,7 +8,7 @@ const manifest=JSON.parse(await load('manifest.json'));
 
 // Inspect the actual module's initial state. No browser, input events, network,
 // page captures or disk-based profile. Actions are never triggered.
-async function menu(t,{tab,preferences,preferredAccount,googleEmail,unavailable=false}){
+async function menu(t,{tab,preferences,preferredAccount,googleEmail,engineCheck,unavailable=false}){
   const node=tag=>({
     tag,dataset:{},children:[],
     setAttribute(name,value){this[name]=value},
@@ -27,7 +27,7 @@ async function menu(t,{tab,preferences,preferredAccount,googleEmail,unavailable=
     storage:{local:{async get(key){
       reads.push(key);
       if(unavailable)throw Error('Storage unavailable');
-      return {preferences,preferredAccount};
+      return {preferences,preferredAccount,engineCheck};
     }},session:{async get(key){reads.push(key);return {googleEmail}}}},
     tabs:{async query(){return [tab]},async getZoom(){reads.push('zoom');return 1.25}},
     readingList:{async query(){
@@ -47,18 +47,22 @@ test('Fjord garde la boussole, le raccourci et les destinations sur une page int
   assert.equal(manifest.action.default_popup,'popup.html');
   assert.equal(manifest.commands._execute_action.suggested_key.default,'Alt+Shift+S');
   assert.match(html,/src="mark\.svg"/);
-  assert.match(html,/>Tous les outils<\/button>/);
+  assert.doesNotMatch(html,/Tous les outils|id="menu"/);
   const {get,reads,tone,titles}=await menu(t,{tab:{url:'chrome://newtab/'},preferences:{theme:'dark',engine:'Qwant'}});
   assert.equal(tone,'dark');
   assert.equal(get('provider').textContent,'Recherche avec Qwant');
   assert.equal(get('go').disabled,false);
   assert.equal(typeof get('navigate').onsubmit,'function');
-  assert.equal(typeof get('menu').onclick,'function');
+  assert.equal(get('signin').hidden,true);
   assert.equal(typeof get('profile').onclick,'function');
   assert.equal(get('initial').hidden,true);
   assert.equal(get('compass').hidden,false);
   assert.deepEqual(titles('quick'),['Favoris','Liste de lecture','Historique','Téléchargements','Extensions']);
-  assert.deepEqual(titles('shortcuts'),['Mes espaces','Liste de lecture','Personnaliser l’accueil']);
+  assert.deepEqual(titles('shortcuts'),['Mes espaces','Personnaliser RustChrome']);
+  const customize=get('shortcuts').children[1];
+  assert.equal(customize.querySelector('span').textContent,'Personnaliser RustChrome');
+  assert.equal(customize['aria-label'],'Personnaliser RustChrome');
+  assert.equal(typeof customize.onclick,'function');
   assert.deepEqual(titles('browser'),['Nouvel onglet','Nouvelle fenêtre']);
   assert.deepEqual(titles('windows'),['Fenêtre privée','Fenêtre invité']);
   assert.deepEqual(titles('groups'),['Outils de la page','Profil et confidentialité','Réglages']);
@@ -69,14 +73,14 @@ test('Fjord garde la boussole, le raccourci et les destinations sur une page int
   assert.equal(get('windows').children[0].dataset.key,'Ctrl + Maj + N');
   assert.deepEqual(titles('tools'),[]);
   assert.equal(get('zoom').hidden,true);
-  assert.deepEqual(reads,['preferences','preferredAccount']);
+  assert.deepEqual(reads,[['preferences','engineCheck','preferredAccount']]);
   const {glyphs}=await import('../extension/glyphs.js');
   for(const [,name]of html.matchAll(/data-icon="([^"]+)"/g))assert.ok(glyphs[name],name);
 });
 
 test('Le menu reprend les rubriques de l’accueil sans nécessiter le service natif',async t=>{
   const {titles}=await menu(t,{tab:undefined,unavailable:true});
-  assert.deepEqual(titles('privacy-items'),['Mon profil et synchronisation','Coffre RustChrome',
+  assert.deepEqual(titles('privacy-items'),['Coffre RustChrome',
     'Bloqueur de publicités','Mots de passe','Confidentialité et sécurité','Droits des sites',
     'Effacer les données de navigation']);
   assert.deepEqual(titles('settings-items'),['Tous les paramètres','Démarrage et fermeture','Au démarrage',
@@ -90,13 +94,27 @@ test('Seule l’initiale du compte de session actif est affichée',async t=>{
   assert.equal(get('initial').hidden,false);
   assert.equal(get('compass').hidden,true);
   assert.equal(get('profile-detail').textContent,'Compte Google');
-  assert.deepEqual(reads,['preferences','preferredAccount','googleEmail']);
+  assert.equal(get('signin').textContent,'Google');
+  assert.equal(get('signin').title,'Gérer mon compte Google');
+  assert.deepEqual(reads,[['preferences','engineCheck','preferredAccount'],'googleEmail']);
+});
+
+test('Le raccourci Microsoft et les alertes du moteur restent accessibles dans Fjord',async t=>{
+  const {get,reads,titles}=await menu(t,{tab:{url:'chrome://newtab/'},preferredAccount:'microsoft',engineCheck:{newer:true}});
+  assert.equal(get('signin').hidden,false);
+  assert.equal(get('signin').textContent,'Microsoft');
+  assert.equal(get('signin').title,'Se connecter à Microsoft');
+  assert.equal(typeof get('signin').onclick,'function');
+  assert.equal(titles('groups').at(-1),'Réglages · Mise à jour disponible');
+  assert.equal(titles('settings-items').at(-1),'À propos et mises à jour · Mise à jour disponible');
+  assert.deepEqual(reads,[['preferences','engineCheck','preferredAccount']]);
 });
 
 test('Le menu privé ne consulte aucun compte',async t=>{
   const {get,reads,titles}=await menu(t,{tab:{url:'https://test.invalid/',incognito:true},
     preferredAccount:'google',googleEmail:'exemple@profile.invalid'});
-  assert.deepEqual(reads,['preferences']);
+  assert.deepEqual(reads,[['preferences','engineCheck']]);
+  assert.equal(get('signin').hidden,true);
   assert.equal(get('initial').hidden,true);
   assert.deepEqual(titles('tools'),[]);
 });

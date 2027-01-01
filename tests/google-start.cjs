@@ -18,7 +18,9 @@ let stage='démarrage isolé';
   const home=ctx.pages()[0];home.setDefaultTimeout(7500);
   await home.goto('chrome://newtab/');
   await home.evaluate(()=>chrome.storage.local.set({preferredAccount:'google'}));
-  await home.locator('#signin svg').waitFor();
+  await home.goto('chrome://newtab/#google');
+  const connect=home.getByRole('button',{name:'Se connecter avec Google',exact:true});
+  await connect.waitFor();
   stage='liaison native et client de bureau';
   const status=async()=>home.evaluate(async()=>{
     const result=await chrome.runtime.sendMessage({op:'status',provider:'google'});
@@ -46,7 +48,7 @@ let stage='démarrage isolé';
     await google.close();
     await home.getByText('Connexion annulée.',{exact:true}).waitFor();
   }
-  await checkPrompt(home.locator('#signin'));
+  await checkPrompt(connect);
   stage='nouvelle tentative dans le même profil';
   await home.getByRole('button',{name:'Réessayer',exact:true}).click();
   await checkPrompt(home.getByRole('button',{name:'Se connecter avec Google',exact:true}));

@@ -478,3 +478,44 @@ test("Un retrait mal formé ne déclenche ni import ni suppression", async () =>
   assert.deepEqual(a.history, []);
   assert.deepEqual(a.store, {});
 });
+
+test("Aucune réécriture des journaux inchangés, sauvegarde des retraits et des ajouts effectifs", async () => {
+  const a = profile(), exchange = server();
+  a.history.push(visit);
+  a.bar.children.push({id:"3", ...link});
+  await exchange(a);
+  const writes = () => a.calls.filter(s => s.startsWith("set:sillage.revisions."));
+  a.calls.length = 0;
+  await exchange(a);
+  assert.deepEqual(writes(), []);
+  a.history.pop();
+  const {sent} = await exchange(a);
+  assert.deepEqual(sent.changes.history, [sha([visit.url])]);
+  // Retrait local puis accusé de réception, sans écriture de favoris.
+  assert.deepEqual(writes(), Array(2).fill("set:sillage.revisions.history.google"));
+  a.calls.length = 0;
+  await exchange(a);
+  assert.deepEqual(writes(), []);
+  const other = {url:"https://example.test/other"};
+  const report = await apply({history:[other]}, ["history"], "google");
+  assert.equal(report.added, 1);
+  assert.deepEqual(writes(), ["set:sillage.revisions.history.google"]);
+  assert.deepEqual(a.store["sillage.revisions.history.google"].seen, [sha([other.url])]);
+});
+
+test("Un changement de titre à nombre de favoris constant est écrit et une erreur reste récupérable", async () => {
+  const a = profile();
+  a.bar.children.push({id:"3", ...link});
+  await collect(["bookmarks"], "google");
+  const prior = structuredClone(a.store);
+  const save = a.api.storage.local.set;
+  a.api.storage.local.set = async () => { throw Error("Quota"); };
+  await collect(["bookmarks"], "google");
+  a.bar.children[0].title = "Renommé";
+  await assert.rejects(collect(["bookmarks"], "google"), /Quota/);
+  assert.deepEqual(a.store, prior);
+  a.api.storage.local.set = save;
+  const retried = await collect(["bookmarks"], "google");
+  assert.deepEqual(retried.changes.bookmarks, [sha([[a.bar.title], link.url, link.title])]);
+  assert.deepEqual(a.store["sillage.revisions.bookmarks.google"].seen, [sha([[a.bar.title], link.url, "Renommé"])]);
+});

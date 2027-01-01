@@ -53,15 +53,30 @@ async function read(key) {
     seen: hashes(value.seen), removed: hashes(value.removed),
     pending: hashes(value.pending), restored: hashes(value.restored),
     lifted: hashes(value.lifted ?? []), partner: value.partner ?? "",
+    stored: value,
   };
 }
 
-function serialize(state) {
-  return {
-    seen: [...state.seen], removed: [...state.removed],
+// Comparer les clés sans construire de tableau intermédiaire. Les deux
+// sauvegardes de l'import restent distinctes si un ajout ou un retrait a eu lieu.
+function sameKeys(items, saved) {
+  if (items.size !== saved?.length) return false;
+  let i = 0;
+  for (const id of items.keys()) if (id !== saved[i++]) return false;
+  return true;
+}
+
+async function persist(key, state, current) {
+  const previous = state.stored;
+  if (previous && state.partner === previous.partner && sameKeys(current, previous.seen) &&
+      ["removed", "pending", "restored", "lifted"].every(k => sameKeys(state[k], previous[k]))) return;
+  const next = {
+    seen: [...current.keys()], removed: [...state.removed],
     pending: [...state.pending], restored: [...state.restored],
     lifted: [...state.lifted], partner: state.partner,
   };
+  await chrome.storage.local.set({[key]: next});
+  state.stored = next;
 }
 
 // Un retrait local ne doit pas dépendre de la réussite du prochain échange.
@@ -108,10 +123,12 @@ export async function outgoing(data, category, provider, paired, rows) {
       }
     }
   }
-  state.seen = new Set(current.keys());
-  await chrome.storage.local.set({[key]: serialize(state)});
-  data[category] = [...current].filter(([id]) => !retire.has(id) &&
-    (!state.removed.has(id) || restore.has(id))).map(([, row]) => row);
+  await persist(key, state, current);
+  const rowsToSend = [];
+  for (const [id, row] of current) {
+    if (!retire.has(id) && (!state.removed.has(id) || restore.has(id))) rowsToSend.push(row);
+  }
+  data[category] = rowsToSend;
   if (retire.size) (data.changes ??= {})[category] = [...retire];
   if (restore.size) (data.restored ??= {})[category] = [...restore];
 }
@@ -138,10 +155,7 @@ export async function incoming(category, provider, paired, rows, changes) {
     for (const id of state.restored) if (!remote.has(id)) state.restored.delete(id);
     state.removed = remote;
   }
-  const save = async () => {
-    state.seen = new Set(current.keys());
-    await chrome.storage.local.set({[key]: serialize(state)});
-  };
+  const save = () => persist(key, state, current);
   // Enregistrer le refus de réimport avant toute écriture dans le navigateur.
   await save();
   return {current, known, blocked: id => blocked(state, id), save};

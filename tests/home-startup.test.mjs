@@ -24,6 +24,8 @@ test('RustChrome uses the same name on the new tab, tools and transfer extension
 test('Home icons are immediately available and tools extend the existing set',async()=>{
   const {glyphs}=await import('../extension/glyphs.js');
   const html=await readFile(new URL('../extension/index.html',import.meta.url),'utf8');
+  assert.doesNotMatch(html,/<header|<footer|id="(?:menu|profiles|signin|customize|resources|spaces|library)"|data-open=|Personnaliser/);
+  assert.match(html,/<nav[^>]+id="shortcuts"/);
   for(const [,key] of html.matchAll(/data-icon="([^"]+)"/g))assert.ok(glyphs[key],key);
   for(const key of ['plus','ellipsis','check','chevron-down','search'])assert.ok(glyphs[key]);
   assert.equal(glyphs['trash-2'],undefined);
@@ -61,9 +63,9 @@ test('A hidden new tab waits before reading settings and building its UI', {time
     chrome:{extension:{inIncognitoContext:false},runtime:{
       async sendMessage(request){messages.push(request);throw Error('Host not ready');}
     },storage:{
-      local:{async get(){localReads++;return {preferences:{showClock:false,showShortcuts:false}}}},
-      session:{async get(){sessionReads++;return {}}},
-      onChanged:{addListener(listener){changed=listener}}
+      local:{async get(){localReads++;return {preferences:{showClock:false,showShortcuts:false}}},
+        onChanged:{addListener(listener){changed=listener}}},
+      session:{async get(){sessionReads++;return {}}}
     }}
   };
   Object.assign(globalThis,globals);
@@ -81,7 +83,7 @@ test('A hidden new tab waits before reading settings and building its UI', {time
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(localReads,1);
   assert.equal(sessionReads,0);
-  assert.equal(get('signin').hidden,true);
+  assert.equal(fields.has('signin'),false);
   assert.deepEqual(messages,[{op:'pilotWake'}]);
   assert.equal(get('shortcuts').children.length,0);
   assert.equal(links.length,0);
@@ -99,22 +101,24 @@ test('A hidden new tab waits before reading settings and building its UI', {time
   assert.equal(css.rel,'stylesheet');
   assert.ok(!get('panel').open);
   css.onload();
-  const views=await import('../extension/home-panels.js');
+  await import('../extension/home-panels.js');
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(get('panelTitle').textContent,'RustChrome');
+  assert.equal(get('panelTitle').textContent,'Menu Fjord');
   assert.ok(get('panel').open);
-  views.customize({prefs:{wallpaper:'nuit'},providers:{Google:'Google'}});
-  assert.equal(get('panelTitle').textContent,'Personnaliser');
+  location.hash='#customize';
+  window.dispatchEvent(new Event('hashchange'));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(get('panelTitle').textContent,'Personnaliser RustChrome');
   assert.equal(get('content').children[1].children.length,4);
   assert.equal(links.length,1);
   location.hash='#unknown';
   window.dispatchEvent(new Event('hashchange'));
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(get('panelTitle').textContent,'Personnaliser');
+  assert.equal(get('panelTitle').textContent,'Personnaliser RustChrome');
   location.hash='#menu';
   window.dispatchEvent(new Event('hashchange'));
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(get('panelTitle').textContent,'RustChrome');
+  assert.equal(get('panelTitle').textContent,'Menu Fjord');
   assert.equal(get('content').children[0].className,'menu-start');
   assert.equal(get('content').children[0].children.length,3);
 });
@@ -124,7 +128,7 @@ test('Only the panel stylesheet defines the dialog layout and its mobile overrid
   const main=await style('theme.css'), sheets=await style('home-panels.css');
   assert.doesNotMatch(main,/#panel\{|\.wallpapers\{/);
   assert.match(main,/body\[data-photo\] \.landscape/);
-  assert.match(main,/#resources\{margin-right:auto\}/);
+  assert.doesNotMatch(main,/#resources|#customize|\.signature|#menu/);
   assert.match(sheets,/\.wallpapers\{display:grid/);
   assert.match(sheets,/@media\(max-width:615px\)\{#panel\{margin:8px auto/);
 });
@@ -151,8 +155,8 @@ test('The home page and tools share distinct, high-contrast focus and selection 
     assert.deepEqual(palette(tools),base);
     const roles=['surface','panel','raised','ink','muted','line','border','focus','accent','action'];
     assert.deepEqual(roles.map(role=>base[role]),selector===':root{'
-      ? ['f2f5f8','ffffff','e6ebf0','18222c','505f6f','d3dae0','697786','114574','185a8d','ffffff']
-      : ['111419','191d23','242a32','f2f5f8','aab5c2','303740','8795a5','c8e5ff','92c8f6','101b25']);
+      ? ['eff5fa','ffffff','e3edf6','11273e','465e77','cbdbe8','607891','0c598d','006962','ffffff']
+      : ['0d1828','172436','203249','edf6ff','acc3d9','304760','7b96b1','a7f4ff','56ddc7','0d2032']);
     const [low,high]=[base.action,base.accent].map(luminance).sort((a,b)=>a-b);
     assert.ok((high+.05)/(low+.05)>=4.5);
     assert.notEqual(base.focus,base.accent);

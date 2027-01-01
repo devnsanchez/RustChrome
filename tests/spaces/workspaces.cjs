@@ -75,7 +75,8 @@ async function run(){
     });
     await page.bringToFront();
     await page.waitForFunction(async()=>!(await chrome.tabs.query({})).some(t=>t.pendingUrl));
-    await page.click('#spaces');
+    // Keep the temporary native transport attached to this document.
+    await page.evaluate(()=>{location.hash='#spaces'});
     await page.getByLabel('Fenêtres à enregistrer').selectOption('all');
     await page.getByText('5 onglets · 2 fenêtres · 1 doublon',{exact:false}).waitFor();
     await page.getByText('Documentation distante',{exact:false}).waitFor();

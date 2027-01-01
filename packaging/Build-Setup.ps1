@@ -4,7 +4,7 @@ param(
     [string] $SourceDir,
     [string] $OutputDir,
     [ValidatePattern('^(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){2}$')]
-    [string] $Version = '1.0.6',
+    [string] $Version = '1.0.7',
     [switch] $Fast
 )
 $ErrorActionPreference = 'Stop'
