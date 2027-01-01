@@ -4,16 +4,16 @@
 |---|---|---|
 | Onglets | Thème bleu nuit | Thème bleu nuit |
 | Barre d’adresse | Champ arrondi, liseré bleu au repos | Même présentation |
-| Menu Fjord | Bouton de droite si la boussole est épinglée, ou **Alt + Maj + S** | Même commande |
-| Menu système | **Alt + F** ou bouton de droite en cas d’alerte | Même commande |
+| Menu Fjord | Accueil, boussole épinglée ou **Alt + Maj + S** | Même commande |
+| Menu système | **Alt + F** au clavier | Même commande |
 
-Si la barre n’a pas changé, vérifiez la version dans **À propos et mises à jour**. La 1.0.2 conserve l’ancienne présentation sur les profils connectés. La 1.0.4 prend effet une fois le navigateur complètement fermé et relancé depuis le raccourci RustChrome.
+La version 1.0.5 retire le bouton à trois points sur les deux moteurs, même sans épinglage. Si la barre n’a pas changé, vérifiez la version dans **À propos et mises à jour**. Après la mise à jour, quittez complètement le navigateur, y compris depuis la zone de notification, puis ouvrez le raccourci RustChrome.
 
 ## Utilisation
 
-Dans RustChrome 1.0.4, ouvrez **Menu Fjord** en haut de l’accueil. Sur les sites, **Alt + Maj + S** donne accès à la recherche, aux espaces, à la liste de lecture et aux outils de la page. Pour garder ce menu à portée de main, épinglez la boussole RustChrome dans **Extensions**. Tapez **fjord** puis **Espace** dans la barre d’adresse et choisissez **menu**, **espaces**, **lecture**, **personnaliser** ou **profil**.
+Dans RustChrome 1.0.5, ouvrez **Menu Fjord** en haut de l’accueil. Sur les sites, **Alt + Maj + S** donne accès à la recherche, aux espaces, à la liste de lecture et aux outils de la page. Pour garder ce menu à portée de main, épinglez la boussole RustChrome dans **Extensions**. Tapez **fjord** puis **Espace** dans la barre d’adresse et choisissez **menu**, **espaces**, **lecture**, **personnaliser** ou **profil**.
 
-Quand la boussole est épinglée, le bouton à droite de la barre d’adresse ouvre le menu Fjord. **Mon profil** donne accès aux comptes et à la synchronisation. Les outils de page, les commandes de confidentialité et les réglages sont regroupés par rubrique. **Alt + F** conserve l’accès au menu système. Une alerte prioritaire ou une extension indisponible rend le bouton au navigateur.
+**Mon profil** donne accès aux comptes et à la synchronisation. Les outils de page, les commandes de confidentialité et les réglages sont regroupés par rubrique. Une alerte du navigateur fait apparaître un indicateur sans rétablir le bouton. Pour la consulter, ouvrez le menu système avec **Alt + F**.
 
 ## Au lancement
 
@@ -21,7 +21,7 @@ RustChrome ouvre son accueil local lors du démarrage normal. La boussole pivote
 
 ![Illustration du nouvel onglet et du menu sous la boussole](apercus/identite-fjord.svg)
 
-*Illustration de conception du moteur Fjord. La disposition du menu a évolué dans la version 1.0.4.*
+*Illustration d’une ancienne version de Fjord. La barre actuelle n’a plus de bouton de menu à son extrémité.*
 
 Avec le moteur Fjord, le champ d’adresse du nouvel onglet est vide et prêt à recevoir une recherche ou une adresse. Seuls l’accueil local et ses panneaux connus bénéficient de cet affichage. Les sites, les autres extensions, les avertissements de sécurité et le mode d’affichage de la source conservent leur traitement d’origine.
 
@@ -41,7 +41,7 @@ Les deux moteurs utilisent la même barre d’outils WebUI. Le thème associe de
 
 Au démarrage normal, le lanceur essaie d’épingler la boussole une seule fois sur un profil régulier unique, fermé normalement et sans verrou. Il ajoute uniquement l’identifiant de RustChrome aux listes de boutons concernées, sans modifier les autres entrées. Ce choix peut se synchroniser. L’opération est facultative et s’interrompt dès que le profil ou son état est ambigu. Le lanceur conserve un repère local pour respecter un retrait ultérieur. Si la boussole est absente, ouvrez **Extensions** et épinglez **RustChrome**.
 
-L’interface utilise les composants WebUI de la barre d’outils de Chromium 159. Les éléments du menu système et le dessin des onglets restent propres à ce moteur. Pour un démarrage de dépannage après fermeture complète, utilisez `RustChrome.exe --classic-toolbar`. Cette option omet la barre WebUI et le chargement du thème pour ce lancement. Elle conserve le moteur sélectionné et les données de navigation.
+L’interface utilise les composants WebUI de la barre d’outils de Chromium 159. Les éléments du menu système et le dessin des onglets restent propres à ce moteur. Pour un démarrage de dépannage après fermeture complète, utilisez `RustChrome.exe --classic-toolbar`. Ce mode de secours affiche la barre native du moteur, y compris son bouton de menu, sans charger le thème pour ce lancement. Il conserve le moteur sélectionné et les données de navigation.
 
 ## Construction de développement
 
@@ -74,11 +74,12 @@ La dépendance technique [`fjord.7z`](https://github.com/devnsanchez/RustChrome/
 Sur les lots extraits de test, utiliser les commandes suivantes sans installation ni accès au profil de l’utilisateur.
 
 ~~~powershell
-node tests/identity-home.cjs .cache/rc104-extracted --compat
-node tests/identity-home.cjs .cache/rc104-extracted --fjord
-node tests/identity-upgrade.cjs .cache/rc103-extracted .cache/rc104-extracted
+node tests/identity-home.cjs .cache/rc105-extracted --compat
+node tests/identity-home.cjs .cache/rc105-extracted --fjord
+node tests/identity-toolbar.cjs .cache/rc105-extracted
+node tests/identity-upgrade.cjs .cache/rc104-extracted .cache/rc105-extracted
 # Facultatif avec FFmpeg disponible dans le PATH
-node tests/identity-media.cjs .cache/rc104-extracted
+node tests/identity-media.cjs .cache/rc105-extracted
 ~~~
 
-Ces essais utilisent des données fictives sans permission de messagerie native. Le dernier test décode une vidéo H.264 et une piste AAC silencieuse en mémoire. Ils ne valident pas la durée de vie des sessions réelles, la synchronisation en ligne ou le rendu des contrôles natifs de Windows.
+Le contrôle de la barre vérifie son contenu hors écran sur les deux moteurs, avec la boussole épinglée, puis détachée, puis sans l’extension. Il vérifie aussi l’indicateur avec une alerte simulée. Ces essais utilisent des données fictives sans permission de messagerie native. Le dernier test décode une vidéo H.264 et une piste AAC silencieuse en mémoire. Ils ne valident pas la durée de vie des sessions réelles, la synchronisation en ligne ou le rendu des contrôles natifs de Windows.
