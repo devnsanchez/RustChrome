@@ -10,9 +10,11 @@ RustChrome is a Chromium-based browser for Windows 10 and 11 x64. Keep the windo
 
 ![Sample new tab with the workspace selector at the top left and shortcuts below the search field.](docs/apercus/nouvel-onglet.png)
 
-## Fjord in RustChrome 1.0.3
+## Fjord in RustChrome 1.0.4
 
-Open the Fjord menu with the compass or **Alt + Shift + S**. Type **fjord** followed by a space in the address bar to open local commands. When a Chromium browser account is present or its state is uncertain, RustChrome keeps the same engine and profile. It applies the Fjord tab colors and address bar to that engine. The sliders and **Alt + F** open the system menu. On a single profile after a clean exit, RustChrome tries to pin the compass once. This choice can sync. Use **Extensions** to change it later. Website sessions can still expire.
+With the compass pinned, the button at the right end of the address bar opens the Fjord menu. It brings together your profile, bookmarks, downloads and workspaces. Use **Extensions** to pin RustChrome or **Alt + Shift + S** to open its menu. **Alt + F** still opens the system menu. Chromium alerts take priority. RustChrome keeps the same engine for connected or uncertain Chromium profiles. On a single profile after a clean exit, the launcher tries to pin the compass once. This choice can sync.
+
+A normal launch opens the local RustChrome home page with a 3D compass and a short sound. Turn off either effect in **Réglages → Démarrage et fermeture**. Windows reduced motion disables both. External links and tabs restored from the notification area keep their destinations.
 
 ## Return to a project
 

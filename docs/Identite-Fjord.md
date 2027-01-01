@@ -2,22 +2,26 @@
 
 | Repère | Profil avec compte Chromium | Moteur Fjord |
 |---|---|---|
-| Onglets | Thème bleu nuit, onglet actif de la couleur de la barre | Palette native selon le mode clair ou sombre |
-| Barre d’adresse | Champ arrondi, liseré bleu au repos | Champ natif Fjord, adresse vide sur l’accueil |
-| Menu Fjord | Boussole épinglée à côté du champ ou **Alt + Maj + S** | Boussole du menu et **Alt + Maj + S** |
-| Menu système | Bouton de réglages à droite ou **Alt + F** | Dans le menu intégré |
+| Onglets | Thème bleu nuit | Thème bleu nuit |
+| Barre d’adresse | Champ arrondi, liseré bleu au repos | Même présentation |
+| Menu Fjord | Bouton de droite si la boussole est épinglée, ou **Alt + Maj + S** | Même commande |
+| Menu système | **Alt + F** ou bouton de droite en cas d’alerte | Même commande |
 
-Si la barre n’a pas changé, vérifiez la version dans **À propos et mises à jour**. La 1.0.2 conserve l’ancienne présentation sur les profils connectés. La 1.0.3 prend effet une fois le navigateur complètement fermé et relancé depuis le raccourci RustChrome.
+Si la barre n’a pas changé, vérifiez la version dans **À propos et mises à jour**. La 1.0.2 conserve l’ancienne présentation sur les profils connectés. La 1.0.4 prend effet une fois le navigateur complètement fermé et relancé depuis le raccourci RustChrome.
 
 ## Utilisation
 
-Dans RustChrome 1.0.3, ouvrez **Menu Fjord** en haut de l’accueil. Sur les sites, **Alt + Maj + S** donne accès à la recherche, aux espaces, à la liste de lecture et aux outils de la page. Pour garder ce menu à portée de main, épinglez la boussole RustChrome dans **Extensions**. Tapez **fjord** puis **Espace** dans la barre d’adresse et choisissez **menu**, **espaces**, **lecture**, **personnaliser** ou **profil**.
+Dans RustChrome 1.0.4, ouvrez **Menu Fjord** en haut de l’accueil. Sur les sites, **Alt + Maj + S** donne accès à la recherche, aux espaces, à la liste de lecture et aux outils de la page. Pour garder ce menu à portée de main, épinglez la boussole RustChrome dans **Extensions**. Tapez **fjord** puis **Espace** dans la barre d’adresse et choisissez **menu**, **espaces**, **lecture**, **personnaliser** ou **profil**.
 
-Avec le moteur Fjord, la boussole remplace aussi le bouton du menu système. Une alerte ou une mise à jour prioritaire peut remplacer ce symbole. La première ligne **RustChrome** ouvre tous les outils. Les trois raccourcis suivants ouvrent les espaces, la liste de lecture et les réglages de l’accueil dans un nouvel onglet. Les commandes d’impression, de recherche visuelle et de traduction sont regroupées dans **Outils de la page**.
+Quand la boussole est épinglée, le bouton à droite de la barre d’adresse ouvre le menu Fjord. **Mon profil** donne accès aux comptes et à la synchronisation. Les outils de page, les commandes de confidentialité et les réglages sont regroupés par rubrique. **Alt + F** conserve l’accès au menu système. Une alerte prioritaire ou une extension indisponible rend le bouton au navigateur.
+
+## Au lancement
+
+RustChrome ouvre son accueil local lors du démarrage normal. La boussole pivote en 3D avec un bref effet sonore produit sur le PC. Vous pouvez couper le son ou désactiver l’animation dans **Réglages → Démarrage et fermeture**. La réduction des animations de Windows désactive les deux effets. Les liens externes et la restauration des onglets depuis la zone de notification gardent leur destination.
 
 ![Illustration du nouvel onglet et du menu sous la boussole](apercus/identite-fjord.svg)
 
-*Aperçu de conception du moteur Fjord. Le tableau indique les différences visibles pour les profils connectés.*
+*Illustration de conception du moteur Fjord. La disposition du menu a évolué dans la version 1.0.4.*
 
 Avec le moteur Fjord, le champ d’adresse du nouvel onglet est vide et prêt à recevoir une recherche ou une adresse. Seuls l’accueil local et ses panneaux connus bénéficient de cet affichage. Les sites, les autres extensions, les avertissements de sécurité et le mode d’affichage de la source conservent leur traitement d’origine.
 
@@ -31,9 +35,9 @@ Un compte connecté **au navigateur Chromium** dépend du client OAuth de la com
 
 Avant le démarrage, le lanceur vérifie les indicateurs de l’ensemble des profils. En présence d’un compte ou si la vérification est incertaine, il conserve le moteur Hibbiki au même emplacement que dans les versions 1.0.1 et 1.0.2. Le choix vaut pour tout le dossier de navigation, puisque plusieurs profils peuvent partager un même processus. **À propos et mises à jour** indique le moteur. Gardez votre profil en place, sans vous déconnecter ni réimporter vos données.
 
-### Fjord sur le moteur de compatibilité
+### Thème et épinglage
 
-Le thème fourni donne aux onglets une couleur bleu nuit et relie l’onglet actif à la barre d’outils. La barre d’adresse présente un liseré bleu et des angles moins arrondis. Le menu Fjord s’ouvre sous la boussole à côté de la barre d’adresse. Le bouton de réglages à droite et **Alt + F** gardent l’accès au menu système. Les alertes prioritaires, les couleurs à contraste élevé et le mode privé peuvent modifier cette présentation.
+Les deux moteurs utilisent la même barre d’outils WebUI. Le thème associe des onglets bleu nuit à un champ d’adresse bordé de bleu. Les alertes prioritaires, les couleurs à contraste élevé et le mode privé peuvent modifier cette présentation.
 
 Au démarrage normal, le lanceur essaie d’épingler la boussole une seule fois sur un profil régulier unique, fermé normalement et sans verrou. Il ajoute uniquement l’identifiant de RustChrome aux listes de boutons concernées, sans modifier les autres entrées. Ce choix peut se synchroniser. L’opération est facultative et s’interrompt dès que le profil ou son état est ambigu. Le lanceur conserve un repère local pour respecter un retrait ultérieur. Si la boussole est absente, ouvrez **Extensions** et épinglez **RustChrome**.
 
@@ -70,11 +74,11 @@ La dépendance technique [`fjord.7z`](https://github.com/devnsanchez/RustChrome/
 Sur les lots extraits de test, utiliser les commandes suivantes sans installation ni accès au profil de l’utilisateur.
 
 ~~~powershell
-node tests/identity-home.cjs .cache/rc103-extracted --compat
-node tests/identity-home.cjs .cache/rc103-extracted --fjord
-node tests/identity-upgrade.cjs .cache/rc102-extracted .cache/rc103-extracted
+node tests/identity-home.cjs .cache/rc104-extracted --compat
+node tests/identity-home.cjs .cache/rc104-extracted --fjord
+node tests/identity-upgrade.cjs .cache/rc103-extracted .cache/rc104-extracted
 # Facultatif avec FFmpeg disponible dans le PATH
-node tests/identity-media.cjs .cache/rc103-extracted
+node tests/identity-media.cjs .cache/rc104-extracted
 ~~~
 
 Ces essais utilisent des données fictives sans permission de messagerie native. Le dernier test décode une vidéo H.264 et une piste AAC silencieuse en mémoire. Ils ne valident pas la durée de vie des sessions réelles, la synchronisation en ligne ou le rendu des contrôles natifs de Windows.
