@@ -1,4 +1,4 @@
-RustChrome 1.0.4   •   WINDOWS 10 ET 11 x64
+RustChrome 1.0.5   •   WINDOWS 10 ET 11 x64
 
 Installateur non signé. Vérifier son empreinte sur la page de téléchargement.
 Les résultats des contrôles de mise à niveau figurent sur la page de la version.
@@ -168,9 +168,9 @@ Le compte du navigateur est distinct des connexions aux sites et à RustChrome.
 Si un profil comporte ce compte ou si son état est incertain, RustChrome garde
 le moteur précédent pour éviter une déconnexion. Fjord habille alors les onglets
 et la barre d’adresse sur ce même moteur. La boussole ouvre le menu Fjord.
-Quand la boussole est épinglée, le bouton à droite de la barre d’adresse
-ouvre aussi le menu Fjord avec « Mon profil ». Alt + F ouvre le menu système.
-En cas d’alerte du navigateur, le bouton retrouve sa fonction système.
+Le bouton à trois points a été retiré de la barre d’adresse. Ouvrir Menu Fjord
+depuis l’accueil ou utiliser Alt + Maj + S sur un site. Un indicateur signale
+les alertes du navigateur. Alt + F permet de consulter le menu système.
 Si nécessaire, épingler RustChrome dans Extensions pour retrouver la boussole.
 Les sites peuvent demander une nouvelle authentification à l’expiration de la
 session. Ne déplacez pas le profil et ne réimportez pas vos données.

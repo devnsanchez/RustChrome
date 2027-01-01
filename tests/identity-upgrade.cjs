@@ -1,6 +1,6 @@
 'use strict';
-// node tests/identity-upgrade.cjs .cache/rc103-extracted .cache/rc104-extracted
-// Also supports 1.0.2 -> 1.0.3, 1.0.1 -> 1.0.2 and 1.0.1 -> Fjord preview.
+// node tests/identity-upgrade.cjs .cache/rc104-extracted .cache/rc105-extracted
+// Also supports 1.0.3 -> 1.0.4, 1.0.2 -> 1.0.3, 1.0.1 -> 1.0.2 and 1.0.1 -> Fjord preview.
 // --hibbiki-only is an explicit local check of a compatibility-only candidate.
 // The Windows installer qualification always requires both engines.
 // Only staged engines and a fresh, synthetic profile. No launcher, native
@@ -16,7 +16,7 @@ const origin = 'https://profile.invalid/';
 const extensionId = 'gdgfboeebmbhjbnalhbmfbnalfjmmojl';
 const baselineDll = 'cc2aacad787915236ddf0ee409cd5579b33790008244d926597948d5d54d673b';
 const fjordDll = 'e3349d6e32ba938a08396407384a00263cc7baf98b9a6657bf523163e11836e3';
-const upgrades = new Map([['1.0.1','1.0.2'], ['1.0.2','1.0.3'], ['1.0.3','1.0.4']]);
+const upgrades = new Map([['1.0.1','1.0.2'], ['1.0.2','1.0.3'], ['1.0.3','1.0.4'], ['1.0.4','1.0.5']]);
 
 async function stagedEngine(bin, expectedDll) {
   const engine = path.join(bin, 'RustChrome.exe');
@@ -60,7 +60,7 @@ async function stagedBundle(directory, fromVersion = null, single = false) {
   } else if (version !== '1.0.1') {
     engines.fjord = await stagedEngine(path.join(bundle,'engine/Fjord/Chrome-bin'), fjordDll);
   }
-  const theme = ['1.0.3','1.0.4'].includes(version) ? path.join(bundle, 'fjord-theme') : null;
+  const theme = ['1.0.3','1.0.4','1.0.5'].includes(version) ? path.join(bundle, 'fjord-theme') : null;
   if (theme) {
     const file = path.join(theme, 'manifest.json');
     assert.equal(fs.realpathSync.native(file), file);
@@ -72,7 +72,7 @@ async function stagedBundle(directory, fromVersion = null, single = false) {
 
 function extensionArgs(extension, theme, engine, version) {
   // 1.0.3 styled only Hibbiki. From 1.0.4 both engines load the same UI.
-  const toolbar = version === '1.0.4' || (version === '1.0.3' && engine === 'hibbiki');
+  const toolbar = ['1.0.4','1.0.5'].includes(version) || (version === '1.0.3' && engine === 'hibbiki');
   const paths = toolbar ? [extension, theme] : [extension];
   assert.ok(paths.every(item => !item.includes(',')), 'Ambiguous extension path');
   const list = paths.join(',');

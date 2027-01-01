@@ -1,7 +1,6 @@
 'use strict';
-// Stable browser toolbar on both pinned Chromium builds. Use the existing
-// action model, including its popup, origin checks and activeTab semantics.
-// Keep native alerts, Alt+F, and the original control if Fjord is unavailable.
+// Stable browser toolbar on both pinned Chromium builds. The pinned compass
+// is an ordinary extension action. The toolbar never needs to proxy its clicks.
 const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const {gzipSync, gunzipSync} = require('node:zlib');
@@ -14,14 +13,14 @@ const builds = [
     '3223f87a0aa90e9d6f9dd228f557e3325ca3da9b7eae22c4b6e7ede6110b5ebb',
     '94081d7686a6fbac3138756b59da4880d13fed5e709ceb61b5ff7261a46346a7',
     '25d4c5c2d059c835952b07f45c251ab1c676a1de103288a15e9ae882af4f0460',
-    '0c6937c1e6a12432a86255a04fc325751f5e01590a3926e1908a0ed8ee5d78eb', '34d6896d5c97c41f1f61fd59316c79d34658b12ebad9d2c3b8734e25491d627b'
+    '480b3eb14fad9529adabc352827232dc41ce65544627abf5e8e689b189c8e715', 'da7d60166e6d73d73b7f33ca72038909a7ba650291a1619d7d81c00b5f773b42'
   ],
   [
     '57c186eb92cd62654caebdde3d5af4c12b71bd599731124510e49a8b864c732f',
     '05433dd351d6f2beaeacbb85796c9e83833a5483243a1c4a53a98f9d3e2e5212',
     '47f013868af0d6e94b071d3b27d0b3037d257ba0cf29bd66ceeb4a12cdfd9e17',
     '704bbbbe13882b722a4b2dd45f58c07a40e4db20e569cb1546b98007f4768a88',
-    '4ffcdc1e185fad44de38d1122066d161d9378c8989dcd8cbd6dbac907f4a21dd', '06bdfd06bac2e46294740fd26e619dc43de924708ee3c2e3934a0fdbb1b47448'
+    '3d3cd80df68759a3dda8b52b85b05cf4da61c611976ce2b6be53938121af75a7', '2df9ffe9c11e7bc429de0106091fac328e02d5fda0a481aa6aeb1ff106326989'
   ]
 ];
 const compass = 'gdgfboeebmbhjbnalhbmfbnalfjmmojl';
@@ -57,48 +56,48 @@ function style(source) {
     box-shadow:inset 0 0 0 1px #76d8ff66;
   }
 }`);
-  const icon = '<cr-icon id="icon"\n      icon="${this.glowUpActive?this.getAnimatedIcon_():"webui-toolbar:more_vert"}"\n      slot="suffix-icon">\n  </cr-icon>';
-  const normal = '!this.glowUpActive&&!this.hasHelpBubble&&!this.state.labelText&&this.state.iconType===AppMenuIconType.kNone&&this.state.severity===AppMenuSeverity.kNone';
-  const symbol = '<svg id="fjord-menu" aria-hidden="true" slot="suffix-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M3.5 6h17M3.5 12h17M9.5 18h11"/><path stroke="#64cbff" d="M3.5 18h1.5"/></svg>';
-  source = once(source, icon, '${this.fjord_()?html`' + symbol + '`:html`' + icon + '`}');
-  const css = ':host([glow-up-active]) toolbar-chip-button{--toolbar-chip-ink-drop-ripple-color:transparent}:host([collapsed]) #text{display:none}';
-  source = once(source, css, css + `
-@media (forced-colors:none) and (prefers-contrast:no-preference){
-  #button:has(#fjord-menu){
-    border-radius:10px;
-    background:linear-gradient(145deg,#76d8ff2b,#438bff12);
-    box-shadow:inset 0 0 0 1px #76d8ff61;
-    color:var(--color-toolbar-button-icon);
-  }
-  #button:has(#fjord-menu):hover{background-color:#67baff29}
-}`);
-  const native = 'this.browserProxy_.toolbarUIHandler.showContextMenu(ContextMenuType.kAppMenu,getContextMenuPosition(this),getClickSourceType(e),null)';
-  // Check again at activation. Never manufacture a Mojo id for an action
-  // which may be unloaded, unpinned, or absent in a private window.
-  source = once(source, 'handleMenuClick_(e){'+native+'}', `fjord_(){
-    return ${normal}&&this.state.fjordAction
-  }
-  handleMenuClick_(e){
-    const action=this.fjord_();
-    if(action&&!e.shiftKey&&e.isTrusted){
-      const live=this.getRootNode().host?.toolbarState_?.extensionsState?.find(item=>
-        item.isVisible&&item.id?.extensionId===action.extensionId);
-      if(live){
-        this.browserProxy_.toolbarUIHandler.executeExtensionAction(live.id);
-        return;
-      }
-    }
-    ${native}
-  }`);
-  source = once(source, '.ariaLabel="${this.state.accessibilityText}"\n    .ariaHasPopup="${"menu"}"',
-    '.ariaLabel="${this.fjord_()?"Menu Fjord · RustChrome":this.state.accessibilityText}"\n    .ariaHasPopup="${this.fjord_()?"dialog":"menu"}"');
-  return once(source, 'getTooltip_(){return this.adjustTooltipForHelpBubble(this.state.tooltip)}getHighlightClass_()',
-    'getTooltip_(){return this.fjord_()?"Menu Fjord · RustChrome (Alt + Maj + S)":this.adjustTooltipForHelpBubble(this.state.tooltip)}getHighlightClass_()');
+  return source;
 }
 
-function bindMenu(source) {
-  return once(source, '.state="${this.toolbarState_.appMenuControlState}"',
-    '.state="${{...this.toolbarState_.appMenuControlState,fjordAction:this.toolbarState_.extensionsState?.find(x=>x.isVisible&&x.id?.extensionId==="' + compass + '")?.id}}"');
+function removeMenu(source) {
+  // Remove the control from the template, including its hit target, keyboard
+  // stop and reserved width. Keep the toolbar's end inset even in RTL.
+  const margin = "avatar-button:not([label-mode='no-text']):not(.overflow-display-none)~app-menu-button[has-label]{margin-inline-start:0}";
+  source = once(source, margin, `:host{padding-inline-end:var(--toolbar-interior-margin-end,6px)}
+#fjord-alert{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 6px;
+  border-radius:8px;
+  background:var(--color-app-menu-highlight-default);
+  color:var(--color-app-menu-expanded-foreground-default);
+}
+#fjord-alert svg{flex:none}
+#fjord-alert span{max-width:16vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`);
+
+  // A real engine warning must remain visible even without the extension.
+  // Never turn it back into a clickable app menu. Alt+F is handled by Views.
+  const menu = `\${this.isAppMenuButtonEnabled_?html\`
+  <app-menu-button id="app-menu"
+      .state="\${this.toolbarState_.appMenuControlState}">
+  </app-menu-button>
+\`:""}`;
+  const status = `\${this.isAppMenuButtonEnabled_&&(
+    alert.iconType!==AppMenuIconType.kNone||alert.severity!==AppMenuSeverity.kNone||alert.labelText
+  )?html\`
+    <span id="fjord-alert" role="status" title="\${alert.tooltip} · Alt + F"
+        aria-label="\${alert.accessibilityText} · Alt + F">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"
+          stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="10" cy="10" r="8"/><path d="M10 5.5v5M10 14v.1"/>
+      </svg>
+      <span>\${alert.labelText||alert.accessibilityText}</span>
+    </span>
+  \`:nothing}`;
+  source = once(source, 'function getHtml(){return html`',
+    'function getHtml(){const alert=this.toolbarState_.appMenuControlState;return html`');
+  return once(source, menu, status);
 }
 
 module.exports = function applyToolbar(entries, verifyOnly) {
@@ -110,7 +109,7 @@ module.exports = function applyToolbar(entries, verifyOnly) {
     return;
   }
   assert.ok(builds.some(row=>hashes.every((hash,i)=>hash===row[i])),'Unknown Chromium toolbar');
-  for(const [index,patch] of [bindMenu,style].entries()){
+  for(const [index,patch] of [removeMenu,style].entries()){
     const source=gunzipSync(entries.get(keys[index])).toString('utf8');
     entries.set(keys[index],gzipSync(patch(source),{level:9}));
     // Let V8 compile the matching updated module, never reuse stale bytecode.
