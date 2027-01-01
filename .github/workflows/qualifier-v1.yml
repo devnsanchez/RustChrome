@@ -1,14 +1,14 @@
-name: Qualification Windows de RustChrome 1.0.6
+name: Qualification Windows de RustChrome 1.0.7
 
 on:
   workflow_dispatch:
     inputs:
       source_revision:
-        description: Révision complète de la 1.0.6 avant le commit de qualification
+        description: Révision complète de la 1.0.7 avant le commit de qualification
         required: true
         type: string
       verified_sha256:
-        description: SHA-256 du paquet 1.0.6 contrôlé avant les essais
+        description: SHA-256 du paquet 1.0.7 contrôlé avant les essais
         required: true
         type: string
 
@@ -32,14 +32,14 @@ jobs:
     env:
       MODE: ${{ matrix.mode }}
       EXPECTED: ${{ inputs.verified_sha256 }}
-      CANDIDATE: 'RustChrome-Setup-1.0.6-x64.exe'
+      CANDIDATE: 'RustChrome-Setup-1.0.7-x64.exe'
       REVISION: ${{ inputs.source_revision }}
     steps:
       - name: Vérifier les sources et le banc sans identifiants
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:EXPECTED -cnotmatch '^[a-f0-9]{64}\z' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or
-              $env:REVISION -cnotmatch '^[a-f0-9]{40}\z' -or $env:REVISION -cne 'bee1e64559d5d85072648b4c9bcb1a9cd101275a' -or
+              $env:REVISION -cnotmatch '^[a-f0-9]{40}\z' -or $env:REVISION -cne 'af1b64a864c39500ac80d9f5b27e18fed18be545' -or
               $env:GITHUB_SHA -cnotmatch '^[a-f0-9]{40}\z') { throw 'Banc ou paquet incorrect.' }
           git -c credential.helper= -c credential.interactive=false clone --no-tags --single-branch --branch main --depth 2 --no-checkout https://github.com/devnsanchez/RustChrome.git .
           if ($LASTEXITCODE) { throw 'Sources inaccessibles.' }
@@ -79,14 +79,14 @@ jobs:
             App = 'sillage'
             Mode = $env:MODE
             Package = Join-Path $env:RUNNER_TEMP $env:CANDIDATE
-            Version = '1.0.6'
+            Version = '1.0.7'
             Sha256 = $env:EXPECTED
           }
           if ($env:MODE -cin 'upgrade','legacy') {
-            $params.PreviousPackage = Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.5-x64.exe'
-            $params.PreviousVersion = '1.0.5'
-            $params.PreviousSha256 = 'ab387c1ed52750f9e445ace57bde61e066218eb42d3655db9b81eeaf06519a5a'
+            $params.PreviousPackage = Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.6-x64.exe'
+            $params.PreviousVersion = '1.0.6'
+            $params.PreviousSha256 = 'f6f17a61a6022cfefeef80a2e05ae2f93ac37245bceffc137f8144eac9ab1787'
             if (Test-Path -LiteralPath $params.PreviousPackage) { throw 'Destination occupée.' }
-            Invoke-WebRequest -Uri 'https://github.com/devnsanchez/RustChrome/releases/download/windows-4f6d3e92eee2ac64f0bb7680c1bd5c285834e58c/RustChrome-Setup-1.0.5-x64.exe' -OutFile $params.PreviousPackage -MaximumRetryCount 2
+            Invoke-WebRequest -Uri 'https://github.com/devnsanchez/RustChrome/releases/download/windows-bee1e64559d5d85072648b4c9bcb1a9cd101275a/RustChrome-Setup-1.0.6-x64.exe' -OutFile $params.PreviousPackage -MaximumRetryCount 2
           }
           & ./.github/qualifier-v1.ps1 @params
