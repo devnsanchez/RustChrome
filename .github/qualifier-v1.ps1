@@ -30,18 +30,18 @@ if (!$IsWindows -or ![Environment]::Is64BitProcess -or
 # Ne jamais laisser un chemin ou un condensat de workflow choisir à lui seul un EXE.
 $case = @{
     Name='RustChrome'; Binary='RustChrome.exe'; Data='Sillage'; Arp='Sillage'
-    Old='1.0.4'; Baseline='00b392643a62ab90e852a524a4ec5773bda418354a946cd8b154fd0cdaa199b5'
-    OldExe='06d228f60214ba363067217fca0dc396a968fbf62d71c85c48ae08fa02e75351'
+    Old='1.0.5'; Baseline='ab387c1ed52750f9e445ace57bde61e066218eb42d3655db9b81eeaf06519a5a'
+    OldExe='b51068c0f8f5759df52385e94784fae5c3dd5c8b11a0243dc97be2a8e542c59b'
     OldEngine='cc2aacad787915236ddf0ee409cd5579b33790008244d926597948d5d54d673b'
     OldFjord='e3349d6e32ba938a08396407384a00263cc7baf98b9a6657bf523163e11836e3'
-    OldToolbar='5e250ae7efcbd265efad846300b0e9709a83d060e549c25b24467ebf58638456'
-    OldFjordToolbar='8a0629f065c4a5b5af8f55b64b7fbec27eb9d9294cc251ad42d0196a71c05734'
-    OldTheme='3c264ff99b29d1d64b891009ecd336d8b860bda30d5cb06f519ee5de20137a21'
-    Setup='ab387c1ed52750f9e445ace57bde61e066218eb42d3655db9b81eeaf06519a5a'
-    Exe='b51068c0f8f5759df52385e94784fae5c3dd5c8b11a0243dc97be2a8e542c59b'
+    OldToolbar='71bacdb8e29f81f0006756c76965193211251a5af71ece51cc449cef1a4943ba'
+    OldFjordToolbar='2dca6151636a606c7678434be0ab150469ca01a63b7def4b7f2905190f25e9e1'
+    OldTheme='f3113d85d16208da0288f4230d7f792f74b0cdadbe1b73283b090136a7b53b28'
+    Setup='f6f17a61a6022cfefeef80a2e05ae2f93ac37245bceffc137f8144eac9ab1787'
+    Exe='aa61df7f87f621b17356fa6368275e23500562495a5d339d140944db3fee56ba'
     Toolbar='71bacdb8e29f81f0006756c76965193211251a5af71ece51cc449cef1a4943ba'
     FjordToolbar='2dca6151636a606c7678434be0ab150469ca01a63b7def4b7f2905190f25e9e1'
-    Theme='f3113d85d16208da0288f4230d7f792f74b0cdadbe1b73283b090136a7b53b28'
+    Theme='221a6f63c6909563bb952bf6ba849160497544d5dd90df18881af9dabd865254'
 }
 $upgrade = $Mode -cin 'upgrade','legacy'
 $msi = $case.ContainsKey('Upgrade')
@@ -49,13 +49,13 @@ foreach ($key in 'Setup','Exe','Toolbar','FjordToolbar','Theme','Baseline','OldE
                  'OldFjord','OldToolbar','OldFjordToolbar','OldTheme') {
     if ($case[$key] -cnotmatch '^[0-9a-f]{64}\z') { throw "Empreinte invalide pour $key." }
 }
-if ($Version -cne '1.0.5' -or $Sha256 -cne $case.Setup -or
+if ($Version -cne '1.0.6' -or $Sha256 -cne $case.Setup -or
     $env:REVISION -cnotmatch '^[0-9a-f]{40}\z' -or
-    $Package -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.5-x64.exe')) {
+    $Package -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.6-x64.exe')) {
     throw 'Version ou empreinte hors du périmètre validé.'
 }
 if ($upgrade) {
-    if ($PreviousPackage -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.4-x64.exe') -or
+    if ($PreviousPackage -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.5-x64.exe') -or
         $PreviousVersion -cne $case.Old -or $PreviousSha256 -cne $case.Baseline) {
         throw 'Référence publique antérieure incorrecte.'
     }
@@ -252,7 +252,7 @@ try {
         throw 'Dossier de programme ou de profil parallèle détecté.'
     }
     # Les deux moteurs sont obligatoires, y compris pour une installation neuve.
-    # Le chemin et la DLL Hibbiki de 1.0.4 restent inchangés pour les comptes
+    # Le chemin et la DLL Hibbiki de 1.0.5 restent inchangés pour les comptes
     # Chromium. Le second moteur doit bien embarquer une autre DLL.
     $launchers = @()
     foreach ($engine in $enginePath, $fjordPath) {
