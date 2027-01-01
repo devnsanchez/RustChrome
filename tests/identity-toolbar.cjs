@@ -1,5 +1,5 @@
 'use strict';
-// node tests/identity-toolbar.cjs .cache/rc105-extracted
+// node tests/identity-toolbar.cjs .cache/rc106-extracted
 // Only the two extracted engines, disposable offline profiles and DOM reads.
 // No launcher, desktop input, screen captures or native messaging.
 const assert = require('node:assert/strict');
@@ -70,12 +70,43 @@ function snapshot(id) {
   const style = getComputedStyle(app);
   return {
     menu:hasMenu(root), width:innerWidth, toolbar:app.offsetWidth,
+    aiMode:!!bar.$.pageActions.aiModePageAction() || bar.classList.contains('aim-last-page-action') ||
+      bar.locationBarState.locationBarFlags.forceAimButtonFocusRing,
     bar:bar?.offsetWidth, height:bar?.offsetHeight, radius:bar && getComputedStyle(bar).borderRadius,
     compass:action?.offsetWidth || 0,
     alert:!!root.querySelector('#fjord-alert'),
     colors:['active', 'inactive'].map(state =>
       style.getPropertyValue('--color-tab-background-' + state + '-frame-active').trim())
   };
+}
+
+// Playwright may itself disable AimEnabled. Read its feature list from the
+// disposable browser so the control is genuinely eligible, and retain every
+// unrelated switch when overriding the list for each launch.
+async function disabledFeatures(page) {
+  const session = await page.context().newCDPSession(page);
+  try {
+    const command = await session.send('Browser.getBrowserCommandLine');
+    return command.arguments.filter(arg => arg.startsWith('--disable-features='));
+  } finally {
+    await session.detach();
+  }
+}
+
+async function checkEligibility(page, expected) {
+  await page.goto('chrome://omnibox-internals/aim-eligibility');
+  // Wait for the browser's real eligibility response, not the initial all-false
+  // placeholder. Both cases must have Google selected and policy allowing it.
+  await page.waitForFunction(() => {
+    const state = document.querySelector('aim-eligibility-app')?.eligibilityState_;
+    return state?.isEligibleByDse && state.isEligibleByPolicy;
+  }, undefined, {timeout:8000});
+  const result = await page.evaluate(() => {
+    const state = document.querySelector('aim-eligibility-app').eligibilityState_;
+    return {eligible:state.isEligible, server:state.isServerEligibilityEnabled};
+  });
+  assert.deepEqual(result, {eligible:expected, server:false});
+  console.log('Offline Google AI Mode eligibility:', result.eligible);
 }
 
 // Supply a temporary view model only. No browser command, alert, or user
@@ -103,12 +134,24 @@ async function notification(read, id) {
   }
 }
 
-async function check(engine, mode, root, extension, theme) {
+async function check(engine, mode, root, extension, theme, defaults = []) {
   const profile = path.join(root, mode);
+  const control = mode === 'control';
+  const switches = defaults.flatMap(arg => arg.slice('--disable-features='.length).split(','))
+    .filter(name => name !== 'AimEnabled' && name !== 'AimServerEligibilityEnabled');
+  switches.push('AimServerEligibilityEnabled');
+  if (!control) switches.push('AimEnabled');
+  const disabled = '--disable-features=' + switches.join(',');
   const pinned = mode === 'pinned';
   const enabled = mode !== 'missing';
   const paths = enabled ? [extension, theme] : [theme];
   assert.ok(paths.every(item => !item.includes(',')));
+  const diagnostic = control || mode === 'unpinned';
+  if (diagnostic) {
+    // Enable chrome://omnibox-internals/ only inside these two fresh fixtures.
+    fs.mkdirSync(profile, {recursive:true});
+    fs.writeFileSync(path.join(profile, 'Local State'), JSON.stringify({internal_only_uis_enabled:true}));
+  }
   if (pinned) {
     const extensions = {pinned_extensions:[extensionId]};
     fs.mkdirSync(path.join(profile, 'Default'), {recursive:true});
@@ -117,15 +160,21 @@ async function check(engine, mode, root, extension, theme) {
   }
   const context = await chromium.launchPersistentContext(profile, {
     executablePath:engine, headless:true, chromiumSandbox:true, offline:true,
-    ignoreDefaultArgs:['--disable-extensions','--disable-default-apps',
+    ignoreDefaultArgs:[...defaults, '--disable-extensions','--disable-default-apps',
       '--disable-component-extensions-with-background-pages','--no-sandbox'],
-    args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND',
+    args:['--enable-automation','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND',
       '--lang=fr','--no-first-run','--disable-background-mode',
       '--disable-extensions-except=' + paths.join(','), '--load-extension=' + paths.join(','),
-      '--enable-features=InitialWebUI,WebUIToolbar']
+      '--enable-features=InitialWebUI,WebUIToolbar', ...(defaults.length ? [disabled] : [])]
   });
   try {
     const page = context.pages()[0];
+    const current = await disabledFeatures(page);
+    if (defaults.length) {
+      assert.deepEqual(current, [disabled]);
+      if (diagnostic) await checkEligibility(page, control);
+      if (control) return;
+    }
     if (enabled) {
       const origin = 'chrome-extension://' + extensionId + '/';
       await page.goto(origin + 'fixture.html');
@@ -148,6 +197,7 @@ async function check(engine, mode, root, extension, theme) {
     assert.ok(state, 'Toolbar did not initialize');
     console.log(path.relative(cache, engine), mode, state);
     assert.equal(state.menu, false);
+    assert.equal(state.aiMode, false);
     assert.deepEqual(state.colors, colors);
     assert.equal(state.radius, '11px');
     assert.ok(state.bar > state.width / 2 && state.height > 0);
@@ -162,6 +212,7 @@ async function check(engine, mode, root, extension, theme) {
     assert.equal(alert.interactive, false);
     assert.deepEqual(alert.listeners, []);
     assert.equal((await evaluate(expression)).alert, state.alert);
+    return current;
   } finally {
     await context.close();
   }
@@ -186,8 +237,10 @@ async function run() {
   fs.writeFileSync(path.join(extension, 'fixture.html'), '<!doctype html><title>Fixture</title>');
   for (const build of ['Chrome-bin', 'Fjord/Chrome-bin']) {
     const engine = staged(path.join(bundle, 'engine', build, 'RustChrome.exe'));
-    for (const mode of ['pinned', 'unpinned', 'missing']) {
-      await check(engine, mode, path.join(root, build), extension, theme);
+    const defaults = await check(engine, 'pinned', path.join(root, build), extension, theme);
+    assert.ok(defaults.length, 'Expected Playwright feature flags');
+    for (const mode of ['control', 'unpinned', 'missing']) {
+      await check(engine, mode, path.join(root, build), extension, theme, defaults);
     }
   }
 }

@@ -227,6 +227,17 @@ fn browser_command(base: &Path, root: &Path) -> Command {
     browser_command_with_toolbar(base, root, true)
 }
 
+// Chromium only honors one copy of each feature switch. Preserve the
+// performance preset's existing list, including its feature parameters.
+fn append_features(flags: &mut Vec<String>, prefix: &str, features: &str) {
+    if let Some(list) = flags.iter_mut().find(|f| f.starts_with(prefix)) {
+        list.push(',');
+        list.push_str(features);
+    } else {
+        flags.push(format!("{prefix}{features}"));
+    }
+}
+
 fn browser_command_with_toolbar(base: &Path, root: &Path, styled: bool) -> Command {
     #[cfg(not(feature = "fjord-preview"))]
     let executable = engine::select(root);
@@ -264,19 +275,16 @@ fn browser_command_with_toolbar(base: &Path, root: &Path, styled: bool) -> Comma
             "--class=RustChrome"
         });
     let mut flags = performance::flags(root);
+    // Both the address bar and its editing popup ask Chromium's AIM
+    // eligibility service. Leave the user's synced preference untouched.
+    #[cfg(not(feature = "fjord-preview"))]
+    append_features(&mut flags, "--disable-features=", "AimEnabled");
     if fjord_ui {
-        // Keep one --enable-features in both performance presets. The existing
-        // browser window, tab model, security indicators and sign-in stay native.
-        const CONTROLS: &str = "InitialWebUI,WebUIToolbar";
-        if let Some(features) = flags
-            .iter_mut()
-            .find(|f| f.starts_with("--enable-features="))
-        {
-            features.push(',');
-            features.push_str(CONTROLS);
-        } else {
-            flags.push(format!("--enable-features={CONTROLS}"));
-        }
+        append_features(
+            &mut flags,
+            "--enable-features=",
+            "InitialWebUI,WebUIToolbar",
+        );
     }
     launch.args(flags);
     launch
@@ -519,6 +527,37 @@ mod tests {
             fs::read_to_string(&settings).unwrap(),
             data.replace("[]", r#"["gdgfboeebmbhjbnalhbmfbnalfjmmojl"]"#)
         );
+    }
+
+    #[cfg(not(feature = "fjord-preview"))]
+    #[test]
+    fn ai_mode_stays_off_for_both_engines_and_performance_presets() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        for engine in [super::engine::FJORD, super::engine::COMPAT] {
+            if engine == super::engine::COMPAT {
+                let nav = root.join("Navigation");
+                std::fs::create_dir(&nav).unwrap();
+                std::fs::write(nav.join("Local State"), "{}").unwrap();
+            }
+            for preset in ["light", "standard"] {
+                std::fs::write(root.join("performance.txt"), preset).unwrap();
+                for styled in [true, false] {
+                    let cmd = super::browser_command_with_toolbar(root, root, styled);
+                    assert_eq!(cmd.get_program(), root.join(engine));
+                    let mut lists = cmd
+                        .get_args()
+                        .filter_map(|arg| arg.to_str()?.strip_prefix("--disable-features="));
+                    let features = lists.next().unwrap().split(',').collect::<Vec<_>>();
+                    assert!(lists.next().is_none());
+                    assert_eq!(features.last(), Some(&"AimEnabled"));
+                    assert_eq!(
+                        features.contains(&"PreloadTopChromeWebUI"),
+                        preset == "light"
+                    );
+                }
+            }
+        }
     }
 
     #[cfg(not(feature = "fjord-preview"))]
