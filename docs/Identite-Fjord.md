@@ -7,11 +7,15 @@
 | Menu Fjord | Accueil, boussole épinglée ou **Alt + Maj + S** | Même commande |
 | Menu système | **Alt + F** au clavier | Même commande |
 
-La version 1.0.5 retire le bouton à trois points sur les deux moteurs, même sans épinglage. Si la barre n’a pas changé, vérifiez la version dans **À propos et mises à jour**. Après la mise à jour, quittez complètement le navigateur, y compris depuis la zone de notification, puis ouvrez le raccourci RustChrome.
+Depuis la version 1.0.5, la barre Fjord n’affiche plus le bouton à trois points, même sans épinglage. La version 1.0.6 retire aussi le bouton **Mode IA** de Google de la barre d’adresse et des suggestions.
+
+Au lancement, RustChrome désactive la fonctionnalité Chromium `AimEnabled` pour les deux moteurs, y compris avec la barre classique de secours. Cette option désactive aussi les autres accès intégrés qui dépendent de cette fonctionnalité. Elle laisse intacts le moteur de recherche et les préférences synchronisées du profil.
+
+Si la barre n’a pas changé, vérifiez la version dans **À propos et mises à jour**. Après la mise à jour, quittez complètement le navigateur, y compris depuis la zone de notification, puis ouvrez le raccourci RustChrome.
 
 ## Utilisation
 
-Dans RustChrome 1.0.5, ouvrez **Menu Fjord** en haut de l’accueil. Sur les sites, **Alt + Maj + S** donne accès à la recherche, aux espaces, à la liste de lecture et aux outils de la page. Pour garder ce menu à portée de main, épinglez la boussole RustChrome dans **Extensions**. Tapez **fjord** puis **Espace** dans la barre d’adresse et choisissez **menu**, **espaces**, **lecture**, **personnaliser** ou **profil**.
+Dans RustChrome 1.0.6, ouvrez **Menu Fjord** en haut de l’accueil. Sur les sites, **Alt + Maj + S** donne accès à la recherche, aux espaces, à la liste de lecture et aux outils de la page. Pour garder ce menu à portée de main, épinglez la boussole RustChrome dans **Extensions**. Tapez **fjord** puis **Espace** dans la barre d’adresse et choisissez **menu**, **espaces**, **lecture**, **personnaliser** ou **profil**.
 
 **Mon profil** donne accès aux comptes et à la synchronisation. Les outils de page, les commandes de confidentialité et les réglages sont regroupés par rubrique. Une alerte du navigateur fait apparaître un indicateur sans rétablir le bouton. Pour la consulter, ouvrez le menu système avec **Alt + F**.
 
@@ -74,12 +78,12 @@ La dépendance technique [`fjord.7z`](https://github.com/devnsanchez/RustChrome/
 Sur les lots extraits de test, utiliser les commandes suivantes sans installation ni accès au profil de l’utilisateur.
 
 ~~~powershell
-node tests/identity-home.cjs .cache/rc105-extracted --compat
-node tests/identity-home.cjs .cache/rc105-extracted --fjord
-node tests/identity-toolbar.cjs .cache/rc105-extracted
-node tests/identity-upgrade.cjs .cache/rc104-extracted .cache/rc105-extracted
+node tests/identity-home.cjs .cache/rc106-extracted --compat
+node tests/identity-home.cjs .cache/rc106-extracted --fjord
+node tests/identity-toolbar.cjs .cache/rc106-extracted
+node tests/identity-upgrade.cjs .cache/rc105-extracted .cache/rc106-extracted
 # Facultatif avec FFmpeg disponible dans le PATH
-node tests/identity-media.cjs .cache/rc105-extracted
+node tests/identity-media.cjs .cache/rc106-extracted
 ~~~
 
-Le contrôle de la barre vérifie son contenu hors écran sur les deux moteurs, avec la boussole épinglée, puis détachée, puis sans l’extension. Il vérifie aussi l’indicateur avec une alerte simulée. Ces essais utilisent des données fictives sans permission de messagerie native. Le dernier test décode une vidéo H.264 et une piste AAC silencieuse en mémoire. Ils ne valident pas la durée de vie des sessions réelles, la synchronisation en ligne ou le rendu des contrôles natifs de Windows.
+Le contrôle de la barre vérifie son contenu hors écran sur les deux moteurs, avec la boussole épinglée, puis détachée, puis sans l’extension. Le diagnostic hors ligne compare deux profils de test utilisant Google. Le mode IA est disponible sur le profil témoin et indisponible lorsque le test applique le paramètre de RustChrome. Un test Rust distinct contrôle les arguments du lanceur. Le test vérifie aussi l’absence du bouton et la présence de l’indicateur en cas d’alerte simulée. Ces essais utilisent des données fictives sans permission de messagerie native. Le dernier test décode une vidéo H.264 et une piste AAC silencieuse en mémoire. Ils ne valident pas la durée de vie des sessions réelles, la synchronisation en ligne ou le rendu des contrôles natifs de Windows.

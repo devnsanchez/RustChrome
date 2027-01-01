@@ -12,9 +12,9 @@ RustChrome est un **navigateur basé sur Chromium pour Windows 10 et 11 x64**. E
 
 *Nouvel onglet de démonstration avec le fond Fjord. **Mes espaces** se trouve en haut à gauche. **Personnaliser**, en bas à droite, permet de modifier le fond, les raccourcis et le moteur de recherche.*
 
-> **[Version stable 1.0.5 pour Windows x64](https://github.com/devnsanchez/RustChrome/releases/tag/windows-4f6d3e92eee2ac64f0bb7680c1bd5c285834e58c)** · Installateur non signé. Vérifiez le SHA-256 indiqué sur la page de téléchargement. En cas d’alerte, arrêtez l’installation et gardez les protections Windows actives. Pour passer par RustApps, utilisez une version de l’assistant qui reconnaît ce fichier.
+> **[Version stable 1.0.6 pour Windows x64](https://github.com/devnsanchez/RustChrome/releases/tag/windows-bee1e64559d5d85072648b4c9bcb1a9cd101275a)** · Installateur non signé. Vérifiez le SHA-256 indiqué sur la page de téléchargement. En cas d’alerte, arrêtez l’installation et gardez les protections Windows actives. Pour passer par RustApps, utilisez une version de l’assistant qui reconnaît ce fichier.
 >
-> Les [essais sur Windows Server 2025 x64](https://github.com/devnsanchez/RustChrome/actions/runs/53140289935) ont validé l’installation neuve et les deux chemins de mise à niveau depuis la 1.0.4. Les 24 fichiers témoins de deux profils fictifs ont été conservés à chaque mise à niveau. La durée des connexions réelles dépend des sites. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
+> Les [essais sur Windows Server 2025 x64](https://github.com/devnsanchez/RustChrome/actions/runs/53143625013) ont validé l’installation neuve et les deux chemins de mise à niveau depuis la 1.0.5. Les 24 fichiers témoins de deux profils fictifs ont été conservés à chaque mise à niveau. La durée des connexions réelles dépend des sites. [Sécurité](SECURITY.md) · [Données personnelles](PRIVACY.md)
 
 ## Interface Fjord
 
@@ -34,7 +34,11 @@ Ouvrez **Menu Fjord** sur l’accueil pour accéder à **Mon profil**, aux favor
 
 Pour garder le texte d’un article sur ce PC, ouvrez la page et utilisez **Alt + Maj + S → Mode lecture → Conserver hors ligne**.
 
-## Nouveautés de la version 1.0.5
+## Nouveautés de la version 1.0.6
+
+Le bouton **Mode IA** de Google a disparu de la barre d’adresse et du panneau de suggestions sur les deux moteurs. RustChrome désactive les raccourcis intégrés vers ce mode et conserve votre moteur de recherche. Vous pouvez toujours utiliser Google sur le Web.
+
+## Version 1.0.5
 
 Le bouton à trois points disparaît de la barre d’adresse, même lorsque la boussole est détachée. Le champ d’adresse récupère la place libre. Si le navigateur signale une alerte, un indicateur apparaît. **Alt + F** ouvre les commandes système.
 
@@ -83,7 +87,7 @@ Ces essais du 27 décembre 2026 portent sur des pages locales. Le tableau donne 
 
 ## Installation et mises à jour
 
-Sauvegardez vos profils avant la mise à niveau. Quittez le navigateur, y compris depuis la zone de notification, puis ouvrez `RustChrome-Setup-1.0.5-x64.exe`. Les deux moteurs et l’extension sont inclus. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
+Sauvegardez vos profils avant la mise à niveau. Quittez le navigateur, y compris depuis la zone de notification, puis ouvrez `RustChrome-Setup-1.0.6-x64.exe`. Les deux moteurs et l’extension sont inclus. [Versions publiées](https://github.com/devnsanchez/RustChrome/releases)
 
 **Processus Windows**. Le lanceur, l’hôte de l’extension et les processus de navigation portent le nom `RustChrome.exe`. Le compteur de mémoire identifie le moteur par son chemin complet pour éviter de compter le lanceur.
 
