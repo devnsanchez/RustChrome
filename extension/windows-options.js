@@ -5,6 +5,27 @@ export async function windowsOptions(){
  const box=el('section'),status=note('Lecture des réglages Windows…');
  status.setAttribute('role','status');
  box.append(status);page.append(box);
+ // These two choices belong to this profile, even without the Windows host.
+ if(chrome.storage?.local){
+   const prefs=await chrome.storage.local.get(['fjordAnimation','fjordSound']);
+   function toggle(label,key){
+     const input=checkbox(prefs[key]!==false,async enabled=>{
+       input.disabled=true;
+       try{
+         await chrome.storage.local.set({[key]:enabled});
+         prefs[key]=enabled;
+       }catch{input.checked=prefs[key]!==false;status.textContent='Réglage non enregistré.'}
+       finally{input.disabled=false;sound.disabled=!intro.checked}
+     });
+     input.ariaLabel=label;
+     return input;
+   }
+   const intro=toggle('Animation 3D au lancement','fjordAnimation');
+   const sound=toggle('Son de la boussole','fjordSound');
+   sound.disabled=!intro.checked;
+   page.append(row(intro.ariaLabel,intro,'Une fois par démarrage. Respecte la réduction des animations de Windows.'),
+     row(sound.ariaLabel,sound,'Accompagne l’animation de ce profil.'));
+ }
  let state;
  try{state=await native('windowsOptions')}
  catch(e){status.textContent=e.message;return}

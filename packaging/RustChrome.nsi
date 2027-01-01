@@ -98,6 +98,17 @@ Section "Navigateur RustChrome" Browser
   SetOverwrite on
   !include ".cache\install-files.nsh"
   SetOutPath "$INSTDIR"
+  ; Same two installation-file capabilities as Chromium's
+  ; chrome/installer/setup/configure_app_container_sandbox.cc. Only the
+  ; engine binaries and resources need read/execute access. Never grant
+  ; access to the profile, or turn off the sandbox to work around an ACL.
+  nsExec::ExecToStack '"$SYSDIR\icacls.exe" "$INSTDIR\engine" /grant "*S-1-15-3-1024-3424233489-972189580-2057154623-747635277-1604371224-316187997-3786583170-1043257646:(OI)(CI)(RX)" "*S-1-15-3-1024-2302894289-466761758-1166120688-1039016420-2430351297-4240214049-4028510897-3317428798:(OI)(CI)(RX)" /L /Q'
+  Pop $0
+  Pop $1
+  ${If} $0 != 0
+    SetErrorLevel 5
+    Abort "Impossible de préparer le bac à sable du moteur. Vérifiez les droits du dossier de RustChrome."
+  ${EndIf}
   ; Both original and renamed install folders may contain the older icon.
   ${If} ${FileExists} "$INSTDIR\extension\RustChrome.ico"
     Delete "$INSTDIR\extension\sillage.ico"

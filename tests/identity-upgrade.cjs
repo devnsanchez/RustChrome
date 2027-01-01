@@ -1,6 +1,6 @@
 'use strict';
-// node tests/identity-upgrade.cjs .cache/rc102-extracted .cache/rc103-extracted
-// The earlier 1.0.1 -> 1.0.2 and 1.0.1 -> Fjord preview pairs are also supported.
+// node tests/identity-upgrade.cjs .cache/rc103-extracted .cache/rc104-extracted
+// Also supports 1.0.2 -> 1.0.3, 1.0.1 -> 1.0.2 and 1.0.1 -> Fjord preview.
 // --hibbiki-only is an explicit local check of a compatibility-only candidate.
 // The Windows installer qualification always requires both engines.
 // Only staged engines and a fresh, synthetic profile. No launcher, native
@@ -15,14 +15,19 @@ const cache = path.join(repo, '.cache');
 const origin = 'https://profile.invalid/';
 const extensionId = 'gdgfboeebmbhjbnalhbmfbnalfjmmojl';
 const baselineDll = 'cc2aacad787915236ddf0ee409cd5579b33790008244d926597948d5d54d673b';
+const fjordDll = 'e3349d6e32ba938a08396407384a00263cc7baf98b9a6657bf523163e11836e3';
+const upgrades = new Map([['1.0.1','1.0.2'], ['1.0.2','1.0.3'], ['1.0.3','1.0.4']]);
 
-async function stagedEngine(bin, hibbiki) {
+async function stagedEngine(bin, expectedDll) {
   const engine = path.join(bin, 'RustChrome.exe');
   const dll = path.join(bin, '159.0.8154.113', 'chrome.dll');
-  for (const file of [engine, dll]) assert.equal(fs.realpathSync.native(file), file);
+  const resources = path.join(path.dirname(dll), 'resources.pak');
+  for (const file of [engine, dll, resources]) assert.equal(fs.realpathSync.native(file), file);
   const hash = createHash('sha256');
   for await (const chunk of fs.createReadStream(dll)) hash.update(chunk);
-  assert.equal(hash.digest('hex') === baselineDll, hibbiki, 'Unexpected engine in ' + bin);
+  const digest = hash.digest('hex');
+  if (expectedDll) assert.equal(digest, expectedDll, 'Unexpected engine in ' + bin);
+  else assert.notEqual(digest, baselineDll, 'Preview must use the separate Fjord engine');
   return engine;
 }
 
@@ -37,25 +42,25 @@ async function stagedBundle(directory, fromVersion = null, single = false) {
   assert.equal(fs.realpathSync.native(extension), extension);
   const manifest = JSON.parse(fs.readFileSync(path.join(extension, 'manifest.json')));
   const version = manifest.version_name;
-  if (baseline) assert.ok(['1.0.1','1.0.2'].includes(version), 'Unexpected public version');
+  if (baseline) assert.ok(upgrades.has(version), 'Unexpected public version');
   else if (preview) {
     assert.equal(fromVersion, '1.0.1');
     assert.equal(version, '1.0.1');
-  } else assert.equal(version, fromVersion === '1.0.2' ? '1.0.3' : '1.0.2');
+  } else assert.equal(version, upgrades.get(fromVersion), 'Unsupported version pair');
   assert.equal(manifest.version, version + '.0');
   assert.equal(manifest.background.service_worker, 'worker-' + manifest.version + '.js');
   const worker = fs.readFileSync(path.join(extension, 'worker.js'), 'utf8');
   const host = preview ? 'fr.rustchrome.fjord' : 'fr.sillage.browser';
   assert.ok(worker.includes("const nativeHost='" + host + "'"));
-  const main = await stagedEngine(path.join(bundle,'engine/Chrome-bin'), !preview);
+  const main = await stagedEngine(path.join(bundle,'engine/Chrome-bin'), preview ? null : baselineDll);
   const engines = preview ? {fjord:main} : {hibbiki:main};
   if (single) {
     assert.ok(!preview && !fs.existsSync(path.join(bundle,'engine/Fjord')),
       'Use --hibbiki-only for a single-engine stable candidate only');
   } else if (version !== '1.0.1') {
-    engines.fjord = await stagedEngine(path.join(bundle,'engine/Fjord/Chrome-bin'), false);
+    engines.fjord = await stagedEngine(path.join(bundle,'engine/Fjord/Chrome-bin'), fjordDll);
   }
-  const theme = version === '1.0.3' ? path.join(bundle, 'fjord-theme') : null;
+  const theme = ['1.0.3','1.0.4'].includes(version) ? path.join(bundle, 'fjord-theme') : null;
   if (theme) {
     const file = path.join(theme, 'manifest.json');
     assert.equal(fs.realpathSync.native(file), file);
@@ -65,13 +70,14 @@ async function stagedBundle(directory, fromVersion = null, single = false) {
   return {engines, extension, manifest, preview, theme};
 }
 
-function extensionArgs(extension, theme, engine) {
-  const compatibility = engine === 'hibbiki' && theme !== null;
-  const paths = compatibility ? [extension, theme] : [extension];
+function extensionArgs(extension, theme, engine, version) {
+  // 1.0.3 styled only Hibbiki. From 1.0.4 both engines load the same UI.
+  const toolbar = version === '1.0.4' || (version === '1.0.3' && engine === 'hibbiki');
+  const paths = toolbar ? [extension, theme] : [extension];
   assert.ok(paths.every(item => !item.includes(',')), 'Ambiguous extension path');
   const list = paths.join(',');
   return ['--disable-extensions-except='+list, '--load-extension='+list,
-    ...(compatibility ? ['--enable-features=InitialWebUI,WebUIToolbar'] : [])];
+    ...(toolbar ? ['--enable-features=InitialWebUI,WebUIToolbar'] : [])];
 }
 
 async function newTab(page, version) {
@@ -114,7 +120,7 @@ async function phase(root, build, state, stage, engine) {
     ignoreDefaultArgs:['--disable-extensions','--disable-default-apps',
       '--disable-component-extensions-with-background-pages','--no-sandbox'],
     args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND',
-      '--lang=fr', ...extensionArgs(extension, theme, engine),
+      '--lang=fr', ...extensionArgs(extension, theme, engine, manifest.version_name),
       '--no-first-run','--disable-background-mode',
       ...(state.restore ? ['--restore-last-session'] : [])]
   });

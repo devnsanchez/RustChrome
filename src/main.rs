@@ -176,14 +176,31 @@ fn spawn_browser(root: &Path, arg: Option<&str>, restore: bool) -> io::Result<st
     if !classic {
         append_target(&mut launch, arg, restore)?;
         #[cfg(not(feature = "fjord-preview"))]
-        if tray::regular(arg)
-            && launch.get_program() == base.join(engine::COMPAT)
-            && base.join("fjord-theme/manifest.json").is_file()
-        {
+        if arg.is_none() && !restore {
+            append_home(&mut launch, &base, root);
+        }
+        #[cfg(not(feature = "fjord-preview"))]
+        if tray::regular(arg) && base.join("fjord-theme/manifest.json").is_file() {
             prepare_compass(&base, root);
         }
     }
     launch.spawn()
+}
+
+// Chromium can paint its own start page before it registers an unpacked
+// new-tab provider. A cold start uses a local, offline waiting page instead.
+// The extension replaces only that tab once it can serve chrome://newtab/.
+#[cfg(not(feature = "fjord-preview"))]
+fn append_home(launch: &mut Command, base: &Path, root: &Path) {
+    let start = base.join("extension/fjord-start.html");
+    if matches!(root.join("Navigation/lockfile").symlink_metadata(),
+        Err(e) if e.kind() == io::ErrorKind::NotFound)
+        && start.is_file()
+        && let Ok(mut url) = Url::from_file_path(start)
+    {
+        url.set_fragment(Some("fjord-start"));
+        launch.arg(url.as_str());
+    }
 }
 
 // Never prepare pins during a handoff to an existing session. An exclusive
@@ -216,9 +233,9 @@ fn browser_command_with_toolbar(base: &Path, root: &Path, styled: bool) -> Comma
     #[cfg(feature = "fjord-preview")]
     let executable = engine::COMPAT; // The standalone preview contains one engine.
     let mut launch = Command::new(base.join(executable));
-    let compat_ui = styled && !cfg!(feature = "fjord-preview") && executable == engine::COMPAT;
+    let fjord_ui = styled && !cfg!(feature = "fjord-preview");
     let mut extensions = base.join("extension").display().to_string();
-    if compat_ui && !extensions.contains(',') {
+    if fjord_ui && !extensions.contains(',') {
         extensions.push(',');
         extensions.push_str(&base.join("fjord-theme").display().to_string());
     }
@@ -247,7 +264,7 @@ fn browser_command_with_toolbar(base: &Path, root: &Path, styled: bool) -> Comma
             "--class=RustChrome"
         });
     let mut flags = performance::flags(root);
-    if compat_ui {
+    if fjord_ui {
         // Keep one --enable-features in both performance presets. The existing
         // browser window, tab model, security indicators and sign-in stay native.
         const CONTROLS: &str = "InitialWebUI,WebUIToolbar";
@@ -384,7 +401,15 @@ mod tests {
         assert_eq!(args[0], format!("--user-data-dir={}", profile.display()));
         assert_eq!(
             args[1],
-            format!("--load-extension={}", base.join("extension").display())
+            if cfg!(feature = "fjord-preview") {
+                format!("--load-extension={}", base.join("extension").display())
+            } else {
+                format!(
+                    "--load-extension={},{}",
+                    base.join("extension").display(),
+                    base.join("fjord-theme").display()
+                )
+            }
         );
         assert!(args.contains(&"--no-default-browser-check".into()));
         assert!(args.iter().any(|arg| *arg == format!("--class={class}")));
@@ -539,6 +564,27 @@ mod tests {
             super::append_target(&mut command, arg, restore).unwrap();
             assert!(command.get_args().eq(expected));
         }
+    }
+
+    #[cfg(not(feature = "fjord-preview"))]
+    #[test]
+    fn local_home_is_only_added_for_a_cold_start_with_the_bundled_page() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let base = root.join("Rust Chrome");
+        std::fs::create_dir_all(base.join("extension")).unwrap();
+        std::fs::create_dir(root.join("Navigation")).unwrap();
+        let mut launch = std::process::Command::new("fixture");
+        super::append_home(&mut launch, &base, root);
+        assert_eq!(launch.get_args().len(), 0);
+        std::fs::write(base.join("extension/fjord-start.html"), "fixture").unwrap();
+        super::append_home(&mut launch, &base, root);
+        let target = launch.get_args().next().unwrap().to_string_lossy();
+        assert!(target.starts_with("file:///"));
+        assert!(target.ends_with("Rust%20Chrome/extension/fjord-start.html#fjord-start"));
+        std::fs::write(root.join("Navigation/lockfile"), "active").unwrap();
+        super::append_home(&mut launch, &base, root);
+        assert_eq!(launch.get_args().len(), 1);
     }
 
     #[test]

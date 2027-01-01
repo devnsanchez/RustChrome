@@ -1,28 +1,76 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Menu Fjord · RustChrome</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu Fjord · RustChrome</title>
 <link rel="icon" href="compass-16.png" sizes="16x16"><link rel="icon" href="compass-32.png" sizes="32x32">
-<link rel="stylesheet" href="tools.css"></head>
-<body class="popup">
-<header>
-  <img src="mark.svg" width="27" height="27" alt=""><b>RustChrome</b>
-  <button type="button" id="menu" data-icon="arrow-up-right">Tous les outils</button>
-</header>
+<link rel="stylesheet" href="tools.css"><link rel="stylesheet" href="fjord-popup.css"></head>
+<body class="fjord">
 <main id="actions">
-  <form id="navigate" role="search" autocomplete="off">
-    <label for="query" data-icon="search" aria-label="Recherche"></label>
-    <input id="query" type="text" placeholder="Rechercher ou saisir une adresse"
-           aria-label="Rechercher ou saisir une adresse" aria-describedby="provider"
-           autocomplete="off" spellcheck="false" autocapitalize="off" required>
-    <button id="go" type="submit" data-icon="arrow-right" title="Ouvrir dans un nouvel onglet" disabled></button>
-  </form>
-  <nav id="shortcuts" aria-label="Accueil"></nav>
-  <nav id="browser" aria-label="Navigation"></nav>
-  <section id="page-actions" aria-labelledby="page-title">
-    <div class="page-heading"><h2 id="page-title">Outils de la page</h2><bdi id="site" dir="ltr"></bdi></div>
-    <div id="tools"></div>
+  <section id="start" aria-label="Menu Fjord de RustChrome">
+    <button type="button" id="profile" title="Mon profil et synchronisation">
+      <svg class="fjord-scene" viewBox="0 0 274 76" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#113052"/><stop offset=".61" stop-color="#4086a3"/><stop offset="1" stop-color="#153353"/>
+          </linearGradient>
+          <linearGradient id="water" x2="0" y2="1">
+            <stop stop-color="#75dbec"/><stop offset="1" stop-color="#174064"/>
+          </linearGradient>
+          <radialGradient id="halo">
+            <stop stop-color="#affeef" stop-opacity=".85"/><stop offset="1" stop-color="#8fdfef" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path fill="url(#sky)" d="M0 0h274v76H0z"/>
+        <circle cx="175" cy="27" r="48" fill="url(#halo)"/>
+        <circle cx="175" cy="27" r="11" fill="#dbffff"/>
+        <path stroke="#bceffd" stroke-linecap="round" d="M108 12h.2M151 7h.2M211 11h.2M192 18h.2M127 16h.2M240 7h.2"/>
+        <path fill="#4383a0" d="M0 42l84-19 33 11 19-9 22 12 14-6 15 6 21-12 16 6 50-16v42H0z"/>
+        <path fill="#23547c" d="M0 20l64 13 40-20 23 19 13 1 30 18H0zm174 31 16-11 13-4 23-19 19 7 29-8v39z"/>
+        <path fill="#92d7ed" d="M91 20l13-7 23 19-17-10 2 4-9-9-8 6zm115 14 20-17 19 7-14-2-5-2-7 8 1-4z"/>
+        <path fill="url(#water)" d="M0 50h274v26H0z"/>
+        <path stroke="#b2f6ff" stroke-width=".8" d="M158 51h31m-23 2h13m2 0h3m-12 2h5m-14 3h16m-6 3h9m-15 4h7m-13 6h12m4 0h3"/>
+        <path fill="#163a5a" d="M0 14l70 17 14-5 47 17 9 10 18 2-38 4H0zm198 43 23-15 22-4 31-20v40z"/>
+        <path fill="#0d273f" d="M0 20l58 9 53 24 11 9 29 5-64 9H0zm274-2-28 25-13 4-6 7-19 5 31 5-56 12h91z"/>
+      </svg>
+      <span class="avatar" aria-hidden="true"><img src="mark.svg" width="29" height="29" alt="" id="compass"><span id="initial" hidden></span></span>
+      <span class="identity"><b>Mon profil</b><small id="profile-detail">RustChrome</small></span>
+      <span class="profile-arrow" data-icon="arrow-up-right" aria-hidden="true"></span>
+    </button>
+    <nav id="quick" aria-label="Bibliothèque"></nav>
+    <form id="navigate" role="search" autocomplete="off">
+      <label for="query" data-icon="search" aria-label="Recherche"></label>
+      <input id="query" type="text" placeholder="Rechercher ou saisir une adresse"
+             aria-label="Rechercher ou saisir une adresse" aria-describedby="provider"
+             autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="4000" required>
+      <button id="go" type="submit" data-icon="arrow-right" title="Ouvrir dans un nouvel onglet" disabled></button>
+    </form>
+    <nav id="shortcuts" aria-label="Accueil"></nav>
+    <nav aria-label="Navigation" class="rows">
+      <div id="browser"></div>
+      <div id="windows"></div>
+    </nav>
+    <nav id="groups" aria-label="Outils et réglages" class="rows"></nav>
     <div id="zoom" role="group" aria-label="Zoom et son" hidden><span>Zoom</span></div>
+    <footer>
+      <button type="button" id="menu" data-icon="arrow-up-right">Tous les outils</button>
+      <span id="provider"></span><kbd>Alt + Maj + S</kbd>
+    </footer>
   </section>
-  <footer><span id="provider"></span><kbd>Alt + Maj + S</kbd></footer>
+  <section id="page-actions" class="subview" aria-labelledby="page-title" hidden>
+    <div class="bar-title"><button type="button" id="page-back" data-icon="arrow-left" title="Retour au menu"></button>
+      <h2 id="page-title">Outils de la page</h2></div>
+    <bdi id="site" dir="ltr"></bdi>
+    <div id="tools"></div>
+  </section>
+  <section id="privacy" class="subview" aria-labelledby="privacy-title" hidden>
+    <div class="bar-title"><button type="button" id="privacy-back" data-icon="arrow-left" title="Retour au menu"></button>
+      <h2 id="privacy-title">Profil et confidentialité</h2></div>
+    <div id="privacy-items"></div>
+  </section>
+  <section id="settings" class="subview" aria-labelledby="settings-title" hidden>
+    <div class="bar-title"><button type="button" id="settings-back" data-icon="arrow-left" title="Retour au menu"></button>
+      <h2 id="settings-title">Réglages</h2></div>
+    <div id="settings-items"></div>
+  </section>
 </main>
 <section id="vault" hidden><button id="leave" data-icon="arrow-left">Retour</button><h3 id="recipient"></h3><div id="options"></div><p id="consent"></p></section>
 <section id="share" hidden><button id="back" data-icon="arrow-left">Retour</button><canvas id="qr"></canvas><p id="address"></p><a id="download" download="RustChrome-QR.png">Télécharger le code QR</a></section>

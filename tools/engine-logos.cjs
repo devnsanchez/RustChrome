@@ -206,7 +206,7 @@ if (require.main === module) {
   const verifyOnly = process.argv[3] === '--verify';
   const pin = process.argv[3] === '--fjord' ? require('../engine-fjord.json') : null;
   if (!verifyOnly) assertStaging(bundle);
-  const compat = process.argv.includes('--compat');
+  const compat = Boolean(pin) || process.argv.includes('--compat');
   apply(bundle, verifyOnly, null, pin, compat);
   if (!verifyOnly) apply(bundle, true, null, null, compat);
 }

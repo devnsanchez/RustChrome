@@ -17,8 +17,9 @@ export const spaces=async()=> (await import('./spaces.js')).spaces();
 export const library=async()=> (await import('./library.js')).library();
 export const about=async()=> (await import('./about.js')).about();
 export const resources=async()=> (await import('./performance.js')).resources();
-const windowsOptions=async()=> (await import('./windows-options.js')).windowsOptions();
-const adBlock=async()=> (await import('./ads/panel.js')).adBlockPanel();
+export const vault=async()=> (await import('./vault.js')).vault();
+export const windowsOptions=async()=> (await import('./windows-options.js')).windowsOptions();
+export const adBlock=async()=> (await import('./ads/panel.js')).adBlockPanel();
 
 export const google=async()=> (await import('./google.js')).googleProfile(false);
 export const migrate=async()=> (await import('./migrate.js')).migrate();
@@ -69,7 +70,7 @@ export function menu(settings){
  link('Extensions','puzzle','extensions/'),link('Importer des favoris et paramètres','library','settings/importData'),
  heading('Profil et confidentialité'),
  btn('Mon profil et synchronisation','cloud',profiles,'wide'),
- btn('Coffre RustChrome','key-round',async()=>{const {vault}=await import('./vault.js');await vault()},'wide'),
+ btn('Coffre RustChrome','key-round',vault,'wide'),
  btn('Bloqueur de publicités','shield-check',adBlock,'wide'),
  link('Mots de passe','key-round','password-manager/passwords'),
  link('Confidentialité et sécurité','lock','settings/privacy'),link('Effacer les données de navigation','trash-2','settings/clearBrowserData'),

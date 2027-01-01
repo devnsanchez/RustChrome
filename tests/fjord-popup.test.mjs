@@ -8,7 +8,7 @@ const manifest=JSON.parse(await load('manifest.json'));
 
 // Inspect the actual module's initial state. No browser, input events, network,
 // page captures or disk-based profile. Actions are never triggered.
-async function menu(t,{tab,preferences,unavailable=false}){
+async function menu(t,{tab,preferences,preferredAccount,googleEmail,unavailable=false}){
   const node=tag=>({
     tag,dataset:{},children:[],
     setAttribute(name,value){this[name]=value},
@@ -27,8 +27,8 @@ async function menu(t,{tab,preferences,unavailable=false}){
     storage:{local:{async get(key){
       reads.push(key);
       if(unavailable)throw Error('Storage unavailable');
-      return {preferences};
-    }}},
+      return {preferences,preferredAccount};
+    }},session:{async get(key){reads.push(key);return {googleEmail}}}},
     tabs:{async query(){return [tab]},async getZoom(){reads.push('zoom');return 1.25}},
     readingList:{async query(){
       reads.push('reading');
@@ -54,13 +54,51 @@ test('Fjord garde la boussole, le raccourci et les destinations sur une page int
   assert.equal(get('go').disabled,false);
   assert.equal(typeof get('navigate').onsubmit,'function');
   assert.equal(typeof get('menu').onclick,'function');
+  assert.equal(typeof get('profile').onclick,'function');
+  assert.equal(get('initial').hidden,true);
+  assert.equal(get('compass').hidden,false);
+  assert.deepEqual(titles('quick'),['Favoris','Liste de lecture','Historique','Téléchargements','Extensions']);
   assert.deepEqual(titles('shortcuts'),['Mes espaces','Liste de lecture','Personnaliser l’accueil']);
-  assert.deepEqual(titles('browser'),['Nouvel onglet','Mon profil']);
+  assert.deepEqual(titles('browser'),['Nouvel onglet','Nouvelle fenêtre']);
+  assert.deepEqual(titles('windows'),['Fenêtre privée','Fenêtre invité']);
+  assert.deepEqual(titles('groups'),['Outils de la page','Profil et confidentialité','Réglages']);
+  assert.deepEqual(get('groups').children.map(b=>b['aria-controls']),['page-actions','privacy','settings']);
+  for(const id of ['page-actions','privacy','settings','share','vault'])assert.ok(get(id).hidden,id);
+  for(const id of ['page-back','privacy-back','settings-back'])assert.equal(typeof get(id).onclick,'function');
+  assert.equal(get('browser').children[0].dataset.key,'Ctrl + T');
+  assert.equal(get('windows').children[0].dataset.key,'Ctrl + Maj + N');
   assert.deepEqual(titles('tools'),[]);
   assert.equal(get('zoom').hidden,true);
-  assert.deepEqual(reads,['preferences']);
+  assert.deepEqual(reads,['preferences','preferredAccount']);
   const {glyphs}=await import('../extension/glyphs.js');
   for(const [,name]of html.matchAll(/data-icon="([^"]+)"/g))assert.ok(glyphs[name],name);
+});
+
+test('Le menu reprend les rubriques de l’accueil sans nécessiter le service natif',async t=>{
+  const {titles}=await menu(t,{tab:undefined,unavailable:true});
+  assert.deepEqual(titles('privacy-items'),['Mon profil et synchronisation','Coffre RustChrome',
+    'Bloqueur de publicités','Mots de passe','Confidentialité et sécurité','Droits des sites',
+    'Effacer les données de navigation']);
+  assert.deepEqual(titles('settings-items'),['Tous les paramètres','Démarrage et fermeture','Au démarrage',
+    'Mémoire et performances','Importer des favoris et paramètres','Raccourcis des extensions',
+    'Langues','Accessibilité','À propos et mises à jour']);
+});
+
+test('Seule l’initiale du compte de session actif est affichée',async t=>{
+  const {get,reads}=await menu(t,{tab:{url:'chrome://newtab/'},preferredAccount:'google',googleEmail:'exemple@profile.invalid'});
+  assert.equal(get('initial').textContent,'E');
+  assert.equal(get('initial').hidden,false);
+  assert.equal(get('compass').hidden,true);
+  assert.equal(get('profile-detail').textContent,'Compte Google');
+  assert.deepEqual(reads,['preferences','preferredAccount','googleEmail']);
+});
+
+test('Le menu privé ne consulte aucun compte',async t=>{
+  const {get,reads,titles}=await menu(t,{tab:{url:'https://test.invalid/',incognito:true},
+    preferredAccount:'google',googleEmail:'exemple@profile.invalid'});
+  assert.deepEqual(reads,['preferences']);
+  assert.equal(get('initial').hidden,true);
+  assert.deepEqual(titles('tools'),[]);
 });
 
 test('Une page web expose les huit outils, le son et le zoom sans afficher son chemin',async t=>{

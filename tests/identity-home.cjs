@@ -100,9 +100,25 @@ async function check(){
       ]),['undefined',true]);
       await page.goto('chrome-extension://'+extId+'/popup.html');
       await page.locator('#navigate button:enabled').waitFor({state:'attached'});
+      assert.equal(await page.locator('#profile #compass').isVisible(),true);
+      assert.equal(await page.locator('#profile #initial').isHidden(),true);
+      assert.deepEqual(await page.locator('#quick button').evaluateAll(buttons=>buttons.map(b=>b.title)),
+        ['Favoris','Liste de lecture','Historique','Téléchargements','Extensions']);
       assert.equal(await page.locator('#shortcuts button').count(),3);
       assert.equal(await page.locator('#browser button').count(),2);
-      assert.equal(await page.evaluate(()=>document.body.scrollWidth>document.body.clientWidth),false);
+      assert.equal(await page.locator('#windows button').count(),2);
+      assert.deepEqual(await page.locator('#groups button').evaluateAll(buttons=>
+        buttons.map(b=>document.getElementById(b.getAttribute('aria-controls'))?.hidden)),[true,true,true]);
+      for(const width of [320,375,436]){
+        await page.setViewportSize({width,height:600});
+        const fit=await page.evaluate(()=>{
+          const actions=document.getElementById('actions');
+          return document.documentElement.scrollWidth<=innerWidth &&
+            document.body.scrollHeight<=600 && actions.scrollHeight<=actions.clientHeight &&
+            actions.scrollWidth<=actions.clientWidth;
+        });
+        assert.ok(fit,'Fjord menu overflow at '+width+'px');
+      }
       assert.deepEqual(errors,[]);
       console.log('Fjord toolbar menu and omnibox listeners verified without native messaging');
     }

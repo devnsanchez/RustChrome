@@ -1,5 +1,5 @@
 //! One-time, best-effort pin of the existing RustChrome action. Only called
-//! before launching the stable compatibility engine. Never repair preferences,
+//! before launching either stable engine. Never repair preferences,
 //! copy a pin list between stores or retry a user's subsequent unpin.
 use serde::de::{self, Deserializer, MapAccess, Visitor};
 use serde_json::value::RawValue;

@@ -1,4 +1,4 @@
-RustChrome 1.0.3   •   WINDOWS 10 ET 11 x64
+RustChrome 1.0.4   •   WINDOWS 10 ET 11 x64
 
 Installateur non signé. Vérifier son empreinte sur la page de téléchargement.
 Les résultats des contrôles de mise à niveau figurent sur la page de la version.
@@ -8,6 +8,11 @@ Démarrage
 Ouvrir RustChrome.exe. Garder les dossiers engine, extension et fjord-theme à côté.
 Si le navigateur demande de confirmer la page du nouvel onglet, choisir de conserver RustChrome.
 Le navigateur par défaut de Windows ne change pas à l’installation.
+Au démarrage normal, RustChrome ouvre son accueil avec une animation et un
+son bref. Pour les désactiver, ouvrir Réglages puis Démarrage et fermeture.
+La réduction des animations de Windows désactive les deux effets. Les liens
+ouverts depuis Windows et les restaurations depuis la zone de notification
+gardent leur destination.
 
 Raccourcis
 
@@ -163,7 +168,9 @@ Le compte du navigateur est distinct des connexions aux sites et à RustChrome.
 Si un profil comporte ce compte ou si son état est incertain, RustChrome garde
 le moteur précédent pour éviter une déconnexion. Fjord habille alors les onglets
 et la barre d’adresse sur ce même moteur. La boussole ouvre le menu Fjord.
-Le bouton de réglages à droite et Alt + F gardent l’accès au menu système.
+Quand la boussole est épinglée, le bouton à droite de la barre d’adresse
+ouvre aussi le menu Fjord avec « Mon profil ». Alt + F ouvre le menu système.
+En cas d’alerte du navigateur, le bouton retrouve sa fonction système.
 Si nécessaire, épingler RustChrome dans Extensions pour retrouver la boussole.
 Les sites peuvent demander une nouvelle authentification à l’expiration de la
 session. Ne déplacez pas le profil et ne réimportez pas vos données.

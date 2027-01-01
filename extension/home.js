@@ -15,6 +15,19 @@ if(document.hidden&&!location.hash){
 if(chrome.runtime?.sendMessage && !chrome.extension?.inIncognitoContext){
  void chrome.runtime.sendMessage({op:'pilotWake'}).catch(()=>{});
 }
+if(!location.hash && !chrome.extension?.inIncognitoContext && chrome.tabs?.getCurrent){
+ void import('./fjord-start.js').then(async ({claimWelcome})=>{
+   if(!await claimWelcome(chrome))return;
+   const prefs=await chrome.storage.local.get(['fjordAnimation','fjordSound']);
+   if(prefs.fjordAnimation===false || document.hidden || location.hash)return;
+   const {playIntro}=await import('./fjord-intro.js');
+   const signal=playIntro();
+   if(signal && prefs.fjordSound!==false){
+     const {iceSound}=await import('./fjord-sound.js');
+     iceSound(signal);
+   }
+ }).catch(()=>{}); // The welcome must never delay or disable the home page.
+}
 const [{$,el,icon,btn,panel,flash,safeUrl},{defaultEngine,providers,destination}]=
  await Promise.all([import('./ui.js'),import('./search.js')]);
 const panels=()=>import('./home-panels.js');
@@ -209,7 +222,12 @@ async function load(){
 }
 const ready=load();
 $('library').onclick=library;$('resources').onclick=resources;
-const routes={'#google':async()=>(await panels()).google(),'#import':async()=>(await panels()).migrate(),'#reading':library,'#spaces':spaces,'#profiles':profiles,'#menu':menu,'#customize':customize};
+const routes={'#google':async()=>(await panels()).google(),'#import':async()=>(await panels()).migrate(),'#reading':library,'#spaces':spaces,'#profiles':profiles,'#menu':menu,'#customize':customize,
+ '#windows':async()=>(await panels()).windowsOptions(),
+ '#vault':async()=>(await panels()).vault(),
+ '#adblock':async()=>(await panels()).adBlock(),
+ '#about':async()=>(await panels()).about(),
+ '#resources':resources};
 async function openPanelRoute(){
  const hash=location.hash;
  if(!Object.hasOwn(routes,hash))return;

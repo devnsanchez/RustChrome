@@ -18,7 +18,7 @@ async function run(){
  b=await launch();p=await getPage(b);
  await snap(p,"Accueil");console.log("Accueil",p.url());
  await p.click('#menu');await p.getByText('À propos et mises à jour').click();
- await p.getByText('RustChrome 1.0.3 · Windows x64').waitFor();
+ await p.getByText('RustChrome 1.0.4 · Windows x64').waitFor();
  await p.getByText('Vérifier la version du moteur').click();
  await p.getByText(/Dernière version publiée/).waitFor({timeout:15000});
  console.log('Version du moteur vérifiée par Rust');await p.click('#close');

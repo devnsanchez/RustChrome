@@ -1,4 +1,5 @@
 import {engineMonitor} from './engine-monitor.js';
+import {welcome} from './fjord-start.js';
 import {resolveFirstTab} from './new-tab.js';
 import {installFjordCommands} from './fjord-commands.js';
 import {authorize,cancelLogin} from './oauth-port.js';
@@ -12,6 +13,7 @@ import {fillRequest} from './fill.js';
 import {pairFor} from './bindings.js';
 installActions();
 installFjordCommands(chrome);
+if(!chrome.extension.inIncognitoContext)void welcome(chrome).catch(()=>{});
 // The launcher loads an unpacked extension. On an in-place upgrade Chromium
 // can start a new worker without dispatching onInstalled or onStartup to it.
 configureAdBlock().catch(e=>console.warn('Blocage des publicités indisponible',e.message));
@@ -114,7 +116,7 @@ chrome.runtime.onMessage.addListener((msg,sender,answer)=>{
   if(!popup&&new URL(sender.url).pathname!=='/index.html')return;
   if(!sender.url.startsWith(chrome.runtime.getURL('')))return;
   async function handle(){
-    if(popup)return fillRequest(msg,native);
+    if(popup)return msg.op==='guest'?native({op:'guest'}):fillRequest(msg,native);
     if(msg.op==='pilotWake'){
       wakePilot?.();
       return true;

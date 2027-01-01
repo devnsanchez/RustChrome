@@ -1,4 +1,4 @@
-import {$,btn,icon,native,el} from './ui.js';
+import {$,btn,icon,native,el,openBrowser} from './ui.js';
 import {web,readPage,home,capture} from './actions.js';
 import {defaultEngine,destination,providers} from './search.js';
 import QR from './vendor/qrcode.mjs';
@@ -14,16 +14,109 @@ function action(group,label,name,run,compact=false){
  $(group).append(b);return b;
 }
 
-// Keep navigation available even on internal pages and without a reading list.
+// A late vault response must never populate a different consent screen.
+function confirmation(recipient,consent){
+ const options=el('div');
+ $('options').replaceChildren(options);
+ $('recipient').textContent=recipient;
+ $('consent').textContent=consent;
+ $('vault').hidden=false;
+ $('actions').hidden=true;
+ $('leave').onclick=()=>{
+   $('vault').hidden=true;
+   $('actions').hidden=false;
+   $('options').replaceChildren();
+   $('status').textContent='';
+ };
+ return options;
+}
+
+// The menu itself needs no native host or site access. Page actions keep the
+// original tab and its activeTab grant until the toolbar popup is dismissed.
+$('profile').onclick=()=>home('profiles');
 $('menu').onclick=()=>home('menu');
+for(const [title,ico,path] of [
+ ['Favoris','star','bookmarks/'],['Liste de lecture','book-open',null],
+ ['Historique','history','history/'],['Téléchargements','download','downloads/'],
+ ['Extensions','puzzle','extensions/']
+])action('quick',title,ico,()=>path?openBrowser(path):home('reading'),true);
+
 for(const [title,ico,route] of [
  ['Mes espaces','panels-top-left','spaces'],
  ['Liste de lecture','book-open','reading'],
- ['Personnaliser l’accueil','pencil','customize']
-])action('shortcuts',title,ico,()=>home(route));
+ ['Personnaliser l’accueil','palette','customize']
+]){
+ const button=action('shortcuts',title,ico,()=>home(route));
+ if(route==='customize')button.querySelector('span').textContent='Personnaliser';
+}
 // Let Chromium select the registered new-tab page, just like Ctrl+T.
-action('browser','Nouvel onglet','plus',()=>chrome.tabs.create({}));
-action('browser','Mon profil','circle-user-round',()=>home('profiles'));
+action('browser','Nouvel onglet','plus',()=>chrome.tabs.create({})).dataset.key='Ctrl + T';
+action('browser','Nouvelle fenêtre','monitor',()=>chrome.windows.create({})).dataset.key='Ctrl + N';
+action('windows','Fenêtre privée','shield-check',()=>chrome.windows.create({incognito:true})).dataset.key='Ctrl + Maj + N';
+action('windows','Fenêtre invité','user-round',()=>native('guest'));
+
+for(const [section,back,title,ico] of [
+ ['page-actions','page-back','Outils de la page','panel-right-open'],
+ ['privacy','privacy-back','Profil et confidentialité','lock'],
+ ['settings','settings-back','Réglages','settings']
+]){
+ const toggle=show=>{
+   $('status').textContent='';
+   $('start').hidden=show;
+   $(section).hidden=!show;
+ };
+ const button=action('groups',title,ico,()=>toggle(true));
+ button.setAttribute('aria-controls',section);
+ button.append(icon('chevron-down'));
+ $(back).onclick=()=>toggle(false);
+}
+
+// Keep internal browser destinations separate from RustChrome panels.
+for(const [section,items] of [
+ ['privacy-items',[
+   ['Mon profil et synchronisation','cloud',()=>home('profiles')],
+   ['Coffre RustChrome','key-round',()=>home('vault')],
+   ['Bloqueur de publicités','shield-check',()=>home('adblock')],
+   ['Mots de passe','lock','password-manager/passwords'],
+   ['Confidentialité et sécurité','shield-check','settings/privacy'],
+   ['Droits des sites','globe','settings/content'],
+   ['Effacer les données de navigation','trash-2','settings/clearBrowserData']
+ ]],
+ ['settings-items',[
+   ['Tous les paramètres','settings','settings/'],
+   ['Démarrage et fermeture','monitor',()=>home('windows')],
+   ['Au démarrage','rotate-ccw','settings/onStartup'],
+   ['Mémoire et performances','leaf',()=>home('resources')],
+   ['Importer des favoris et paramètres','library','settings/importData'],
+   ['Raccourcis des extensions','puzzle','extensions/shortcuts'],
+   ['Langues','languages','settings/languages'],
+   ['Accessibilité','user-round','settings/accessibility'],
+   ['À propos et mises à jour','circle-help',()=>home('about')]
+ ]]
+]){
+ for(const [label,ico,run] of items)action(section,label,ico,
+   typeof run==='string'?()=>openBrowser(run):run);
+}
+
+async function showProfile(tab){
+ if(!tab||tab.incognito||chrome.extension?.inIncognitoContext)return;
+ try{
+   const {preferredAccount}=await chrome.storage.local.get('preferredAccount');
+   if(preferredAccount!=='google')return;
+   // The worker only puts a verified, connected account in session storage.
+   // No display name is supplied. Render one initial, never the address.
+   const {googleEmail}=await chrome.storage.session.get('googleEmail');
+   if(typeof googleEmail!=='string'||!/^\S+@\S+$/.test(googleEmail))return;
+   const initial=googleEmail.match(/^[\p{L}\p{N}]/u)?.[0];
+   if(!initial)return;
+   $('initial').textContent=initial.toLocaleUpperCase('fr');
+   $('initial').hidden=false;
+   $('compass').hidden=true;
+   $('profile-detail').textContent='Compte Google';
+ }catch{
+   // Keep the compass and the local profile entry available without an account.
+ }
+}
 
 async function navigation(){
  let engine=null;
@@ -52,7 +145,8 @@ async function navigation(){
  $('go').disabled=false;
 }
 
-const [[tab]]=await Promise.all([chrome.tabs.query({currentWindow:true,active:true}),navigation()]);
+const [[tab]]=await Promise.all([chrome.tabs.query({currentWindow:true,active:true}).catch(()=>[]),navigation()]);
+const profileReady=showProfile(tab);
 if(web(tab)){
  const u=new URL(tab.url);
  $('site').title=$('site').textContent=u.host;
@@ -79,16 +173,12 @@ if(web(tab)){
  action('tools','Capturer la partie visible','camera',()=>capture(tab));
  if(u.protocol==='https:'&&u.hostname.includes('.')&&!u.port&&!/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname)&&!/(^|\.)(local|localhost|home|internal|lan|intranet)$/i.test(u.hostname)){
    action('tools','Traduire la page','languages',()=>{
-     const options=$('options');
-     $('vault').hidden=false;$('actions').hidden=true;$('recipient').textContent='Google Traduction';
-     $('leave').onclick=()=>{$('vault').hidden=true;$('actions').hidden=false;options.replaceChildren();$('status').textContent=''};
-     options.replaceChildren();
+     const options=confirmation('Google Traduction','Les paramètres et le fragment du lien ont été retirés. Vérifiez que cette adresse ne contient aucune donnée privée.');
      const destination=el('select');destination.ariaLabel='Traduire en';
      for(const [lang,label]of Object.entries({fr:'Français',en:'Anglais',es:'Espagnol',de:'Allemand',pt:'Portugais',it:'Italien',nl:'Néerlandais',pl:'Polonais',ar:'Arabe',ja:'Japonais',ko:'Coréen',zh:'Chinois',ru:'Russe'}))destination.add(new Option(label,lang));
      const url=u.origin+u.pathname;
      options.append(el('strong','','Envoyer cette adresse publique à Google ?'),el('p','',url),destination,
        btn('Traduire','external-link',()=>chrome.tabs.create({url:'https://translate.google.com/translate?'+new URLSearchParams({sl:'auto',tl:destination.value,u:url})}),'primary'));
-     $('consent').textContent='Les paramètres et le fragment du lien ont été retirés. Vérifiez que cette adresse ne contient aucune donnée privée.';
    });
  }
  action('tools','Créer un code QR','qr-code',()=>{
@@ -103,20 +193,21 @@ if(web(tab)){
  $('back').onclick=()=>{$('share').hidden=true;$('actions').hidden=false};
  action('tools','Copier le lien','copy',async()=>{await navigator.clipboard.writeText(tab.url);$('status').textContent='Lien copié.'});
  if(tab.url.startsWith('https://'))action('tools','Remplir depuis le coffre','key-round',async()=>{
-   const origin=new URL(tab.url).origin,options=$('options'),context={tabId:tab.id,origin};
-   $('vault').hidden=false;$('actions').hidden=true;$('recipient').textContent=origin;
-   $('leave').onclick=()=>{$('vault').hidden=true;$('actions').hidden=false;options.replaceChildren();$('status').textContent=''};
-   options.replaceChildren();
-   $('consent').textContent='Le site pourra lire les champs remplis. RustChrome ne valide pas le formulaire.';
+   const origin=u.origin,context={tabId:tab.id,origin};
+   const options=confirmation(origin,'Le site pourra lire les champs remplis. RustChrome ne valide pas le formulaire.');
+   const list=el('div');
+   options.append(list);
    for(const [kind,title] of [['passwords','Identifiants de ce site'],['autofill','Coordonnées']]){
-     options.append(el('strong','',title));
+     list.append(el('strong','',title));
      const items=await native('suggest',{...context,kind});
-     if(!items.length)options.append(el('p','','Aucune fiche compatible.'));
-     for(const item of items)options.append(btn(item.title,kind==='passwords'?'lock':'user-round',()=>{
+     if(!list.isConnected)return;
+     if(!items.length)list.append(el('p','','Aucune fiche compatible.'));
+     for(const item of items)list.append(btn(item.title,kind==='passwords'?'lock':'user-round',()=>{
        options.replaceChildren(el('p','','Transmettre la fiche « '+item.title+' » à '+origin+' ?'),
          btn('Remplir ces champs','check',async b=>{
            b.currentTarget.disabled=true;
            const filled=await native('fill',{...context,kind,id:item.id});
+           if(!options.isConnected)return;
            $('status').textContent=filled+' champ(s) rempli(s). Vérifiez la page avant de valider.';
          },'primary'));
      },'wide'));
@@ -148,3 +239,4 @@ if(web(tab)){
 }else{
  $('tools').append(el('p','no-tools','Ouvrez un site pour accéder aux outils de la page.'));
 }
+await profileReady;

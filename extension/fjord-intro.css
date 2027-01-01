@@ -1,0 +1,42 @@
+.fjord-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  user-select: none;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background:
+    radial-gradient(ellipse 42% 60% at 50% 43%, #103358 0%, #091c36 42%, transparent 100%),
+    #040b18;
+  animation: fjord-curtain 1800ms ease-in-out both;
+}
+
+.fjord-intro canvas {
+  display: block;
+  width: min(270px, 36vmin);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #388eff38, transparent);
+}
+
+.fjord-intro span {
+  color: #eef7ff;
+  font: 610 min(46px, 7vmin)/1.15 "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  letter-spacing: -.042em;
+  animation: fjord-wordmark 490ms 240ms cubic-bezier(.15,.7,.25,1) both;
+}
+
+@keyframes fjord-wordmark {
+  from { opacity: 0; transform: translateY(9px) }
+  to { opacity: 1; transform: translateY(0) }
+}
+
+@keyframes fjord-curtain {
+  0%, 78% { opacity: 1 }
+  100% { opacity: 0 }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
+  .fjord-intro { display: none; animation: none }
+}
