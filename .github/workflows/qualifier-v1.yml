@@ -1,14 +1,14 @@
-name: Qualification Windows de RustChrome 1.0.3
+name: Qualification Windows de RustChrome 1.0.4
 
 on:
   workflow_dispatch:
     inputs:
       source_revision:
-        description: Révision complète de la 1.0.3 avant le commit de qualification
+        description: Révision complète de la 1.0.4 avant le commit de qualification
         required: true
         type: string
       verified_sha256:
-        description: SHA-256 du paquet 1.0.3 contrôlé avant les essais
+        description: SHA-256 du paquet 1.0.4 contrôlé avant les essais
         required: true
         type: string
 
@@ -32,14 +32,14 @@ jobs:
     env:
       MODE: ${{ matrix.mode }}
       EXPECTED: ${{ inputs.verified_sha256 }}
-      CANDIDATE: 'RustChrome-Setup-1.0.3-x64.exe'
+      CANDIDATE: 'RustChrome-Setup-1.0.4-x64.exe'
       REVISION: ${{ inputs.source_revision }}
     steps:
       - name: Vérifier les sources et le banc sans identifiants
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:EXPECTED -cnotmatch '^[a-f0-9]{64}\z' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or
-              $env:REVISION -cnotmatch '^[a-f0-9]{40}\z' -or
+              $env:REVISION -cnotmatch '^[a-f0-9]{40}\z' -or $env:REVISION -cne 'a7d4b2d17aae2e191b301b816b49a2c6498d035a' -or
               $env:GITHUB_SHA -cnotmatch '^[a-f0-9]{40}\z') { throw 'Banc ou paquet incorrect.' }
           git -c credential.helper= -c credential.interactive=false clone --no-tags --single-branch --branch main --depth 2 --no-checkout https://github.com/devnsanchez/RustChrome.git .
           if ($LASTEXITCODE) { throw 'Sources inaccessibles.' }
@@ -72,21 +72,21 @@ jobs:
           if ($LASTEXITCODE -or (Get-Item -LiteralPath $file).Length -ne $asset[0].size -or
               (Get-FileHash -LiteralPath $file).Hash -ne $env:EXPECTED) { throw 'Fichier altéré.' }
           Write-Host "Révision $env:REVISION / brouillon $($draft[0].id) / fichier $($asset[0].id) / SHA-256 $env:EXPECTED"
-      - name: Contrôler les profils, les raccourcis, le lanceur, les deux moteurs et le thème Fjord
+      - name: Contrôler les profils, les raccourcis, le lanceur, le thème et la barre des deux moteurs
         run: |
           $ErrorActionPreference = 'Stop'
           $params = @{
             App = 'sillage'
             Mode = $env:MODE
             Package = Join-Path $env:RUNNER_TEMP $env:CANDIDATE
-            Version = '1.0.3'
+            Version = '1.0.4'
             Sha256 = $env:EXPECTED
           }
           if ($env:MODE -cin 'upgrade','legacy') {
-            $params.PreviousPackage = Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.2-x64.exe'
-            $params.PreviousVersion = '1.0.2'
-            $params.PreviousSha256 = '5e29c6bacf97eb86e2ed0b8f0799bc24842d94e3b3bca6048338eaf7ca8efb92'
+            $params.PreviousPackage = Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.3-x64.exe'
+            $params.PreviousVersion = '1.0.3'
+            $params.PreviousSha256 = '22ab9149c218627af2a6774c02b06adadbe814f44a79df57be4693d3aba75d47'
             if (Test-Path -LiteralPath $params.PreviousPackage) { throw 'Destination occupée.' }
-            Invoke-WebRequest -Uri 'https://github.com/devnsanchez/RustChrome/releases/download/windows-9f05ba99ff24807fda5a5fa94dc9bc570874e097/RustChrome-Setup-1.0.2-x64.exe' -OutFile $params.PreviousPackage -MaximumRetryCount 2
+            Invoke-WebRequest -Uri 'https://github.com/devnsanchez/RustChrome/releases/download/windows-bb53b04891fb954fb22d96689ae67c532a8d54e3/RustChrome-Setup-1.0.3-x64.exe' -OutFile $params.PreviousPackage -MaximumRetryCount 2
           }
           & ./.github/qualifier-v1.ps1 @params

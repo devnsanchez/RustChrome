@@ -30,25 +30,32 @@ if (!$IsWindows -or ![Environment]::Is64BitProcess -or
 # Ne jamais laisser un chemin ou un condensat de workflow choisir à lui seul un EXE.
 $case = @{
     Name='RustChrome'; Binary='RustChrome.exe'; Data='Sillage'; Arp='Sillage'
-    Old='1.0.2'; Baseline='5e29c6bacf97eb86e2ed0b8f0799bc24842d94e3b3bca6048338eaf7ca8efb92'
-    OldExe='750e3b311efed3206893d49da14cddae071ea66fce1458436a34c4dcaff6835f'
+    Old='1.0.3'; Baseline='22ab9149c218627af2a6774c02b06adadbe814f44a79df57be4693d3aba75d47'
+    OldExe='5ec9a1e5c81850574f18e192b78648e4cbc40783171863b3aad8967fdc31470d'
     OldEngine='cc2aacad787915236ddf0ee409cd5579b33790008244d926597948d5d54d673b'
     OldFjord='e3349d6e32ba938a08396407384a00263cc7baf98b9a6657bf523163e11836e3'
-    Setup='22ab9149c218627af2a6774c02b06adadbe814f44a79df57be4693d3aba75d47'
-    Exe='5ec9a1e5c81850574f18e192b78648e4cbc40783171863b3aad8967fdc31470d'
-    Toolbar='72964b0981f4b201af585017fb4b0a16a96b46481550c9b7e4a799079b5e9ce9'
-    Theme='39c7389e873b29ce701e3623979867ab2205b6ffc56945bff5a7fafd319fb49e'
+    OldToolbar='72964b0981f4b201af585017fb4b0a16a96b46481550c9b7e4a799079b5e9ce9'
+    OldFjordToolbar='4cbc691921e4aaa355d5766809c87ccb9ef44dbf0fbd70de65866f9e19f5e80e'
+    OldTheme='39c7389e873b29ce701e3623979867ab2205b6ffc56945bff5a7fafd319fb49e'
+    Setup='00b392643a62ab90e852a524a4ec5773bda418354a946cd8b154fd0cdaa199b5'
+    Exe='06d228f60214ba363067217fca0dc396a968fbf62d71c85c48ae08fa02e75351'
+    Toolbar='5e250ae7efcbd265efad846300b0e9709a83d060e549c25b24467ebf58638456'
+    FjordToolbar='8a0629f065c4a5b5af8f55b64b7fbec27eb9d9294cc251ad42d0196a71c05734'
+    Theme='3c264ff99b29d1d64b891009ecd336d8b860bda30d5cb06f519ee5de20137a21'
 }
 $upgrade = $Mode -cin 'upgrade','legacy'
 $msi = $case.ContainsKey('Upgrade')
-if ($Version -cne '1.0.3' -or $Sha256 -cne $case.Setup -or
-    $case.Setup -cnotmatch '^[0-9a-f]{64}\z' -or $case.Exe -cnotmatch '^[0-9a-f]{64}\z' -or
+foreach ($key in 'Setup','Exe','Toolbar','FjordToolbar','Theme','Baseline','OldExe','OldEngine',
+                 'OldFjord','OldToolbar','OldFjordToolbar','OldTheme') {
+    if ($case[$key] -cnotmatch '^[0-9a-f]{64}\z') { throw "Empreinte invalide pour $key." }
+}
+if ($Version -cne '1.0.4' -or $Sha256 -cne $case.Setup -or
     $env:REVISION -cnotmatch '^[0-9a-f]{40}\z' -or
-    $Package -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.3-x64.exe')) {
+    $Package -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.4-x64.exe')) {
     throw 'Version ou empreinte hors du périmètre validé.'
 }
 if ($upgrade) {
-    if ($PreviousPackage -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.2-x64.exe') -or
+    if ($PreviousPackage -cne (Join-Path $env:RUNNER_TEMP 'RustChrome-Setup-1.0.3-x64.exe') -or
         $PreviousVersion -cne $case.Old -or $PreviousSha256 -cne $case.Baseline) {
         throw 'Référence publique antérieure incorrecte.'
     }
@@ -136,6 +143,22 @@ function Assert-Closed {
     }
 }
 
+function Assert-FjordResources([string]$Theme, [string]$Toolbar, [string]$FjordToolbar) {
+    $themePath = Join-Path $directory 'fjord-theme\manifest.json'
+    $toolbarPath = Join-Path (Split-Path $enginePath -Parent) 'resources.pak'
+    $fjordToolbarPath = Join-Path (Split-Path $fjordPath -Parent) 'resources.pak'
+    foreach ($path in $themePath, $toolbarPath, $fjordToolbarPath) { Assert-PlainPath $path }
+    $themeDigest = (Get-FileHash -LiteralPath $themePath -Algorithm SHA256).Hash
+    $toolbarDigest = (Get-FileHash -LiteralPath $toolbarPath -Algorithm SHA256).Hash
+    $fjordToolbarDigest = (Get-FileHash -LiteralPath $fjordToolbarPath -Algorithm SHA256).Hash
+    if ($themeDigest -ne $Theme -or $toolbarDigest -ne $Toolbar -or $fjordToolbarDigest -ne $FjordToolbar) {
+        throw "Empreinte du thème ou de la barre d’outils Hibbiki ou Fjord incorrecte."
+    }
+    $data = Get-Content -LiteralPath $themePath -Raw -Encoding utf8 | ConvertFrom-Json
+    if (!$data.theme -or !$data.name -or !$data.version) { throw 'Thème Fjord incorrect.' }
+    Write-Host "Hibbiki resources.pak SHA256 $toolbarDigest / Fjord resources.pak SHA256 $fjordToolbarDigest / thème SHA256 $themeDigest"
+}
+
 function Install-CheckedPackage([IO.FileStream]$Stream, [string]$ExpectedVersion, [string]$ExpectedDigest) {
     Assert-Closed
     $file = $Stream.Name
@@ -195,6 +218,7 @@ try {
             (Get-FileHash -LiteralPath $enginePath).Hash -ne $case.OldEngine) {
             throw 'Moteur ou extension de référence incorrect.'
         }
+        Assert-FjordResources $case.OldTheme $case.OldToolbar $case.OldFjordToolbar
         [void][IO.Directory]::CreateDirectory($dataDir)
         Assert-PlainPath $dataDir
         # Témoins inertes de conservation des fichiers. Les essais du moteur
@@ -228,13 +252,23 @@ try {
         throw 'Dossier de programme ou de profil parallèle détecté.'
     }
     # Les deux moteurs sont obligatoires, y compris pour une installation neuve.
-    # Le chemin et la DLL Hibbiki de 1.0.2 restent inchangés pour les comptes
+    # Le chemin et la DLL Hibbiki de 1.0.3 restent inchangés pour les comptes
     # Chromium. Le second moteur doit bien embarquer une autre DLL.
     $launchers = @()
     foreach ($engine in $enginePath, $fjordPath) {
         Assert-PlainPath $engine
         $launcher = Join-Path (Split-Path (Split-Path $engine -Parent) -Parent) 'RustChrome.exe'
         Assert-PlainPath $launcher
+        $engineAcl = (Get-Acl -LiteralPath $launcher).GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])
+        foreach ($sid in 'S-1-15-3-1024-3424233489-972189580-2057154623-747635277-1604371224-316187997-3786583170-1043257646',
+                        'S-1-15-3-1024-2302894289-466761758-1166120688-1039016420-2430351297-4240214049-4028510897-3317428798') {
+            $rules = @($engineAcl | Where-Object { $_.IdentityReference.Value -ceq $sid -and $_.AccessControlType -eq 'Allow' })
+            $rx = [int][Security.AccessControl.FileSystemRights]::ReadAndExecute
+            if (!($rules | Where-Object { ([int]$_.FileSystemRights -band $rx) -eq $rx }) -or
+                ($rules | Where-Object { [int]$_.FileSystemRights -band [int][Security.AccessControl.FileSystemRights]::Write })) {
+                throw "Droits de lecture et d’exécution du bac à sable incorrects."
+            }
+        }
         $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($launcher)
         if ($info.ProductName -cne $case.Name -or $info.ProductVersion -cne '159.0.8154.113') {
             throw 'Identité du moteur incorrecte.'
@@ -247,18 +281,7 @@ try {
         throw 'Les moteurs Hibbiki et Fjord attendus ne sont pas tous les deux installés.'
     }
     Write-Host "Hibbiki chrome.dll SHA256 $engineDigest / Fjord chrome.dll SHA256 $fjordDigest"
-    $themePath = Join-Path $directory 'fjord-theme\manifest.json'
-    Assert-PlainPath $themePath
-    $toolbarPath = Join-Path (Split-Path $enginePath -Parent) 'resources.pak'
-    Assert-PlainPath $toolbarPath
-    if ((Get-FileHash -LiteralPath $themePath).Hash -ne $case.Theme -or
-        (Get-FileHash -LiteralPath $toolbarPath).Hash -ne $case.Toolbar) {
-        throw "Empreinte du thème ou de la barre d’outils incorrecte."
-    }
-    $theme = Get-Content -LiteralPath $themePath -Raw -Encoding utf8 | ConvertFrom-Json
-    if (!$theme.theme -or !$theme.name -or !$theme.version) {
-        throw 'Thème Fjord du mode de compatibilité incorrect.'
-    }
+    Assert-FjordResources $case.Theme $case.Toolbar $case.FjordToolbar
     Assert-PlainPath $manifestPath
     $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8 | ConvertFrom-Json
     if ($manifest.name -cne $case.Name -or $manifest.version_name -cne $Version -or
